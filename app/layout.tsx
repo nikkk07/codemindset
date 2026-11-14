@@ -7,6 +7,7 @@ import { MotionRoot } from '@/components/motion/MotionRoot';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { site } from '@/content/site';
 import { isProduction } from '@/lib/env';
+import { CrmBeacon } from '@/components/analytics/CrmBeacon';
 import { graph, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import { inter, jakarta } from './fonts';
 import './styles/tokens.css';
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MotionRoot />
         <JsonLd data={graph(organizationJsonLd(), websiteJsonLd())} />
         {isProduction() ? <Analytics /> : null}
+        {isProduction() ? <CrmBeacon /> : null}
       </body>
     </html>
   );

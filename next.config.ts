@@ -17,7 +17,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${isProd ? '' : ' https://vercel.live wss://ws-us3.pusher.com'}`,
+  `connect-src 'self' https://crm.socialscalex.in${isProd ? '' : ' https://vercel.live wss://ws-us3.pusher.com'}`,   // CRM cookie-free counter (sendBeacon)
   `frame-src ${isProd ? "'none'" : 'https://vercel.live'}`,
   "frame-ancestors 'none'",
   "form-action 'self'",
