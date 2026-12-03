@@ -3,7 +3,6 @@ import { BrandDuo } from '@/components/brand/BrandDuo';
 import { FinalCta } from '@/components/contact/FinalCta';
 import { GuideCard } from '@/components/guides/GuideCard';
 import { ChatDemo } from '@/components/home/ChatDemo';
-import { HeroField } from '@/components/home/HeroField';
 import { FAQSection, SectionHead } from '@/components/ui/Blocks';
 import { ContactLink } from '@/components/ui/ContactLink';
 import { ArrowIcon, ChatIcon, CheckIcon, ServiceIcon } from '@/components/ui/Icons';
@@ -50,7 +49,6 @@ export default function HomePage() {
     <>
       {/* 1. Hook: what we do, for whom, proof and the next step — all above the fold */}
       <section className="hero2" aria-labelledby="hero-title">
-        <HeroField />
         <div className="container hero2__grid">
           <div className="hero2__copy">
             <p className="hero2__badge">
@@ -65,7 +63,7 @@ export default function HomePage() {
               Fixed quote. Fast delivery. You own everything.
             </p>
             <div className="btn-row btn-row--grow">
-              <Link href="/contact/" className="btn btn--primary btn--lg" data-magnetic>
+              <Link href="/contact/" className="btn btn--primary btn--lg">
                 Get a free quote <ArrowIcon />
               </Link>
               <ContactLink
@@ -85,7 +83,7 @@ export default function HomePage() {
             </p>
             <ul className="hero2__stats">
               <li>
-                <strong data-count>{site.proof.websitesLive}</strong>
+                <strong>{site.proof.websitesLive}</strong>
                 <span>websites live</span>
               </li>
               <li>
@@ -99,29 +97,32 @@ export default function HomePage() {
             </ul>
           </div>
 
-          <div className="hero2__visual hero2__visual--mark" aria-hidden="true" data-field-anchor>
-            {/* Static first paint (and the no-WebGL / reduced-motion view): the mark in dots. */}
-            <svg className="hero-mark" viewBox="20 18 360 172" focusable="false">
+          <div className="hero2__visual hero2__visual--mark" aria-hidden="true">
+            {/* The </> mark as one crisp vector, drawn in with CSS at first paint: no images, no
+                fonts, no JavaScript, so it appears as fast as the text on any connection. */}
+            <svg className="hero-mark" viewBox="12 10 376 188" focusable="false">
               <defs>
-                <pattern id="hero-mark-dots" width="6" height="6" patternUnits="userSpaceOnUse">
-                  <circle cx="3" cy="3" r="1.35" fill="#7c3aed" />
-                </pattern>
+                <linearGradient id="hm-fill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#b9a2ff" />
+                  <stop offset="0.5" stopColor="#7c3aed" />
+                  <stop offset="1" stopColor="#4c1d95" />
+                </linearGradient>
+                <linearGradient id="hm-shine" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+                  <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+                </linearGradient>
               </defs>
-              <g fill="url(#hero-mark-dots)">
+              <g className="hero-mark__glyph" fill="url(#hm-fill)">
+                <path d="M20 76 L124 31 L124 65 L66 91 L124 117 L124 151 L20 106 Z" />
+                <path d="M380 76 L276 31 L276 65 L334 91 L276 117 L276 151 L380 106 Z" />
+                <path d="M231 18 L267 18 L169 190 L133 190 Z" />
+              </g>
+              <g className="hero-mark__shine" fill="url(#hm-shine)">
                 <path d="M20 76 L124 31 L124 65 L66 91 L124 117 L124 151 L20 106 Z" />
                 <path d="M380 76 L276 31 L276 65 L334 91 L276 117 L276 151 L380 106 Z" />
                 <path d="M231 18 L267 18 L169 190 L133 190 Z" />
               </g>
             </svg>
-            <span className="float-chip float-chip--a">
-              <CheckIcon /> Mobile-first
-            </span>
-            <span className="float-chip float-chip--b">
-              <CheckIcon /> Google-ready
-            </span>
-            <span className="float-chip float-chip--c">
-              <ChatIcon /> WhatsApp built in
-            </span>
           </div>
         </div>
       </section>
@@ -166,7 +167,6 @@ export default function HomePage() {
                   key={h.slug}
                   href={hubHref(h.slug)}
                   className="svc"
-                  data-tilt="6"
                   data-tone={TONES[h.slug] ?? 'violet'}
                   data-testid={`tile-${h.slug}`}
                 >
@@ -180,7 +180,7 @@ export default function HomePage() {
                 </Link>
               ))}
               {help ? (
-                <Link href={hubHref(help.slug)} className="svc svc--help" data-tilt="6">
+                <Link href={hubHref(help.slug)} className="svc svc--help">
                   <span className="svc__title">Not sure what you need?</span>
                   <span className="svc__text">
                     Tell us the problem. We’ll suggest the simplest fix, even if it’s a tool you

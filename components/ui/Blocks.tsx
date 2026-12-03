@@ -63,9 +63,6 @@ export function FAQList({ items, openFirst = true }: { items: FAQ[]; openFirst?:
           <details key={f.question} id={id} open={openFirst && i === 0}>
             <summary>{f.question}</summary>
             <p>{f.answer}</p>
-            <a className="faq__link" href={`#${id}`}>
-              Link to this answer
-            </a>
           </details>
         );
       })}

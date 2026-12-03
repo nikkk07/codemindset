@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Images are already compressed WebP; there is no image optimisation server on a static host.
   images: { unoptimized: true },
+  // Inline the (small) stylesheet into every page: one less round trip before first paint, which
+  // matters most on slow mobile connections.
+  experimental: { inlineCss: true },
 };
 
 export default nextConfig;

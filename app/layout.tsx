@@ -2,13 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import { ActionBar } from '@/components/layout/ActionBar';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
-import { MotionRoot } from '@/components/motion/MotionRoot';
+import { ScrollManager } from '@/components/layout/ScrollManager';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { site } from '@/content/site';
 import { isProduction } from '@/lib/env';
 import { CrmBeacon } from '@/components/analytics/CrmBeacon';
 import { graph, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
-import { inter, jakarta, serif } from './fonts';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
@@ -17,7 +16,6 @@ import './styles/home.css';
 import './styles/pages.css';
 import './styles/forms.css';
 import './styles/calm.css';
-import './styles/motion.css';
 import './styles/premium.css';
 
 export const metadata: Metadata = {
@@ -29,17 +27,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#7C3AED',
+  themeColor: '#ffffff',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang={site.language}
-      className={`${jakarta.variable} ${inter.variable} ${serif.variable}`}
-    >
+    <html lang={site.language}>
       <body>
         <a href="#main" className="skip-link">
           Skip to main content
@@ -50,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <ActionBar />
-        <MotionRoot />
+        <ScrollManager />
         <JsonLd data={graph(organizationJsonLd(), websiteJsonLd())} />
         {isProduction() && site.analytics.cloudflareToken ? (
           // Cloudflare Web Analytics: cookie-free page views, no personal data.

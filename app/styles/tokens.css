@@ -33,11 +33,14 @@
   --error: #b42318;
 
   /* Type */
+  /* System fonts: zero download, instant text. San Francisco on Apple devices, Roboto on Android,
+     Segoe UI on Windows. */
   --font-sans:
-    var(--font-jakarta, 'Plus Jakarta Sans'), ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial,
-    sans-serif;
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-brand:
-    var(--font-inter, 'Inter'), ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
   --fs-h1: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
   --fs-h2: clamp(1.875rem, 1.4rem + 1.9vw, 2.875rem);
   --fs-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);

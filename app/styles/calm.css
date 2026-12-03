@@ -2016,14 +2016,6 @@ a.card:hover {
 }
 
 /* FAQ: a citable address for every answer, and the review date */
-.faq__link {
-  display: inline-block;
-  margin-top: 6px;
-  font-size: 12.5px;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .faq__updated {
   margin-top: 10px;
   font-size: 13px;
@@ -2057,4 +2049,64 @@ a.card:hover {
 }
 .not-included li + li {
   margin-top: 4px;
+}
+
+/* ---------- Hero mark: one crisp vector, drawn in with CSS at first paint ---------- */
+.hero2__visual--mark {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 0;
+  aspect-ratio: 376 / 188;
+}
+.hero2__visual--mark::after {
+  /* a soft floor reflection, pure CSS */
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -14%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(91 33 182 / 0.18), transparent);
+  z-index: -1;
+}
+.hero-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hero-mark__shine {
+  mix-blend-mode: soft-light;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mark path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mark-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .hero-mark path:nth-child(1) {
+    --from: translateX(-24px);
+  }
+  .hero-mark path:nth-child(2) {
+    --from: translateX(24px);
+    animation-delay: 0.06s;
+  }
+  .hero-mark path:nth-child(3) {
+    --from: translateY(-16px) rotate(-6deg);
+    animation-delay: 0.12s;
+  }
+}
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: var(--from, none) scale(0.94);
+  }
+}
+@media (max-width: 1023px) {
+  .hero2__visual--mark {
+    max-width: 420px;
+  }
 }
