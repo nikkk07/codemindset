@@ -1,23 +1,22 @@
-'use server';
+import { composeEnquiryEmail, deliverEnquiry, readMailerConfig } from './mailer';
+import { contactPrefLabel, getServiceOptions, labelFor, timeframeLabel } from './options';
+import { readEnquiry, validateEnquiry } from './schema';
+import { checkSpam } from './spam';
+import type { EnquiryState } from './state';
 
-import { composeEnquiryEmail, deliverEnquiry, readMailerConfig } from '@/lib/enquiry/mailer';
-import {
-  contactPrefLabel,
-  getServiceOptions,
-  labelFor,
-  timeframeLabel,
-} from '@/lib/enquiry/options';
-import { readEnquiry, validateEnquiry } from '@/lib/enquiry/schema';
-import { checkSpam } from '@/lib/enquiry/spam';
-import type { EnquiryState } from '@/lib/enquiry/state';
-
-/** Handles both the 3-step project form and the quick callback form (field "kind"). */
-export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promise<EnquiryState> {
+/**
+ * Validates, spam-checks and delivers one enquiry (the 3-step project form or the quick callback
+ * form, told apart by the "kind" field). Runs in the Cloudflare Worker behind POST /api/enquiry.
+ */
+export async function processEnquiry(
+  form: FormData,
+  env: NodeJS.ProcessEnv,
+): Promise<EnquiryState> {
   const input = readEnquiry(form);
   // Values echoed back to the form on error; consent must be given again explicitly.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { consent: _consent, ...values } = input;
-  const serviceOptions = getServiceOptions();
+  const serviceOptions = getServiceOptions(env);
 
   const errors = validateEnquiry(input, { serviceOptions: serviceOptions.map((o) => o.value) });
   if (Object.keys(errors).length > 0) return { status: 'invalid', errors, values };
@@ -37,7 +36,7 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
 
   const result = await deliverEnquiry(
     { ...email, replyTo: input.email || undefined },
-    readMailerConfig(),
+    readMailerConfig(env),
   );
   if (result.ok) return { status: 'success' };
 

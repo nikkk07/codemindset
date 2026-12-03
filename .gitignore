@@ -12,3 +12,7 @@ reports/lighthouse/*.html
 next-env.d.ts
 .DS_Store
 .vercel
+
+# Cloudflare
+.wrangler/
+.dev.vars

@@ -8,12 +8,16 @@ import { glossaryQuestions } from '@/content/knowledge';
 import { buildMetadata, definedTermJsonLd, graph } from '@/lib/seo';
 import { fitMeta, fitTitle } from '@/lib/text';
 import { getVisibleGlossary, resolveRef } from '@/lib/visibility';
+import { orPlaceholder } from '@/lib/static-params';
 
 type Params = { params: Promise<{ term: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getVisibleGlossary().map((t) => ({ term: t.slug }));
+  return orPlaceholder(
+    getVisibleGlossary().map((t) => ({ term: t.slug })),
+    'term',
+  );
 }
 
 const find = (slug: string) => getVisibleGlossary().find((t) => t.slug === slug);

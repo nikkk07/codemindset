@@ -5,12 +5,16 @@ import { PageHero } from '@/components/ui/PageHero';
 import { corePages } from '@/content/pages';
 import { articleJsonLd, buildMetadata, graph } from '@/lib/seo';
 import { getVisibleArticles } from '@/lib/visibility';
+import { orPlaceholder } from '@/lib/static-params';
 
 type Params = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getVisibleArticles().map((a) => ({ slug: a.slug }));
+  return orPlaceholder(
+    getVisibleArticles().map((a) => ({ slug: a.slug })),
+    'slug',
+  );
 }
 
 const find = (slug: string) => getVisibleArticles().find((a) => a.slug === slug);

@@ -58,6 +58,10 @@ export const site = {
     grievanceOfficer: null as string | null,
     governingJurisdiction: null as string | null,
   },
+  analytics: {
+    /** Cloudflare Web Analytics site token (public by design; it only labels page views). */
+    cloudflareToken: '2ed09b8fc1a34402b7e66b972a5c1f09',
+  },
   crawlers: {
     /**
      * Owner decision on AI model-training crawlers (GPTBot, Google-Extended, …).

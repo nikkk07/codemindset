@@ -15,12 +15,16 @@ import { PageHero } from '@/components/ui/PageHero';
 import { whatsappHref } from '@/lib/contact';
 import { buildMetadata } from '@/lib/seo';
 import { getAudience, getVisibleAudiences, resolveRef } from '@/lib/visibility';
+import { orPlaceholder } from '@/lib/static-params';
 
 type Params = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getVisibleAudiences().map((a) => ({ slug: a.slug }));
+  return orPlaceholder(
+    getVisibleAudiences().map((a) => ({ slug: a.slug })),
+    'slug',
+  );
 }
 
 export async function generateMetadata({ params }: Params) {

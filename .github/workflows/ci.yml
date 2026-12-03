@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 30
     env:
       CI: true
+      WRANGLER_SEND_METRICS: false
     steps:
       - uses: actions/checkout@v4
 
@@ -45,7 +46,7 @@ jobs:
 
       - name: Lighthouse (mobile)
         run: |
-          npm start -- -p 3200 &
+          npx wrangler dev --port 3200 --ip 127.0.0.1 &
           npx wait-on -t 60000 http://127.0.0.1:3200/ || sleep 10
           CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")" npm run lighthouse -- http://127.0.0.1:3200
 

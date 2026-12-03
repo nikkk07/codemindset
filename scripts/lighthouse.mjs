@@ -1,6 +1,6 @@
 /**
  * Runs Lighthouse (mobile profile) against a running production build.
- *   npm run build && npm start -- -p 3200 &   then   npm run lighthouse -- http://127.0.0.1:3200
+ *   npm run build && npx wrangler dev --port 3200 &   then   npm run lighthouse -- http://127.0.0.1:3200
  */
 import fs from 'node:fs/promises';
 import lighthouse from 'lighthouse';

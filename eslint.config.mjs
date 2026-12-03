@@ -7,6 +7,8 @@ const config = [
   {
     ignores: [
       '.next/**',
+      '.wrangler/**',
+      'out/**',
       'node_modules/**',
       'playwright-report/**',
       'test-results/**',

@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useRef } from 'react';
-import { submitEnquiry } from '@/app/contact/actions';
+import { startTransition, useActionState, useEffect, useRef } from 'react';
+import { submitEnquiry } from '@/lib/enquiry/client';
 import { ContactLink } from '@/components/ui/ContactLink';
 import { CheckIcon } from '@/components/ui/Icons';
 import { callHref, whatsappHref } from '@/lib/contact';
@@ -50,10 +50,15 @@ export function CallbackForm({ options, source }: { options: Option[]; source: s
   return (
     <form
       className="callback"
-      action={action}
-      onSubmit={() => {
+      method="post"
+      action="/api/enquiry"
+      onSubmit={(e) => {
         if (elapsedRef.current && startedAt.current > 0)
           elapsedRef.current.value = String(Date.now() - startedAt.current);
+        // With JavaScript: send in place. Without it, the browser posts to /api/enquiry itself.
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
       }}
       noValidate
       data-testid="callback-form"

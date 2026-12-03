@@ -4,12 +4,16 @@ import { CTABand, ContactBand, FAQSection, SectionHead } from '@/components/ui/B
 import { PageHero } from '@/components/ui/PageHero';
 import { buildMetadata } from '@/lib/seo';
 import { getIndustry, getVisibleIndustries, resolveRef } from '@/lib/visibility';
+import { orPlaceholder } from '@/lib/static-params';
 
 type Params = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getVisibleIndustries().map((i) => ({ slug: i.slug }));
+  return orPlaceholder(
+    getVisibleIndustries().map((i) => ({ slug: i.slug })),
+    'slug',
+  );
 }
 
 export async function generateMetadata({ params }: Params) {

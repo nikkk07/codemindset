@@ -17,17 +17,18 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      // Tests run against the production build in preview mode, with email pointed at the local mock.
-      command: `npm run start -- -p ${PORT}`,
+      // Tests run against the static build (out/) on Cloudflare's local runtime (wrangler dev), in
+      // preview mode, with the enquiry Worker's email pointed at the local mock.
+      command: [
+        `npx wrangler dev --port ${PORT} --ip 127.0.0.1`,
+        '--var SITE_ENV:preview',
+        '--var EMAIL_API_KEY:test-key',
+        `--var EMAIL_API_URL:http://127.0.0.1:${MOCK_PORT}/emails`,
+      ].join(' '),
       port: PORT,
       reuseExistingServer: false,
-      env: {
-        SITE_ENV: 'preview',
-        EMAIL_API_KEY: 'test-key',
-        EMAIL_API_URL: `http://127.0.0.1:${MOCK_PORT}/emails`,
-        ENQUIRY_TO: 'info@codemindset.in',
-        ENQUIRY_FROM: 'CodeMindset website <website@codemindset.in>',
-      },
+      timeout: 120_000,
+      env: { WRANGLER_SEND_METRICS: 'false' },
     },
   ],
 });

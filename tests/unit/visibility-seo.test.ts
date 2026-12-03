@@ -4,6 +4,7 @@ import { corePages } from '@/content/pages';
 import { regions } from '@/content/regions';
 import { allSubs, hubs } from '@/content/services';
 import { getSiteEnv } from '@/lib/env';
+import { headersFile } from '@/lib/security-headers';
 import { buildRobots, AI_TRAINING_CRAWLERS } from '@/lib/robots';
 import { buildMetadata, organizationJsonLd, serializeJsonLd } from '@/lib/seo';
 import { buildSitemap } from '@/lib/sitemap';
@@ -30,6 +31,37 @@ describe('environment', () => {
     expect(
       getSiteEnv({ SITE_ENV: 'preview', VERCEL_ENV: 'production' } as unknown as NodeJS.ProcessEnv),
     ).toBe('preview');
+  });
+
+  it('treats the main branch as production on Cloudflare Workers Builds, others as preview', () => {
+    const env = (b: string) => ({ WORKERS_CI_BRANCH: b }) as unknown as NodeJS.ProcessEnv;
+    expect(getSiteEnv(env('main'))).toBe('production');
+    expect(getSiteEnv(env('premium-mobile'))).toBe('preview');
+    expect(
+      getSiteEnv({
+        SITE_ENV: 'preview',
+        WORKERS_CI_BRANCH: 'main',
+      } as unknown as NodeJS.ProcessEnv),
+    ).toBe('preview');
+  });
+});
+
+describe('Cloudflare _headers', () => {
+  it('keeps production indexable on the real domain but never on workers.dev', () => {
+    const prod = headersFile('production');
+    expect(prod).toContain('Strict-Transport-Security');
+    const blocks = prod.split('\n\n');
+    const all = blocks.find((b) => b.startsWith('/*\n'))!;
+    expect(all).not.toContain('X-Robots-Tag');
+    expect(blocks.find((b) => b.startsWith('https://:project.:account.workers.dev/*'))).toContain(
+      'X-Robots-Tag: noindex',
+    );
+  });
+
+  it('marks every non-production build noindex', () => {
+    const preview = headersFile('preview');
+    expect(preview).toMatch(/\/\*\n {2}X-Robots-Tag: noindex, nofollow/);
+    expect(preview).not.toContain('Strict-Transport-Security');
   });
 });
 

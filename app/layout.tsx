@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import { Analytics } from '@vercel/analytics/next';
 import { ActionBar } from '@/components/layout/ActionBar';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
@@ -53,7 +52,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ActionBar />
         <MotionRoot />
         <JsonLd data={graph(organizationJsonLd(), websiteJsonLd())} />
-        {isProduction() ? <Analytics /> : null}
+        {isProduction() && site.analytics.cloudflareToken ? (
+          // Cloudflare Web Analytics: cookie-free page views, no personal data.
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: site.analytics.cloudflareToken })}
+          />
+        ) : null}
         {isProduction() ? <CrmBeacon /> : null}
       </body>
     </html>

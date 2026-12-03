@@ -42,9 +42,8 @@ export default function PrivacyPage() {
               protect it from abuse.
             </li>
             <li>
-              <strong>Usage statistics:</strong> aggregated, cookie-free statistics of page views
-              and of clicks on contact buttons (call, WhatsApp, email, quote). This website does not
-              use advertising or tracking cookies.
+              <strong>Usage statistics:</strong> aggregated, cookie-free statistics of page views.
+              This website does not use advertising or tracking cookies.
             </li>
           </ul>
 
@@ -75,7 +74,7 @@ export default function PrivacyPage() {
           <h2>Who receives it</h2>
           <p>
             Your enquiry is read by the people at {site.name} who handle enquiries. It is processed
-            on our behalf by service providers: Vercel (website hosting and cookie-free page
+            on our behalf by service providers: Cloudflare (website hosting and cookie-free page
             statistics) and our email delivery provider. Some of these providers may process data
             outside India.
           </p>
@@ -130,7 +129,7 @@ export default function PrivacyPage() {
           <p>This website and its enquiry form are intended for adults acting for a business.</p>
 
           <h2>Changes to this notice</h2>
-          <p>We will update this page when our practices change. Last updated: 21 October 2026.</p>
+          <p>We will update this page when our practices change. Last updated: 3 December 2026.</p>
         </div>
       </div>
     </>

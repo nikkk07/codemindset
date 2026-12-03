@@ -10,12 +10,16 @@ import {
   hubHref,
   isRegionPublishable,
 } from '@/lib/visibility';
+import { orPlaceholder } from '@/lib/static-params';
 
 type Params = { params: Promise<{ region: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getVisibleRegions().map((r) => ({ region: r.slug }));
+  return orPlaceholder(
+    getVisibleRegions().map((r) => ({ region: r.slug })),
+    'region',
+  );
 }
 
 export async function generateMetadata({ params }: Params) {

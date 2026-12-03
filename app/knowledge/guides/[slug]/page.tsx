@@ -18,12 +18,16 @@ import {
   longGuideHref,
   resolveRef,
 } from '@/lib/visibility';
+import { orPlaceholder } from '@/lib/static-params';
 
 type Params = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getVisibleLongGuides().map((g) => ({ slug: g.slug }));
+  return orPlaceholder(
+    getVisibleLongGuides().map((g) => ({ slug: g.slug })),
+    'slug',
+  );
 }
 
 export async function generateMetadata({ params }: Params) {

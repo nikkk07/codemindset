@@ -1,8 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { submitEnquiry } from '@/app/contact/actions';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { submitEnquiry } from '@/lib/enquiry/client';
 import { ContactLink } from '@/components/ui/ContactLink';
 import { ArrowIcon, CheckIcon } from '@/components/ui/Icons';
 import { callHref, emailHref, whatsappHref } from '@/lib/contact';
@@ -163,6 +170,10 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
       requestAnimationFrame(() => summaryRef.current?.focus());
     } else {
       setClientErrors(null);
+      // With JavaScript: send in place. Without it, the browser posts to /api/enquiry itself.
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+      startTransition(() => formAction(data));
     }
   }
 
@@ -214,7 +225,8 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
   return (
     <form
       ref={formRef}
-      action={formAction}
+      method="post"
+      action="/api/enquiry"
       onSubmit={onSubmit}
       noValidate
       className={`intake${enhanced ? ' js' : ''}`}

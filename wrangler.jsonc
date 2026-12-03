@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "codemindset",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only these paths run the Worker; every page and file is served as a free static asset.
+    "run_worker_first": ["/api/*", "/indexnow-key.txt"],
+  },
+  "vars": {
+    "SITE_ENV": "production",
+    "ENQUIRY_TO": "info@codemindset.in",
+    "ENQUIRY_FROM": "CodeMindset website <website@codemindset.in>",
+  },
+  // EMAIL_API_KEY is a secret: set it in the Cloudflare dashboard (Settings → Variables and Secrets).
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true,
+}

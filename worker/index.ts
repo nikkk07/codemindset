@@ -1,0 +1,99 @@
+/**
+ * CodeMindset on Cloudflare Workers.
+ *
+ * Every page is a pre-built static file served straight from Cloudflare's network (free, unlimited,
+ * never counted as a Worker request). This script only runs for the two paths listed in
+ * wrangler.jsonc → assets.run_worker_first: the enquiry form and the IndexNow key.
+ */
+import { processEnquiry } from '../lib/enquiry/handle';
+
+interface Env {
+  ASSETS: { fetch: (req: Request) => Promise<Response> };
+  [key: string]: unknown;
+}
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** A plain page for visitors without JavaScript, whose browser posted the form directly. */
+function noScriptReply(state: Awaited<ReturnType<typeof processEnquiry>>): Response {
+  const page = (title: string, body: string, status: number) =>
+    new Response(
+      `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} | CodeMindset</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;color:#1f1b2d}h1{font-size:28px}a{color:#6d28d9}</style></head><body>${body}</body></html>`,
+      {
+        status,
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+      },
+    );
+  if (state.status === 'success')
+    return page(
+      'Thank you',
+      '<h1>Thank you. We have your enquiry.</h1><p>We will reply quickly with a clear, written quote.</p><p><a href="/">Back to the home page</a></p>',
+      200,
+    );
+  if (state.status === 'invalid') {
+    const items = Object.values(state.errors)
+      .map((m) => `<li>${esc(String(m))}</li>`)
+      .join('');
+    return page(
+      'Please check the form',
+      `<h1>Please check the form</h1><div data-testid="enquiry-error-summary" role="alert"><ul>${items}</ul></div><p><a href="javascript:history.back()">Go back to the form</a> or <a href="/contact/">start again</a>.</p>`,
+      400,
+    );
+  }
+  return page(
+    'Not sent',
+    '<h1>Sorry, your enquiry was not sent.</h1><p>Please call us, WhatsApp us or email info@codemindset.in instead.</p><p><a href="/contact/">Back to contact</a></p>',
+    502,
+  );
+}
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+
+const worker = {
+  async fetch(request: Request, env: Env, ctx: { waitUntil: (p: Promise<unknown>) => void }) {
+    const url = new URL(request.url);
+
+    if (url.pathname === '/api/enquiry' || url.pathname === '/api/enquiry/') {
+      if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      // Same-origin posts only: the forms live on this site.
+      const origin = request.headers.get('origin');
+      if (origin && origin !== url.origin) return json({ error: 'forbidden' }, 403);
+      let form: FormData;
+      try {
+        form = await request.formData();
+      } catch {
+        return json({ error: 'bad request' }, 400);
+      }
+      const state = await processEnquiry(form, env as unknown as NodeJS.ProcessEnv);
+      if ((request.headers.get('accept') ?? '').includes('application/json')) return json(state);
+      return noScriptReply(state);
+    }
+
+    if (url.pathname === '/indexnow-key.txt') {
+      // The IndexNow key is kept in the Social ScaleX CRM; cache it at the edge for an hour.
+      const cache = (caches as unknown as { default: Cache }).default;
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      const r = await fetch('https://crm.socialscalex.in/api/indexnow-key?domain=codemindset.in', {
+        signal: AbortSignal.timeout(4000),
+      }).catch(() => null);
+      if (!r || !r.ok) return new Response('not configured', { status: 404 });
+      const res = new Response((await r.text()).trim(), {
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'public, max-age=3600',
+        },
+      });
+      ctx.waitUntil(cache.put(request, res.clone()));
+      return res;
+    }
+
+    return env.ASSETS.fetch(request);
+  },
+};
+
+export default worker;
