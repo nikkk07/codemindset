@@ -3,6 +3,8 @@ import type { FAQ, PlainStep } from '@/content/types';
 import { callHref, quoteHref, whatsappHref } from '@/lib/contact';
 import { ContactLink } from './ContactLink';
 import { JsonLd } from './JsonLd';
+import { site } from '@/content/site';
+import { formatDate } from '@/lib/text';
 import { ArrowIcon, ChatIcon, CheckIcon, PhoneIcon } from './Icons';
 
 /**
@@ -50,12 +52,23 @@ export function SectionHead({
 export function FAQList({ items, openFirst = true }: { items: FAQ[]; openFirst?: boolean }) {
   return (
     <div className="faq">
-      {items.map((f, i) => (
-        <details key={f.question} open={openFirst && i === 0}>
-          <summary>{f.question}</summary>
-          <p>{f.answer}</p>
-        </details>
-      ))}
+      {items.map((f, i) => {
+        // A stable address for every answer, so people and AI assistants can cite it directly.
+        const id = `q-${f.question
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+          .slice(0, 60)}`;
+        return (
+          <details key={f.question} id={id} open={openFirst && i === 0}>
+            <summary>{f.question}</summary>
+            <p>{f.answer}</p>
+            <a className="faq__link" href={`#${id}`}>
+              Link to this answer
+            </a>
+          </details>
+        );
+      })}
     </div>
   );
 }
@@ -88,6 +101,10 @@ export function FAQSection({
               call us
             </ContactLink>
             .
+          </p>
+          <p className="faq__updated">
+            Last updated{' '}
+            <time dateTime={site.contentUpdated}>{formatDate(site.contentUpdated)}</time>
           </p>
         </div>
         <FAQList items={items} />

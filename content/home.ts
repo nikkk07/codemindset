@@ -125,6 +125,6 @@ export const homeFaqs: FAQ[] = [
   {
     question: 'Do you also handle social media and ads?',
     answer:
-      'Social ScaleX, a CodeMindset-owned agency, handles marketing and advertising. CodeMindset builds the websites, apps, chatbots and integrations.',
+      'Yes, through Social ScaleX, our own marketing and advertising agency. CodeMindset builds the websites, apps, chatbots and integrations.',
   },
 ];

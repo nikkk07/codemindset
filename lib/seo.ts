@@ -180,6 +180,7 @@ export function guideJsonLd(g: LongGuide, path: string) {
     '@type': 'Article',
     headline: g.title,
     description: g.description,
+    datePublished: g.published ?? g.updated,
     dateModified: g.updated,
     mainEntityOfPage: absoluteUrl(path),
     author: { '@id': ORG_ID },

@@ -1,26 +1,18 @@
 import Link from 'next/link';
 import { BrandDuo } from '@/components/brand/BrandDuo';
-import { CallbackForm } from '@/components/contact/CallbackForm';
+import { FinalCta } from '@/components/contact/FinalCta';
 import { GuideCard } from '@/components/guides/GuideCard';
 import { ChatDemo } from '@/components/home/ChatDemo';
 import { HeroField } from '@/components/home/HeroField';
 import { FAQSection, SectionHead } from '@/components/ui/Blocks';
 import { ContactLink } from '@/components/ui/ContactLink';
-import {
-  ArrowIcon,
-  ChatIcon,
-  CheckIcon,
-  MailIcon,
-  PhoneIcon,
-  ServiceIcon,
-} from '@/components/ui/Icons';
+import { ArrowIcon, ChatIcon, CheckIcon, ServiceIcon } from '@/components/ui/Icons';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { ProjectCard } from '@/components/work/ProjectCard';
 import { homeFaqs, problems, reasons, steps } from '@/content/home';
 import { corePages } from '@/content/pages';
 import { site } from '@/content/site';
-import { callHref, emailHref, whatsappHref } from '@/lib/contact';
-import { getServiceOptions } from '@/lib/enquiry/options';
+import { callHref, whatsappHref } from '@/lib/contact';
 import { buildMetadata, graph, itemListJsonLd } from '@/lib/seo';
 import {
   getVisibleHubs,
@@ -314,6 +306,11 @@ export default function HomePage() {
             title="What you can count on"
             lead="No fake reviews. No invented numbers."
             id="why-title"
+            action={
+              <Link href={corePages.about.path} className="link-arrow">
+                About CodeMindset
+              </Link>
+            }
           />
           <ul className="reasons" tabIndex={0} aria-label="What you can count on">
             {reasons.map((r) => (
@@ -377,43 +374,7 @@ export default function HomePage() {
       <FAQSection title="Questions people ask before they enquire" items={homeFaqs} where="home" />
 
       {/* 10. Close: the lowest-effort next step */}
-      <section className="section section--flush-top" aria-labelledby="final-title">
-        <div className="container">
-          <div className="final final--brand">
-            <div className="final__copy">
-              <h2 id="final-title">Start your project.</h2>
-              <p>Quick reply. Clear quote. Fast delivery.</p>
-              <ul className="final__links">
-                <li>
-                  <ContactLink kind="call" where="home-final" href={callHref}>
-                    <span>
-                      <PhoneIcon />
-                    </span>
-                    Call us
-                  </ContactLink>
-                </li>
-                <li>
-                  <ContactLink kind="whatsapp" where="home-final" href={whatsappHref()}>
-                    <span>
-                      <ChatIcon />
-                    </span>
-                    WhatsApp us
-                  </ContactLink>
-                </li>
-                <li>
-                  <ContactLink kind="email" where="home-final" href={emailHref}>
-                    <span>
-                      <MailIcon />
-                    </span>
-                    Email us
-                  </ContactLink>
-                </li>
-              </ul>
-            </div>
-            <CallbackForm options={getServiceOptions()} source="/" />
-          </div>
-        </div>
-      </section>
+      <FinalCta where="home-final" source="/" />
 
       {featured.length > 0 ? (
         <JsonLd

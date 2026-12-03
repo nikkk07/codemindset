@@ -72,7 +72,7 @@ export default async function LongGuidePage({ params }: Params) {
           <div className="g-hero__inner">
             <p className="hero2__badge">
               <span className="hero2__dot" aria-hidden="true" />
-              Free guide · {g.readMinutes} min read · Checked {fmt(g.updated)}
+              Free guide · {g.readMinutes} min read · Last updated {fmt(g.updated)}
             </p>
             <h1 id="g-title">{g.title}</h1>
             <div className="g-answer">

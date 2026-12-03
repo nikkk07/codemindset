@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { GuideBlock, chooserGoals } from '@/components/services/GuideBlock';
 import { GuideCard } from '@/components/guides/GuideCard';
 import { ProcessMap } from '@/components/guides/ProcessMap';
+import { FinalCta } from '@/components/contact/FinalCta';
 import { CTABand, FAQSection, SectionHead, gridStyle } from '@/components/ui/Blocks';
 import { SkipHook } from '@/components/ui/SkipHook';
 import { ContactLink } from '@/components/ui/ContactLink';
@@ -41,7 +42,7 @@ export function generateStaticParams() {
   ]);
 }
 
-/** Meta description: the plain line plus the reasons to choose us, within ~160 characters. */
+/** Meta description: the plain line plus the reasons to choose us, within 150 characters. */
 const subDescription = (_hub: ServiceHub, s: SubService) =>
   fitTitle(
     [
@@ -49,9 +50,11 @@ const subDescription = (_hub: ServiceHub, s: SubService) =>
       `${s.title} by CodeMindset: ${s.plain} Fixed written quote, and you own it all.`,
       `${s.title}: ${s.plain} Fixed written quote, and you own everything.`,
       `${s.title} by CodeMindset: ${s.plain} Fixed written quote.`,
+      `${s.title}: ${s.plain} Fixed quote, and you own everything.`,
+      `${s.title}: ${s.plain} Fixed written quote.`,
       `${s.title} by CodeMindset: ${s.plain}`,
     ],
-    160,
+    150,
   );
 
 export async function generateMetadata({ params }: Params) {
@@ -298,12 +301,7 @@ function SubServicePage({ hub, s }: { hub: ServiceHub; s: SubService }) {
         </div>
       </section>
 
-      <CTABand
-        where={`sub-${s.slug}-end`}
-        service={hub.slug}
-        whatsapp={whatsapp}
-        quoteLabel="Get a free quote"
-      />
+      <FinalCta where={`sub-${s.slug}-end`} source={path} service={hub.slug} whatsapp={whatsapp} />
 
       <JsonLd
         data={graph(

@@ -294,12 +294,12 @@ const aiEngineering: ServiceHub = {
     {
       question: 'Is our data used to train AI models?',
       answer:
-        'We use provider settings and private deployments that keep your data out of model training, and can run models inside your own cloud.',
+        'No. We use provider settings and private deployments that keep your data out of model training, and can run models inside your own cloud.',
     },
     {
       question: 'Will the AI make mistakes?',
       answer:
-        'Any AI can. We ground answers in your data, test against real examples, show sources and add human approval where errors would matter.',
+        'Yes, it can, so we design for it. We ground answers in your data, test against real examples, show sources and add human approval where errors would matter.',
     },
     {
       question: 'How do you keep AI costs under control?',
@@ -543,7 +543,7 @@ const data: ServiceHub = {
     {
       question: 'Is our data safe during migration?',
       answer:
-        'Data is encrypted in transit, checked record by record, and the old system stays available until the new one is verified.',
+        'Yes. Data is encrypted in transit, checked record by record, and the old system stays available until the new one is verified.',
     },
     {
       question: 'How much does data engineering cost?',
@@ -563,7 +563,7 @@ const data: ServiceHub = {
   seo: {
     title: 'Data Engineering Services in India — Pipelines & MLOps',
     description:
-      'ETL pipelines, data warehouses and lakehouses, real-time streaming and MLOps on Snowflake, BigQuery, Databricks and Kafka, for businesses across India.',
+      'ETL pipelines, data warehouses, lakehouses, real-time streaming and MLOps on Snowflake, BigQuery, Databricks and Kafka, for businesses in India.',
   },
   readiness: 'ready',
   review: 'approved',
@@ -758,7 +758,7 @@ const security: ServiceHub = {
     {
       question: 'Do you provide ISO 27001 or SOC 2 certificates?',
       answer:
-        'We help you prepare and close the technical gaps. Certificates themselves are issued by accredited auditors.',
+        'No. Certificates are issued by accredited auditors. We help you prepare and close the technical gaps.',
     },
     {
       question: 'Will testing break our website?',
@@ -768,7 +768,7 @@ const security: ServiceHub = {
     {
       question: 'Does this make us DPDP Act compliant?',
       answer:
-        'We put the technical protections in place. Your legal advisor should confirm overall compliance with India’s Digital Personal Data Protection Act.',
+        'No, not on its own. We put the technical protections in place; your legal advisor should confirm overall compliance with India’s Digital Personal Data Protection Act.',
     },
     {
       question: 'How much does a security test cost?',
@@ -980,7 +980,7 @@ const blockchain: ServiceHub = {
     {
       question: 'Do you build cryptocurrencies or trading platforms?',
       answer:
-        'We focus on business uses: smart contracts, audits, tokenized assets and integrations, within applicable regulations.',
+        'No. We focus on business uses: smart contracts, audits, tokenized assets and integrations, within applicable regulations.',
     },
     {
       question: 'Which blockchain should we use?',
@@ -1005,7 +1005,7 @@ const blockchain: ServiceHub = {
   seo: {
     title: 'Blockchain & Smart Contract Development in India',
     description:
-      'Smart contract development and audits, real-world asset tokenization and cross-chain integration on Ethereum, Polygon and Chainlink, with honest advice first.',
+      'Smart contract development and audits, real-world asset tokenization and cross-chain integration on Ethereum, Polygon and Chainlink.',
   },
   readiness: 'ready',
   review: 'approved',

@@ -81,7 +81,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Will a redesign hurt my Google rankings?',
         answer:
-          'Not if it is done carefully. We keep the pages that rank, redirect every old address to the right new page and check Search Console after launch.',
+          'No, not if it is done carefully. We keep the pages that rank, redirect every old address to the right new page and check Search Console after launch.',
       },
       {
         question: 'Can you keep my current domain and email?',
@@ -101,7 +101,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Is WordPress secure?',
         answer:
-          'It is when it is kept updated and set up properly. We use few, trusted plugins, add security and backups, and can handle updates for you every month.',
+          'Yes, when it is kept updated and set up properly. We use few, trusted plugins, add security and backups, and can handle updates for you every month.',
       },
     ],
   },
@@ -151,7 +151,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Do I need a Mac or an Apple developer account?',
         answer:
-          'You need an Apple developer account in your business name so the app belongs to you. We guide you through it; you do not need a Mac yourself.',
+          'You don’t need a Mac, but you do need an Apple developer account in your business name, so the app belongs to you. We guide you through it.',
       },
     ],
   },
@@ -162,7 +162,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Is a Flutter app as good as a native app?',
         answer:
-          'For most business apps, booking, ordering, accounts, dashboards, yes. Native code is worth it mainly for heavy graphics or very specific device features.',
+          'Yes, for most business apps: booking, ordering, accounts and dashboards. Native code is worth it mainly for heavy graphics or very specific device features.',
       },
       {
         question: 'Can a Flutter app work offline?',
@@ -190,7 +190,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Are there running costs?',
         answer:
-          'Meta charges per message for some message types, and providers may charge a monthly fee. We explain these costs in your quote before anything is set up.',
+          'Yes. Meta charges per message for some message types, and providers may charge a monthly fee. We explain these costs in your quote before anything is set up.',
       },
     ],
   },
@@ -201,7 +201,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Will the chatbot make up answers?',
         answer:
-          'We limit it to your approved information and tell it to say “let me connect you to the team” when it is unsure, instead of guessing.',
+          'No. We limit it to your approved information and tell it to say “let me connect you to the team” when it is unsure, instead of guessing.',
       },
       {
         question: 'Can it speak Hindi as well as English?',
@@ -222,7 +222,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Will automation replace my staff?',
         answer:
-          'It removes the boring parts so your team can spend time on customers. Important decisions stay with people.',
+          'No. It removes the boring parts so your team can spend time on customers. Important decisions stay with people.',
       },
     ],
   },
@@ -256,7 +256,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Can I keep my existing number?',
         answer:
-          'Usually yes, but a number registered on the API cannot be used in the normal WhatsApp app at the same time. We plan the switch with you.',
+          'Yes, usually. But a number registered on the API cannot be used in the normal WhatsApp app at the same time. We plan the switch with you.',
       },
     ],
   },
@@ -290,7 +290,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Do I need a physical address?',
         answer:
-          'Businesses that serve customers at their location need one. Service-area businesses can hide the address and list the areas they cover instead.',
+          'Yes, if customers visit you. Businesses that serve customers at their location need one. Service-area businesses can hide the address and list the areas they cover instead.',
       },
     ],
   },
@@ -322,7 +322,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Does GEO actually work, or is it hype?',
         answer:
-          'There is real research behind it. A KDD 2024 study by researchers from Princeton and others found that adding sources, statistics and quotations raised visibility in AI answers by up to 40%, while keyword stuffing lowered it.',
+          'Yes, there is real research behind it. A KDD 2024 study by researchers from Princeton and others found that adding sources, statistics and quotations raised visibility in AI answers by up to 40%, while keyword stuffing lowered it.',
       },
       {
         question: 'How do I get into ChatGPT search results?',
@@ -332,7 +332,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Does an llms.txt file help?',
         answer:
-          'Not with Google. Google’s Gary Illyes said in July 2025 that Google does not support llms.txt and has no plans to. It costs little to add, but it is not a ranking lever.',
+          'No, not with Google. Google’s Gary Illyes said in July 2025 that Google does not support llms.txt and has no plans to. It costs little to add, but it is not a ranking lever.',
       },
     ],
   },
@@ -348,7 +348,7 @@ export const servicePages: Record<string, ServicePageCopy> = {
       {
         question: 'Will a faster site rank higher?',
         answer:
-          'Speed is one of many ranking signals. Its bigger effect is on people: fast pages lose fewer visitors and get more enquiries.',
+          'Yes, a little: speed is one of many ranking signals. Its bigger effect is on people: fast pages lose fewer visitors and get more enquiries.',
       },
     ],
   },

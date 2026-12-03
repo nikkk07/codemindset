@@ -162,7 +162,7 @@ export const audiences: Audience[] = [
     seo: {
       title: 'Enterprise Software, AI & Data Engineering Services in India',
       description:
-        'Private AI, LLM guardrails, data platforms, legacy modernisation, zero-trust security and integrations for enterprises, documented and delivered in milestones.',
+        'Private AI, LLM guardrails, data platforms, legacy modernisation and zero-trust security for enterprises, documented and delivered in milestones.',
     },
     review: 'approved',
   },

@@ -11,7 +11,16 @@ import { ELAPSED_FIELD, HONEYPOT_FIELD } from '@/lib/enquiry/spam';
 import { initialEnquiryState } from '@/lib/enquiry/state';
 
 /** Three fields: name, phone, need. The lowest-effort way to start a conversation. */
-export function CallbackForm({ options, source }: { options: Option[]; source: string }) {
+export function CallbackForm({
+  options,
+  source,
+  defaultService,
+}: {
+  options: Option[];
+  source: string;
+  /** Pre-selects the service on service pages. */
+  defaultService?: string;
+}) {
   const [state, action, pending] = useActionState(submitEnquiry, initialEnquiryState);
   const startedAt = useRef(0);
   const elapsedRef = useRef<HTMLInputElement>(null);
@@ -147,7 +156,10 @@ export function CallbackForm({ options, source }: { options: Option[]; source: s
           id="cb-need"
           name="service"
           className="field__control"
-          defaultValue={values?.service || options[0]?.value}
+          defaultValue={
+            values?.service ||
+            (options.some((o) => o.value === defaultService) ? defaultService : options[0]?.value)
+          }
           aria-invalid={errors.service ? true : undefined}
         >
           {options.map((o) => (

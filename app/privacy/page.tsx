@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { PageHero } from '@/components/ui/PageHero';
 import { corePages } from '@/content/pages';
 import { site } from '@/content/site';
@@ -129,7 +130,14 @@ export default function PrivacyPage() {
           <p>This website and its enquiry form are intended for adults acting for a business.</p>
 
           <h2>Changes to this notice</h2>
-          <p>We will update this page when our practices change. Last updated: 3 December 2026.</p>
+          <p>
+            We will update this page when our practices change. Last updated: 3 December 2026. See
+            also our{' '}
+            <Link href={corePages.terms.path} className="link">
+              terms of use
+            </Link>
+            .
+          </p>
         </div>
       </div>
     </>

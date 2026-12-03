@@ -182,7 +182,7 @@ describe('sitemap dates and metadata limits', () => {
       expect(d.slice(0, 10) <= today).toBe(true);
     }
   });
-  it('fits meta descriptions to 120–160 characters from on-page sentences', () => {
+  it('fits meta descriptions to 120–150 characters from on-page sentences', () => {
     const d = fitMeta(
       [
         'A program that replies to customer messages automatically.',
@@ -192,7 +192,7 @@ describe('sitemap dates and metadata limits', () => {
       'Explained in plain words.',
     );
     expect(d.length).toBeGreaterThanOrEqual(120);
-    expect(d.length).toBeLessThanOrEqual(160);
+    expect(d.length).toBeLessThanOrEqual(150);
     expect(fitTitle(['x'.repeat(70), 'short title'])).toBe('short title');
   });
 });

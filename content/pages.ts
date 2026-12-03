@@ -30,7 +30,7 @@ export const corePages: Record<CorePageKey, CorePage> = {
     path: '/services/',
     title: 'Services — Websites, Apps, Chatbots, CRM & SEO',
     description:
-      'Website development, mobile apps, WhatsApp and AI chatbots, CRM and WhatsApp integration, and SEO for growing businesses, plus custom software for big projects.',
+      'Website development, mobile apps, WhatsApp and AI chatbots, CRM integration and SEO for growing businesses, plus custom software for big projects.',
     review: 'approved',
   },
   industries: {
@@ -44,7 +44,7 @@ export const corePages: Record<CorePageKey, CorePage> = {
     path: '/india/',
     title: 'IT Services Across India — Every State and Union Territory',
     description:
-      'CodeMindset is an Indian IT services company delivering websites, apps, automation and software to businesses in all 28 states and 8 union territories.',
+      'CodeMindset is an Indian IT company delivering websites, apps, automation and software to businesses in all 28 states and 8 union territories.',
     review: 'approved',
   },
   knowledge: {

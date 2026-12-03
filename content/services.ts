@@ -270,7 +270,7 @@ const website: ServiceHub = {
     {
       question: 'Will my website work on mobile and rank on Google?',
       answer:
-        'Every site is mobile-first and SEO-ready at launch. Rankings also depend on content and competition. We tell you honestly what to expect.',
+        'Yes. Every site is mobile-first and SEO-ready at launch. Rankings also depend on content and competition. We tell you honestly what to expect.',
     },
     {
       question: 'Do I own the website?',
@@ -289,7 +289,7 @@ const website: ServiceHub = {
   seo: {
     title: 'Website Development Company in India for Growing Businesses',
     description:
-      'Business websites and online stores on WordPress, Shopify or custom code. Mobile-first, SEO-ready, WhatsApp enquiries built in. Fixed quote, and you own it.',
+      'Business websites and online stores on WordPress, Shopify or custom code. Mobile-first, SEO-ready, with WhatsApp enquiries built in. Fixed quote.',
   },
   readiness: 'ready',
   review: 'approved',
@@ -773,7 +773,7 @@ const ai: ServiceHub = {
     {
       question: 'Will an AI chatbot give wrong answers?',
       answer:
-        'Any AI can make mistakes. We limit answers to your approved information, add hand-over to a person, and test with real questions before launch.',
+        'Yes, it can, so we design for it. We limit answers to your approved information, add hand-over to a person, and test with real questions before launch.',
     },
     {
       question: 'Can it work on WhatsApp?',
@@ -802,7 +802,7 @@ const ai: ServiceHub = {
   seo: {
     title: 'WhatsApp Chatbot & AI Chatbot Development in India',
     description:
-      'AI chatbots for WhatsApp and websites that answer customers 24×7, capture leads and hand over to your team, plus automated follow-ups. Official WhatsApp API.',
+      'AI chatbots for WhatsApp and websites that answer customers 24×7, capture leads and hand over to your team, on the official WhatsApp API.',
   },
   readiness: 'ready',
   review: 'approved',
@@ -1048,7 +1048,7 @@ const integrations: ServiceHub = {
   seo: {
     title: 'CRM & WhatsApp Integration Services in India',
     description:
-      'Connect website forms, the WhatsApp Business API, Zoho or HubSpot CRM, Razorpay and Tally. Leads and orders are entered once, and follow-ups are never missed.',
+      'Connect website forms, the WhatsApp Business API, Zoho or HubSpot CRM, Razorpay and Tally. Every lead entered once, every follow-up on time.',
   },
   readiness: 'ready',
   review: 'approved',
@@ -1279,11 +1279,12 @@ const software: ServiceHub = {
     {
       question: 'Is custom software expensive?',
       answer:
-        'It can cost less over time than per-user subscriptions. We start with the smallest useful version and grow it.',
+        'No, not always. It can cost less over time than per-user subscriptions. We start with the smallest useful version and grow it.',
     },
     {
       question: 'Who owns the code?',
-      answer: 'You do. Code, data and documentation are handed over.',
+      answer:
+        'You do. The source code, your data, the documentation and every account and login are in your name and handed over at launch, so you can keep working with us or move to anyone else.',
     },
     {
       question: 'Can you take over existing software?',
@@ -1546,7 +1547,7 @@ const seo: ServiceHub = {
   seo: {
     title: 'SEO, AEO & GEO Services in India | Google & AI Search',
     description:
-      'Get found on Google, Google Maps and AI assistants. Local SEO, answer engine optimisation (AEO) and generative engine optimisation (GEO) for Indian businesses.',
+      'Get found on Google, Google Maps and AI assistants: local SEO, answer engine optimisation (AEO) and generative engine optimisation (GEO) in India.',
   },
   readiness: 'ready',
   review: 'approved',

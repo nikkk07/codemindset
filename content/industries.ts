@@ -176,7 +176,7 @@ export const industries: Industry[] = [
       {
         question: 'Is patient data handled safely?',
         answer:
-          'We collect only what is needed, restrict access, encrypt data and follow India’s data protection law (DPDP Act).',
+          'Yes. We collect only what is needed, restrict access, encrypt data and follow India’s data protection law (DPDP Act).',
       },
       {
         question: 'Can the chatbot give medical advice?',
@@ -229,13 +229,13 @@ export const industries: Industry[] = [
       {
         question: 'Do you hold banking-specific certifications?',
         answer:
-          'We build to your security and compliance requirements and support your audits; certifications themselves are issued by accredited bodies.',
+          'No. Certifications are issued by accredited bodies. We build to your security and compliance requirements and support your audits.',
       },
     ],
     seo: {
       title: 'Software, AI & Security for Banks, Fintechs & Insurers',
       description:
-        'Secure portals, AI agents with human approval, chatbot security, data platforms and legacy modernisation for finance and insurance businesses in India.',
+        'Secure portals, AI agents with human approval, chatbot security, data platforms and legacy modernisation for finance and insurance firms in India.',
     },
     review: 'approved',
   },
@@ -282,7 +282,7 @@ export const industries: Industry[] = [
     seo: {
       title: 'Software, Apps & Real-Time Data for Logistics in India',
       description:
-        'Shipment tracking, WhatsApp delivery updates, driver apps, real-time data pipelines and route optimisation for logistics and supply-chain businesses in India.',
+        'Shipment tracking, WhatsApp delivery updates, driver apps, real-time data and route optimisation for logistics and supply-chain businesses in India.',
     },
     review: 'approved',
   },
@@ -324,13 +324,13 @@ export const industries: Industry[] = [
       {
         question: 'Is property tokenization allowed in India?',
         answer:
-          'Rules depend on the structure and investors. We build the technology; your legal advisors confirm the structure.',
+          'No, not by default: it depends on the structure and the investors. We build the technology; your legal advisors confirm the structure.',
       },
     ],
     seo: {
       title: 'Websites, CRM & WhatsApp Automation for Real Estate in India',
       description:
-        'Property websites, lead management with WhatsApp follow-up, CRM integration and asset tokenization for builders, brokers and real-estate businesses in India.',
+        'Property websites, lead management with WhatsApp follow-up, CRM integration and tokenization for builders, brokers and real-estate firms in India.',
     },
     review: 'approved',
   },

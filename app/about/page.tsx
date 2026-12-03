@@ -93,6 +93,11 @@ export default function AboutPage() {
             title="One team for the whole job"
             lead="Designers, developers and specialists under one roof."
             id="team-title"
+            action={
+              <Link href={corePages.careers.path} className="link-arrow">
+                Join the team
+              </Link>
+            }
           />
           <ul className="inline-links" style={{ marginTop: 20 }}>
             {teamRoles.map((r) => (

@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GuideBlock } from '@/components/services/GuideBlock';
 import { GuideCard } from '@/components/guides/GuideCard';
-import { CTABand, FAQSection, SectionHead } from '@/components/ui/Blocks';
+import { FinalCta } from '@/components/contact/FinalCta';
+import { notIncluded } from '@/content/not-included';
+import { FAQSection, SectionHead } from '@/components/ui/Blocks';
 import { SkipHook } from '@/components/ui/SkipHook';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ContactLink } from '@/components/ui/ContactLink';
@@ -174,7 +176,7 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
               title={`What ${hub.title.toLowerCase()} services do you offer?`}
               id="types-title"
             />
-            <ul className="offer-list">
+            <ul className="offer-list" tabIndex={0} aria-label="Services we offer">
               {types.map((s) => (
                 <Offer key={s.slug} hub={hub.slug} s={s} />
               ))}
@@ -192,7 +194,7 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
               lead="Don’t know these names? Tell us your goal and we’ll choose."
               id="platforms-title"
             />
-            <ul className="offer-list">
+            <ul className="offer-list" tabIndex={0} aria-label={hub.platformsLabel}>
               {platforms.map((s) => (
                 <Offer key={s.slug} hub={hub.slug} s={s} />
               ))}
@@ -229,6 +231,17 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
                 </li>
               ))}
             </ul>
+            {notIncluded[hub.slug] ? (
+              <div className="not-included">
+                <h3>What’s not included?</h3>
+                <p>Third-party costs, paid to the provider. We list each one in your quote.</p>
+                <ul>
+                  {notIncluded[hub.slug]!.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
           <div>
             <SectionHead eyebrow="How it works" title="How does it work?" id="steps-title" />
@@ -302,11 +315,11 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
         </section>
       ) : null}
 
-      <CTABand
+      <FinalCta
         where={`hub-${hub.slug}-end`}
+        source={path}
         service={hub.slug}
         whatsapp={hub.whatsapp}
-        quoteLabel={hub.cta}
       />
 
       <JsonLd

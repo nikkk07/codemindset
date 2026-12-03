@@ -10,7 +10,7 @@ export const site = {
   descriptor: 'Indian IT services company',
   tagline: 'Think in Algorithm',
   description:
-    'CodeMindset is an Indian IT services company. We build websites, mobile apps, AI chatbots, automation, integrations and custom software for businesses across India.',
+    'CodeMindset is an Indian IT services company building websites, mobile apps, AI chatbots, automation and custom software for businesses across India.',
   /** Canonical origin. Confirmed by owner 2026-10-15. */
   url: 'https://www.codemindset.in',
   locale: 'en_IN',
@@ -38,7 +38,7 @@ export const site = {
    * <lastmod>). Bump it whenever copy on core, service, industry or glossary pages changes:
    * Google only trusts lastmod that is consistently accurate.
    */
-  contentUpdated: '2026-11-06',
+  contentUpdated: '2026-12-03',
   /** Stated by the owner on 2026-10-20. Update as projects are added. */
   proof: {
     websitesLive: '20+',

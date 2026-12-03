@@ -32,6 +32,8 @@ export interface LongGuide {
   description: string;
   /** ISO date the facts were last checked. */
   updated: string;
+  /** First publication date (defaults to `updated`). */
+  published?: string;
   readMinutes: number;
   /** The service hub this guide supports (for links and the lead hooks). */
   service: string;
@@ -431,7 +433,7 @@ const whatsappGuide: LongGuide = {
   title: 'WhatsApp chatbot for business: the complete guide',
   seoTitle: 'WhatsApp Chatbot for Business in India: 2026 Guide',
   description:
-    'How WhatsApp chatbots work: Business app vs API, Meta’s per-message pricing, opt-in rules, set-up steps and what to automate first. Checked against Meta’s docs.',
+    'How WhatsApp chatbots work: Business app vs API, Meta’s per-message pricing, opt-in rules, set-up steps and what to automate first, from Meta’s docs.',
   updated: '2026-10-21',
   readMinutes: 13,
   service: 'ai-chatbots-automation',
@@ -649,7 +651,7 @@ const whatsappGuide: LongGuide = {
     {
       question: 'Can I use a chatbot on the free WhatsApp Business app?',
       answer:
-        'Only basic greeting and quick replies. Proper chatbots, AI replies and CRM connections need the WhatsApp Business Platform (API).',
+        'No, only basic greetings and quick replies. Proper chatbots, AI replies and CRM connections need the WhatsApp Business Platform (API).',
     },
     {
       question: 'Can the chatbot reply in Hindi?',
@@ -659,7 +661,7 @@ const whatsappGuide: LongGuide = {
     {
       question: 'Can I send bulk messages?',
       answer:
-        'You can send marketing templates to people who have opted in. Messaging people without permission breaks WhatsApp’s policy and can get the number restricted.',
+        'Yes, but only marketing templates to people who have opted in. Messaging people without permission breaks WhatsApp’s policy and can get the number restricted.',
     },
   ],
   sources: [
@@ -689,7 +691,7 @@ const searchGuide: LongGuide = {
   title: 'SEO, AEO and GEO: how to get found on Google and AI assistants',
   seoTitle: 'SEO vs AEO vs GEO: Get Found on Google & AI (2026 Guide)',
   description:
-    'What SEO, AEO and GEO mean, how Google and AI assistants choose sources, what research shows works, and a step-by-step plan for any business. No myths.',
+    'What SEO, AEO and GEO mean, how Google and AI assistants choose sources, what research shows works, and a step-by-step plan for any business.',
   updated: '2026-10-21',
   readMinutes: 16,
   service: 'seo-services',
@@ -955,12 +957,12 @@ const searchGuide: LongGuide = {
     {
       question: 'Should I block AI crawlers to protect my content?',
       answer:
-        'You can block training crawlers like GPTBot and still allow search crawlers like OAI-SearchBot. Blocking search crawlers removes you from those AI answers.',
+        'No, not search crawlers. You can block training crawlers like GPTBot and still allow search crawlers like OAI-SearchBot. Blocking search crawlers removes you from those AI answers.',
     },
     {
       question: 'Does structured data help?',
       answer:
-        'It helps search engines understand your page and can enable rich results, but it must match what is visible on the page. Google says it is not required for AI Overviews.',
+        'Yes. It helps search engines understand your page and can enable rich results, but it must match what is visible on the page. Google says it is not required for AI Overviews.',
     },
   ],
   sources: [
@@ -1010,7 +1012,7 @@ const appGuide: LongGuide = {
   title: 'Mobile app development in India: from idea to Play Store and App Store',
   seoTitle: 'Mobile App Development Process in India (2026 Guide)',
   description:
-    'Do you need an app? Android vs iPhone in India, native vs Flutter, every development step, Play Store and App Store rules, and what happens after launch.',
+    'Do you need an app? Android vs iPhone in India, native vs Flutter, every build step, Play Store and App Store rules, and what happens after launch.',
   updated: '2026-10-21',
   readMinutes: 13,
   service: 'mobile-app-development',
@@ -1230,7 +1232,7 @@ const crmGuide: LongGuide = {
   title: 'CRM for a growing business in India: how to choose it and connect WhatsApp',
   seoTitle: 'How to Choose a CRM in India & Connect WhatsApp (2026 Guide)',
   description:
-    'What a CRM does, signs you need one, how to choose between Zoho, HubSpot and others, free plans, and how to connect your website and WhatsApp step by step.',
+    'What a CRM does, signs you need one, choosing between Zoho, HubSpot and others, free plans, and connecting your website and WhatsApp step by step.',
   updated: '2026-10-21',
   readMinutes: 11,
   service: 'crm-whatsapp-integration',
@@ -1381,7 +1383,7 @@ const crmGuide: LongGuide = {
     {
       question: 'Is a free CRM enough for a growing business?',
       answer:
-        'Often, at the start. Zoho CRM’s free edition (3 users) and HubSpot’s free CRM (2 users, 1,000 contacts) cover basic lead tracking. Paid plans add automation and more users.',
+        'Yes, often at the start. Zoho CRM’s free edition (3 users) and HubSpot’s free CRM (2 users, 1,000 contacts) cover basic lead tracking. Paid plans add automation and more users.',
     },
     {
       question: 'Can WhatsApp chats appear inside the CRM?',
