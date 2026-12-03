@@ -9,7 +9,7 @@ import { site } from '@/content/site';
 import { isProduction } from '@/lib/env';
 import { CrmBeacon } from '@/components/analytics/CrmBeacon';
 import { graph, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
-import { inter, jakarta } from './fonts';
+import { inter, jakarta, serif } from './fonts';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
@@ -19,6 +19,7 @@ import './styles/pages.css';
 import './styles/forms.css';
 import './styles/calm.css';
 import './styles/motion.css';
+import './styles/premium.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -36,7 +37,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={site.language} className={`${jakarta.variable} ${inter.variable}`}>
+    <html
+      lang={site.language}
+      className={`${jakarta.variable} ${inter.variable} ${serif.variable}`}
+    >
       <body>
         <a href="#main" className="skip-link">
           Skip to main content

@@ -10,8 +10,18 @@ export function CrmBeacon() {
   useEffect(() => {
     if (!pathname || typeof navigator.sendBeacon !== 'function') return;
     const u = new URLSearchParams(location.search).get('utm_source') ?? undefined;
-    const body = JSON.stringify({ h: location.hostname, p: pathname, r: document.referrer || undefined, u, w: innerWidth });
-    try { navigator.sendBeacon(CRM_COLLECT, new Blob([body], { type: 'text/plain' })); } catch { /* never break the page */ }
+    const body = JSON.stringify({
+      h: location.hostname,
+      p: pathname,
+      r: document.referrer || undefined,
+      u,
+      w: innerWidth,
+    });
+    try {
+      navigator.sendBeacon(CRM_COLLECT, new Blob([body], { type: 'text/plain' }));
+    } catch {
+      /* never break the page */
+    }
   }, [pathname]);
   return null;
 }

@@ -181,6 +181,7 @@ const FRAG = `#version 300 es
 precision mediump float;
 in float vA; in float vHot; in float vSeed;
 uniform highp float uLine; // must match the vertex shader's precision
+uniform float uLift; // 0 on light heroes, 1 on dark ones (brighter, lilac-leaning nodes)
 out vec4 o;
 void main(){
   float m = 1.0;
@@ -193,6 +194,7 @@ void main(){
   vec3 lilac  = vec3(0.659, 0.333, 0.969);   // #a855f7
   vec3 amber  = vec3(0.984, 0.749, 0.141);   // #fbbf24
   vec3 col = mix(violet, lilac, vSeed);
+  col = mix(col, vec3(0.86, 0.80, 1.0), uLift * 0.45);
   col = mix(col, amber, clamp(vHot * 1.4, 0.0, 1.0));
   float a = vA * m;
   o = vec4(col * a, a);
@@ -215,6 +217,8 @@ export function startField(
   anchor: HTMLElement | null,
   onReady: () => void,
   onFail: () => void,
+  /** Called once the nodes have (almost) settled into the mark, to retire the static SVG. */
+  onFormed?: () => void,
 ): FieldHandle | null {
   const gl = canvas.getContext('webgl2', {
     antialias: false,
@@ -274,7 +278,8 @@ export function startField(
     | 'uLine'
     | 'uCenter'
     | 'uRot'
-    | 'uPointer';
+    | 'uPointer'
+    | 'uLift';
   const U = Object.fromEntries(
     [
       'uT',
@@ -287,6 +292,7 @@ export function startField(
       'uCenter',
       'uRot',
       'uPointer',
+      'uLift',
     ].map((n) => [n, gl.getUniformLocation(prog, n)]),
   ) as Record<UName, WebGLUniformLocation | null>;
 
@@ -296,6 +302,8 @@ export function startField(
 
   const state = {
     assemble: 0,
+    lift: 0,
+    home: 1,
     px: 0,
     py: 0,
     pz: 0, // pointer strength
@@ -315,6 +323,10 @@ export function startField(
     canvas.height = Math.round(r.height * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
     state.aspect = r.width / r.height;
+    // Dark heroes set --field-lift: 1 in CSS (read on resize, so breakpoints can switch it).
+    state.lift = parseFloat(getComputedStyle(hero).getPropertyValue('--field-lift')) || 0;
+    // Where the mark sits on the page; it disperses as it scrolls up from there.
+    state.home = (anchor ?? hero).getBoundingClientRect().bottom + window.scrollY;
     // Centre the mark on the visual column (or the hero's lower half on phones).
     const a = anchor?.getBoundingClientRect();
     if (a && a.width > 0) {
@@ -379,6 +391,7 @@ export function startField(
   let slow = 0;
   let last = 0;
   let readySent = false;
+  let formedSent = false;
   let lost = false;
 
   const render = (time: number) => {
@@ -407,10 +420,12 @@ export function startField(
     state.rx += (target.rx - state.rx) * k * 0.6;
     state.ry += (target.ry - state.ry) * k * 0.6;
 
-    // Disperse as the mark leaves: starts when its bottom edge passes 55% of the viewport,
-    // complete when it reaches the top. Measured on the mark, so it works on every layout.
+    // Disperse as the mark leaves: starts when its bottom edge passes 55% of the viewport (or its
+    // resting place, if higher), complete when it reaches the top. Works on every layout.
     const ab = (anchor ?? hero).getBoundingClientRect().bottom;
-    const vh = window.innerHeight * 0.55;
+    // A mark that already sits above 55% of the screen (phones: it leads the hero) starts
+    // dispersing from its own resting place instead, so it is fully formed at the top.
+    const vh = Math.max(1, Math.min(window.innerHeight * 0.55, state.home));
     const scroll = Math.min(1, Math.max(0, 1 - ab / vh));
     // Size in pixels, scaled with the mark so density looks the same on every screen.
     const size = Math.max(2.2, Math.min(5.2, state.scale * 7)) * dpr;
@@ -418,6 +433,7 @@ export function startField(
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(U.uT, time);
     gl.uniform1f(U.uAssemble, state.assemble);
+    gl.uniform1f(U.uLift, state.lift);
     gl.uniform1f(U.uScroll, scroll);
     gl.uniform1f(U.uAspect, state.aspect);
     gl.uniform1f(U.uScale, state.scale);
@@ -436,6 +452,10 @@ export function startField(
     if (!readySent) {
       readySent = true;
       onReady();
+    }
+    if (!formedSent && state.assemble > 0.9) {
+      formedSent = true;
+      onFormed?.();
     }
   };
   gsap.ticker.add(render);

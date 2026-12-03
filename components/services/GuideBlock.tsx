@@ -48,7 +48,12 @@ export function GuideBlock({
             where={hub.slug}
           />
           {guide.table ? (
-            <div className="table-wrap">
+            <div
+              className="table-wrap"
+              tabIndex={0}
+              role="region"
+              aria-label="Side-by-side comparison"
+            >
               <table className="compare">
                 <caption>Side by side</caption>
                 <thead>

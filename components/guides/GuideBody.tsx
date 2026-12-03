@@ -25,7 +25,7 @@ function Block({ b, g, i }: { b: GuideBlock; g: LongGuide; i: number }) {
       return <ProcessMap items={b.items} />;
     case 'table':
       return (
-        <div className="table-wrap g-table">
+        <div className="table-wrap g-table" tabIndex={0} role="region" aria-label={b.caption}>
           <table className="compare">
             <caption>{b.caption}</caption>
             <thead>

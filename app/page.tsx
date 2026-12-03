@@ -315,7 +315,7 @@ export default function HomePage() {
             lead="No fake reviews. No invented numbers."
             id="why-title"
           />
-          <ul className="reasons">
+          <ul className="reasons" tabIndex={0} aria-label="What you can count on">
             {reasons.map((r) => (
               <li key={r.title}>
                 <CheckIcon />

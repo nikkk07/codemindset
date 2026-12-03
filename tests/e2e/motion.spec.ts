@@ -16,6 +16,16 @@ test.describe('motion on', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the </> mark shows at first paint and the field starts with no tap or scroll', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.hero-mark')).toBeVisible();
+    const gl2 = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+    // No input at all: the field must not wait for the old 4.5 s idle fallback.
+    if (gl2) await expect(page.locator('.hero2')).toHaveClass(/field-on/, { timeout: 3_000 });
+  });
+
   test('content waiting to be revealed stays focusable and appears on keyboard focus', async ({
     page,
   }) => {
