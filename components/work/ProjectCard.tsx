@@ -37,7 +37,7 @@ export function ProjectCard({ p, detailed = false }: { p: Project; detailed?: bo
 
   if (!open) {
     return (
-      <article className="proj proj--confidential">
+      <article className="proj proj--confidential" data-tilt>
         <div className="proj__img">
           <Image
             src={p.image.replace(/\.webp$/, '-confidential.webp')}
@@ -65,7 +65,7 @@ export function ProjectCard({ p, detailed = false }: { p: Project; detailed?: bo
   }
 
   return (
-    <article className="proj">
+    <article className="proj" data-tilt>
       <a
         href={p.url}
         className="proj__img"

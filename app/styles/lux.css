@@ -467,7 +467,6 @@ h2 em {
     box-shadow 0.6s var(--l-ease);
 }
 .lux-bento a:hover {
-  transform: translateY(-4px);
   border-color: var(--l-gold);
   box-shadow: 0 30px 60px -36px rgb(10 10 15 / 0.35);
 }
@@ -587,12 +586,30 @@ h2 em {
 /* ---------- Scroll reveals (components/motion/Reveal.tsx) ---------- */
 [data-reveal] {
   transition:
-    opacity 1s var(--l-ease),
-    transform 1s var(--l-ease);
+    opacity 1.1s var(--l-ease),
+    transform 1.1s var(--l-ease),
+    filter 1.1s var(--l-ease);
+}
+/* Siblings in a grid arrive one after another. */
+:is(.lux-bento, .proj-grid, .reasons, .flow, .gcard-grid) > [data-reveal]:nth-child(2) {
+  transition-delay: 0.08s;
+}
+:is(.lux-bento, .proj-grid, .reasons, .flow, .gcard-grid) > [data-reveal]:nth-child(3) {
+  transition-delay: 0.16s;
+}
+:is(.lux-bento, .proj-grid, .reasons, .flow, .gcard-grid) > [data-reveal]:nth-child(4) {
+  transition-delay: 0.24s;
+}
+:is(.lux-bento, .proj-grid, .reasons, .flow, .gcard-grid) > [data-reveal]:nth-child(5) {
+  transition-delay: 0.32s;
+}
+:is(.lux-bento, .proj-grid, .reasons, .flow, .gcard-grid) > [data-reveal]:nth-child(6) {
+  transition-delay: 0.4s;
 }
 [data-reveal='pending'] {
   opacity: 0;
-  transform: translateY(26px);
+  transform: translateY(44px) scale(0.985);
+  filter: blur(6px);
 }
 [data-reveal='in'] {
   opacity: 1;
@@ -750,7 +767,8 @@ body {
 }
 /* Links inside running text are underlined, not told apart by colour alone. */
 .site-footer p a,
-:is(p, li) > a:not(.btn):not(.link-arrow) {
+p > a:not([class]),
+.prose li > a:not([class]) {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
@@ -830,5 +848,211 @@ body {
   .section--ink .flow > li::before {
     background: var(--l-gold);
     color: var(--l-ink);
+  }
+}
+
+/* ---------- Header menus: dark glass, matching the header ---------- */
+.site-header .nav__trigger[aria-expanded='true'] {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--l-gold-2);
+}
+.svc-menu,
+.mnav {
+  background: rgb(20 19 27 / 0.98);
+  border: 1px solid rgb(200 169 106 / 0.22);
+  color: var(--l-on-ink);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.7);
+}
+.svc-menu__side {
+  background: rgb(255 255 255 / 0.03);
+  border-left-color: rgb(255 255 255 / 0.08);
+}
+.svc-menu__item:hover,
+.mnav__link:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.svc-menu__item strong,
+.svc-menu :is(a, .svc-menu__all),
+.mnav :is(a, strong) {
+  color: var(--l-on-ink);
+}
+.svc-menu__item small,
+.svc-menu__label,
+.mnav small {
+  color: var(--l-on-ink-2);
+}
+.svc-menu__all {
+  color: var(--l-gold-2);
+}
+.svc-menu .icon-box,
+.mnav .icon-box {
+  background: rgb(200 169 106 / 0.12);
+  color: var(--l-gold);
+}
+.svc-menu .btn,
+.mnav .btn {
+  background: linear-gradient(180deg, var(--l-gold-2), var(--l-gold));
+  color: var(--l-ink);
+  border-color: transparent;
+}
+
+/* ================= Motion layer (2026-12-04 v2) ================= */
+
+/* Hero entrance: a staggered rise. The headline moves but never fades, so it still paints at
+   once and LCP is not delayed. */
+@keyframes lux-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(8px);
+  }
+}
+@keyframes lux-rise-h {
+  from {
+    transform: translateY(34px);
+  }
+}
+.lux-hero .lux-hero__badge {
+  animation: lux-rise 1s var(--l-ease) 0.05s both;
+}
+.lux-hero h1 {
+  animation: lux-rise-h 1.2s var(--l-ease) both;
+}
+.lux-hero .lead {
+  animation: lux-rise 1.1s var(--l-ease) 0.18s both;
+}
+.lux-hero .lux-picker {
+  animation: lux-rise 1.1s var(--l-ease) 0.3s both;
+}
+.lux-hero .lux-hero__cta {
+  animation: lux-rise 1.1s var(--l-ease) 0.42s both;
+}
+.lux-hero .lux-hero__trust {
+  animation: lux-rise 1.1s var(--l-ease) 0.54s both;
+}
+
+/* Cursor spotlight on the hero (Fx.tsx sets --mx/--my). */
+.lux-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    560px circle at var(--mx, 50%) var(--my, 30%),
+    rgb(200 169 106 / 0.13),
+    transparent 62%
+  );
+}
+
+/* A slow ring of gold light travelling around a border. */
+@property --lux-ang {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes lux-spin {
+  to {
+    --lux-ang: 360deg;
+  }
+}
+.lux-ring,
+.lux-bento > li:first-child a {
+  position: relative;
+  isolation: isolate;
+}
+.lux-ring::before,
+.lux-bento > li:first-child a::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--lux-ang),
+    transparent 0 62%,
+    rgb(200 169 106 / 0.15) 70%,
+    var(--l-gold-2) 80%,
+    rgb(200 169 106 / 0.15) 88%,
+    transparent 94%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.lux-live .lux-ring::before,
+.lux-live .lux-bento > li:first-child a::before {
+  animation: lux-spin 7s linear infinite;
+}
+
+/* 3D tilt with a moving glare (Fx.tsx sets the variables; desktop only). */
+[data-tilt] {
+  position: relative;
+  transform: perspective(1000px) translateY(var(--lift, 0)) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.7s var(--l-ease),
+    border-color 0.6s var(--l-ease),
+    box-shadow 0.6s var(--l-ease);
+  will-change: transform;
+}
+[data-tilt].is-lit {
+  transition:
+    transform 0.15s linear,
+    border-color 0.6s var(--l-ease),
+    box-shadow 0.6s var(--l-ease);
+}
+@media (hover: hover) {
+  [data-tilt]:hover {
+    --lift: -6px;
+    transform: perspective(1000px) translateY(var(--lift)) rotateX(var(--rx, 0deg))
+      rotateY(var(--ry, 0deg));
+  }
+}
+[data-tilt]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    380px circle at var(--gx, 50%) var(--gy, 0%),
+    rgb(255 255 255 / 0.22),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.5s var(--l-ease);
+  mix-blend-mode: soft-light;
+}
+[data-tilt].is-lit::after {
+  opacity: 1;
+}
+
+/* Magnetic buttons. */
+span[data-magnetic] {
+  display: inline-block;
+}
+[data-magnetic] {
+  transform: var(--mag, none);
+  transition: transform 0.45s var(--l-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-hero :is(.lux-hero__badge, h1, .lead, .lux-picker, .lux-hero__cta, .lux-hero__trust) {
+    animation: none;
+  }
+  .lux-ring::before,
+  .lux-bento > li:first-child a::before {
+    animation: none;
+  }
+  [data-tilt],
+  [data-tilt]:hover {
+    transform: none;
+  }
+  [data-reveal] {
+    filter: none;
   }
 }

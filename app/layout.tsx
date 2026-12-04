@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { site } from '@/content/site';
 import { isProduction } from '@/lib/env';
 import { CrmBeacon } from '@/components/analytics/CrmBeacon';
+import { Fx } from '@/components/motion/Fx';
 import { Reveal } from '@/components/motion/Reveal';
 import { display } from './fonts';
 import { graph, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ActionBar />
         <ScrollManager />
         <Reveal />
+        <Fx />
         <JsonLd data={graph(organizationJsonLd(), websiteJsonLd())} />
         {isProduction() && site.analytics.cloudflareToken ? (
           // Cloudflare Web Analytics: cookie-free page views, no personal data.

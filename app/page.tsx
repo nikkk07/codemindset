@@ -78,7 +78,7 @@ export default function HomePage() {
           </p>
 
           {chips.length > 0 ? (
-            <nav className="lux-picker" aria-labelledby="picker-label">
+            <nav className="lux-picker lux-ring" aria-labelledby="picker-label">
               <p className="lux-picker__label" id="picker-label">
                 What do you want to build?
               </p>
@@ -99,17 +99,19 @@ export default function HomePage() {
           ) : null}
 
           <div className="lux-hero__cta">
-            <Link href="/contact/" className="btn btn--primary btn--lg">
+            <Link href="/contact/" className="btn btn--primary btn--lg" data-magnetic>
               Get a free quote <ArrowIcon />
             </Link>
-            <ContactLink
-              kind="whatsapp"
-              where="hero"
-              href={whatsappHref()}
-              className="btn btn--outline btn--lg"
-            >
-              <ChatIcon /> WhatsApp us
-            </ContactLink>
+            <span data-magnetic className="lux-mag">
+              <ContactLink
+                kind="whatsapp"
+                where="hero"
+                href={whatsappHref()}
+                className="btn btn--outline btn--lg"
+              >
+                <ChatIcon /> WhatsApp us
+              </ContactLink>
+            </span>
           </div>
           <p className="lux-hero__trust">
             Fully custom · Security-tested before delivery · Maintenance after launch · You own the
@@ -145,7 +147,7 @@ export default function HomePage() {
             <ul className="lux-bento">
               {everyday.map((h) => (
                 <li key={h.slug}>
-                  <Link href={hubHref(h.slug)}>
+                  <Link href={hubHref(h.slug)} data-tilt>
                     <span className="lux-bento__tag">{h.title}</span>
                     <span className="lux-bento__title">{h.plainTitle}</span>
                     <span className="lux-bento__text">{h.blurb}.</span>
