@@ -5,7 +5,7 @@ const env = {
   SITE_ENV: 'production',
   EMAIL_API_KEY: 'k',
   EMAIL_API_URL: 'https://mail.test/emails',
-  ENQUIRY_TO: 'info@codemindset.in',
+  ENQUIRY_TO: 'contact@codemindset.in',
   ENQUIRY_FROM: 'CodeMindset website <website@codemindset.in>',
   ASSETS: { fetch: async () => new Response('asset') },
 };

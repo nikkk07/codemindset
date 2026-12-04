@@ -14,7 +14,7 @@
   },
   "vars": {
     "SITE_ENV": "production",
-    "ENQUIRY_TO": "info@codemindset.in",
+    "ENQUIRY_TO": "contact@codemindset.in",
     "ENQUIRY_FROM": "CodeMindset website <website@codemindset.in>",
   },
   // EMAIL_API_KEY is a secret: set it in the Cloudflare dashboard (Settings → Variables and Secrets).

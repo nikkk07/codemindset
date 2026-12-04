@@ -42,7 +42,7 @@ function noScriptReply(state: Awaited<ReturnType<typeof processEnquiry>>): Respo
   }
   return page(
     'Not sent',
-    '<h1>Sorry, your enquiry was not sent.</h1><p>Please call us, WhatsApp us or email info@codemindset.in instead.</p><p><a href="/contact/">Back to contact</a></p>',
+    '<h1>Sorry, your enquiry was not sent.</h1><p>Please call us, WhatsApp us or email contact@codemindset.in instead.</p><p><a href="/contact/">Back to contact</a></p>',
     502,
   );
 }
