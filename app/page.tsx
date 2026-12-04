@@ -86,7 +86,7 @@ function Tile({
         <p className="ap-tile__text">{t.text}</p>
         <div className="ap-pills">
           <Link href={hubHref(slug)} className="ap-pill ap-pill--fill">
-            Learn more
+            Learn more<span className="sr-only"> about {t.eyebrow}</span>
           </Link>
           <Link href="/contact/" className="ap-pill ap-pill--line">
             Get a quote

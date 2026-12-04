@@ -49,7 +49,11 @@ export function Chooser({
           {goals.map((g) => (
             <li key={g.id}>
               <em>{g.label}</em> → <strong>{g.title}</strong>, {g.why}{' '}
-              {g.href ? <Link href={g.href}>Learn more</Link> : null}
+              {g.href ? (
+                <Link href={g.href}>
+                  Learn more<span className="sr-only"> about {g.title}</span>
+                </Link>
+              ) : null}
             </li>
           ))}
         </ul>

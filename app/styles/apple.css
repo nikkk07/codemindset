@@ -754,7 +754,6 @@ h2 {
 @keyframes ap-rise {
   from {
     transform: translateY(80px) scale(0.94);
-    opacity: 0.3;
   }
 }
 @keyframes ap-pop {
