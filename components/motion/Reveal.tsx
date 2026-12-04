@@ -5,15 +5,17 @@ import { useEffect } from 'react';
 
 /** Content that fades and rises in as it scrolls into view. */
 const TARGETS = [
-  'main .section-head',
-  'main .lux-bento > *',
+  'main .ap-tile__copy',
+  'main .ap-head',
+  'main .ap-more__grid > li',
   'main .proj',
-  'main .flow > li',
-  'main .reasons > li',
+  'main .ap-steps > li',
+  'main .ap-reasons > li',
   'main .gcard-grid > *',
   'main .faq',
-  'main .lux-answer',
   'main .brand-duo',
+  'main .section-head',
+  'main .page-hero ~ section .card',
 ].join(',');
 
 /**

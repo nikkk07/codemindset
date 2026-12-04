@@ -9,7 +9,6 @@ import { isProduction } from '@/lib/env';
 import { CrmBeacon } from '@/components/analytics/CrmBeacon';
 import { Fx } from '@/components/motion/Fx';
 import { Reveal } from '@/components/motion/Reveal';
-import { display } from './fonts';
 import { graph, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -20,7 +19,7 @@ import './styles/pages.css';
 import './styles/forms.css';
 import './styles/calm.css';
 import './styles/premium.css';
-import './styles/lux.css';
+import './styles/apple.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -31,14 +30,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0a0a0f',
+  themeColor: '#ffffff',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={site.language} className={display.variable}>
+    <html lang={site.language}>
       <body>
         <a href="#main" className="skip-link">
           Skip to main content

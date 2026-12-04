@@ -53,7 +53,7 @@ export const projects: Project[] = [
       'Guides for search and AI visibility',
     ],
     services: ['website-development/business-websites', 'seo-services'],
-    image: '/work/social-scalex.webp',
+    image: '/work/social-scalex-showcase.webp',
     featured: true,
     relationship: 'own-brand',
     visibility: 'public',
