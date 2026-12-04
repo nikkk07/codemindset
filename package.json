@@ -28,12 +28,12 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.10.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.55.0",
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.2.0",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.0",
-    "chrome-launcher": "^1.2.0",
+    "chrome-launcher": "^1.2.3",
     "eslint": "^9.30.0",
     "eslint-config-next": "^16.4.6",
     "lighthouse": "^12.8.0",
