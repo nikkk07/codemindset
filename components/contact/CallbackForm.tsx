@@ -150,7 +150,7 @@ export function CallbackForm({
       </div>
       <div className="field">
         <label className="field__label" htmlFor="cb-need">
-          What do you need?
+          What can we build for you?
         </label>
         <select
           id="cb-need"
@@ -162,11 +162,13 @@ export function CallbackForm({
           }
           aria-invalid={errors.service ? true : undefined}
         >
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
+          {options
+            .filter((o) => o.primary || o.value === defaultService || o.value === values?.service)
+            .map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
         </select>
         {errors.service ? <span className="field__error">{errors.service}</span> : null}
       </div>

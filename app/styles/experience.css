@@ -1911,3 +1911,75 @@
     transition: none;
   }
 }
+
+/* =========================================================================================
+   6. Quote form: short list, optional extras folded away
+   ========================================================================================= */
+.choice--more:not(:has(input:checked)) {
+  display: none;
+}
+.intake__opt {
+  margin: -6px 0 14px;
+}
+.intake__more {
+  margin-top: 8px;
+  border-top: 1px solid var(--ap-hair);
+  padding-top: 14px;
+}
+.intake__more summary {
+  display: flex;
+  align-items: center;
+  line-height: 1.35;
+  min-height: 44px;
+  color: var(--ap-violet-ink);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.intake__more summary::-webkit-details-marker {
+  display: none;
+}
+.intake__more summary::before {
+  content: '+';
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #ede9fe;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.25s var(--ap-ease-out);
+}
+.intake__more[open] summary::before {
+  transform: rotate(45deg);
+}
+.intake__more[open] > .field {
+  animation: xp-item 0.3s var(--ap-ease-out) both;
+}
+.intake__privacy {
+  margin: 16px 0 0;
+  color: var(--ap-muted);
+  font-size: 14px;
+}
+#enquiry-service.choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+#enquiry-service .choice__text {
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 12px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+@media (max-width: 599px) {
+  #enquiry-service.choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -72,15 +72,15 @@ export function Footer() {
           </div>
           <div className="footer__col">
             <h2>Contact</h2>
-            {/* The only place the phone number is written out (owner decision). */}
+            {/* No number or address written out (owner decision): actions only. */}
             <ContactLink kind="call" where="footer" href={callHref}>
-              {site.phone.display}
+              Call us
             </ContactLink>
             <ContactLink kind="whatsapp" where="footer" href={whatsappHref()}>
               WhatsApp us
             </ContactLink>
             <ContactLink kind="email" where="footer" href={emailHref}>
-              {site.email}
+              Email us
             </ContactLink>
             <Link href={corePages.contact.path}>Get a quote</Link>
             <div className="footer__social">

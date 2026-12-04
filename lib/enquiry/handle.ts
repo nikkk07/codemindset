@@ -13,9 +13,8 @@ export async function processEnquiry(
   env: NodeJS.ProcessEnv,
 ): Promise<EnquiryState> {
   const input = readEnquiry(form);
-  // Values echoed back to the form on error; consent must be given again explicitly.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { consent: _consent, ...values } = input;
+  // Values echoed back to the form on error.
+  const values = input;
   const serviceOptions = getServiceOptions(env);
 
   const errors = validateEnquiry(input, { serviceOptions: serviceOptions.map((o) => o.value) });
@@ -29,7 +28,7 @@ export async function processEnquiry(
 
   const email = composeEnquiryEmail({
     ...input,
-    serviceLabel: labelFor(serviceOptions, input.service),
+    serviceLabel: input.service ? labelFor(serviceOptions, input.service) : 'Not specified',
     timeframeLabel: timeframeLabel(input.timeframe),
     contactPrefLabel: contactPrefLabel(input.contactPref),
   });

@@ -1,6 +1,6 @@
 import type { EnquiryInput, FieldErrors } from './schema';
 
-export type EnquiryValues = Omit<EnquiryInput, 'consent'>;
+export type EnquiryValues = EnquiryInput;
 
 export type EnquiryState =
   | { status: 'idle' }

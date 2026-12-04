@@ -25,7 +25,6 @@ const valid = {
   name: 'Test Person',
   phone: '9876543210',
   service: 'website-development',
-  consent: 'yes',
   form_elapsed_ms: '9000',
 };
 

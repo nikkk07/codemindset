@@ -44,7 +44,15 @@ export function composeEnquiryEmail(
     : [
         ['Type', 'Project enquiry'],
         ['Name', e.name],
-        ['Phone / WhatsApp', e.phone || '—'],
+        ['Phone', e.phone || '—'],
+        [
+          'WhatsApp',
+          e.onWhatsapp === 'yes'
+            ? 'Same as phone'
+            : e.onWhatsapp === 'no'
+              ? e.whatsapp || 'Not on WhatsApp'
+              : '—',
+        ],
         ['Email', e.email || '—'],
         ['Prefers', e.contactPrefLabel || '—'],
         ['Company', e.company || '—'],
@@ -52,7 +60,6 @@ export function composeEnquiryEmail(
         ['Has today', e.existing.length ? e.existing.join(', ') : '—'],
         ['Timing', e.timeframeLabel || '—'],
         ['Sent from', e.source || '—'],
-        ['Privacy notice acknowledged', e.consent ? 'Yes' : 'No'],
       ];
   const subject = headerSafe(
     `${callback ? 'Callback request' : 'Website enquiry'}: ${e.serviceLabel} — ${e.name}`,

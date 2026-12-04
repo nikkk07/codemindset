@@ -184,8 +184,8 @@ describe('India coverage', () => {
 });
 
 describe('enquiry forms', () => {
-  it('assigns every field to exactly one of three steps', () => {
-    expect(INTAKE_STEPS.length).toBe(3);
+  it('assigns every field to exactly one of two steps', () => {
+    expect(INTAKE_STEPS.length).toBe(2);
     const assigned = INTAKE_STEPS.flatMap((s) => s.fields);
     expect(new Set(assigned).size).toBe(assigned.length);
     expect([...assigned].sort()).toEqual([...FIELD_ORDER].sort());
@@ -193,7 +193,7 @@ describe('enquiry forms', () => {
   it('offers services in plain words', () => {
     const options = getServiceOptions(PREVIEW);
     expect(options.length).toBe(hubs.length);
-    expect(options[0]!.label).toBe('A website for my business');
+    expect(options[0]!.label).toBe('Website');
   });
 });
 

@@ -5,24 +5,66 @@ export interface Option {
   value: string;
   label: string;
   hint?: string;
+  /** Shown by default. The rest stay accepted (for links like ?service=custom-software) but hidden. */
+  primary?: boolean;
 }
+
+/** One- or two-word labels: quick to scan, nothing to decode. */
+const SHORT: Record<string, string> = {
+  'website-development': 'Website',
+  'mobile-app-development': 'Mobile app',
+  'ai-chatbots-automation': 'AI chatbot',
+  'crm-whatsapp-integration': 'CRM & automation',
+  'seo-services': 'SEO & AI search',
+  'custom-software': 'Custom software',
+  'ai-engineering': 'AI agent',
+  'data-engineering': 'Data & analytics',
+  cybersecurity: 'Security',
+  blockchain: 'Blockchain',
+};
+const short = (slug: string, fallback: string) => SHORT[slug] ?? fallback;
+
+/** The short list visitors see: the five everyday needs, then "something else". */
+const PRIMARY = [
+  'website-development',
+  'mobile-app-development',
+  'ai-chatbots-automation',
+  'crm-whatsapp-integration',
+  'seo-services',
+];
 
 /** "What do you need?" — plain words first, the technical name as a hint. */
 export function getServiceOptions(env?: NodeJS.ProcessEnv): Option[] {
   const visible = getVisibleHubs(env);
-  const options: Option[] = visible.map((h) => ({
-    value: h.slug,
-    label: h.plainTitle,
-    hint: h.title,
-  }));
-  if (!visible.some((h) => h.slug === 'technical-assessment')) {
-    options.push({
-      value: NOT_SURE_SERVICE,
-      label: 'Not sure what I need',
-      hint: 'We’ll help work it out',
-    });
-  }
-  return options;
+  const primary = PRIMARY.flatMap((slug) => {
+    const h = visible.find((x) => x.slug === slug);
+    return h
+      ? [{ value: h.slug, label: short(h.slug, h.plainTitle), hint: h.title, primary: true }]
+      : [];
+  });
+  const help = visible.find((h) => h.slug === 'technical-assessment');
+  const other: Option = help
+    ? {
+        value: help.slug,
+        label: 'Not sure yet',
+        hint: 'We’ll help work it out',
+        primary: true,
+      }
+    : {
+        value: NOT_SURE_SERVICE,
+        label: 'Not sure yet',
+        hint: 'We’ll help work it out',
+        primary: true,
+      };
+  const rest = visible
+    .filter((h) => !PRIMARY.includes(h.slug) && h.slug !== 'technical-assessment')
+    .map((h) => ({
+      value: h.slug,
+      label: short(h.slug, h.plainTitle),
+      hint: h.title,
+      primary: false,
+    }));
+  return [...primary, other, ...rest];
 }
 
 export const labelFor = (options: readonly Option[], value: string) => {

@@ -16,11 +16,8 @@ import { callHref, emailHref, whatsappHref } from '@/lib/contact';
 import type { Option } from '@/lib/enquiry/options';
 import {
   CONTACT_PREFS,
-  EXISTING,
   FIELD_ORDER,
   INTAKE_STEPS,
-  LIMITS,
-  TIMEFRAMES,
   readEnquiry,
   validateEnquiry,
   type FieldErrors,
@@ -30,16 +27,17 @@ import { ELAPSED_FIELD, HONEYPOT_FIELD } from '@/lib/enquiry/spam';
 import { initialEnquiryState, type EnquiryValues } from '@/lib/enquiry/state';
 
 const FIELD_LABELS: Record<FieldName, string> = {
-  service: 'What you need',
+  service: 'What we’ll build',
   message: 'Details',
   existing: 'What you have today',
   timeframe: 'Timing',
   name: 'Name',
   phone: 'Phone',
+  onWhatsapp: 'WhatsApp',
+  whatsapp: 'WhatsApp number',
   email: 'Email',
   company: 'Company',
   contactPref: 'How to reach you',
-  consent: 'Privacy notice',
 };
 
 const fieldId = (n: FieldName) => `enquiry-${n}`;
@@ -67,7 +65,7 @@ function Err({ name, errors }: { name: FieldName; errors: FieldErrors }) {
 }
 
 /**
- * Three short steps: what you need → a few details → how to reach you.
+ * Two short steps: what you need (optional, one tap) → name and phone.
  * Without JavaScript every step is visible and the form posts in one go; with JavaScript it becomes a
  * guided sequence with per-step validation and focus management.
  */
@@ -77,6 +75,7 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
   const [step, setStep] = useState(0);
   const [seenState, setSeenState] = useState(state);
   const [clientErrors, setClientErrors] = useState<FieldErrors | null>(null);
+  const [onWhatsapp, setOnWhatsapp] = useState('yes');
   const formRef = useRef<HTMLFormElement>(null);
   const legendRefs = useRef<(HTMLLegendElement | null)[]>([]);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -323,115 +322,46 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
         </div>
       ) : null}
 
-      {/* Step 1 */}
+      {/* Step 1: optional. One tap picks and moves on. */}
       <fieldset
         className="intake__step"
         hidden={isHidden(0)}
         aria-describedby={describedBy('service')}
       >
         {legend(0)}
+        <p className="field__hint intake__opt">
+          Tap one, or skip. Either way, we’ll take it from here.
+        </p>
         <div
           className="choices"
           id={fieldId('service')}
           tabIndex={-1}
           role="radiogroup"
-          aria-label="What do you need?"
+          aria-label="What can we build for you?"
           aria-invalid={errors.service ? true : undefined}
         >
           {serviceOptions.map((o) => (
-            <label key={o.value} className="choice">
+            <label key={o.value} className={`choice${o.primary ? '' : ' choice--more'}`}>
               <input
                 type="radio"
                 name="service"
                 value={o.value}
                 defaultChecked={values.service === o.value}
+                onClick={(e) => {
+                  // A mouse or touch pick moves straight on; keyboard arrows only select.
+                  if (enhanced && e.detail > 0) window.setTimeout(() => goTo(1), 160);
+                }}
               />
-              <span className="choice__text">
-                {o.label}
-                {o.hint ? <small>{o.hint}</small> : null}
-              </span>
+              <span className="choice__text">{o.label}</span>
             </label>
           ))}
         </div>
         <Err name="service" errors={errors} />
       </fieldset>
 
-      {/* Step 2 */}
+      {/* Step 2: only a name and a phone number are required. */}
       <fieldset className="intake__step" hidden={isHidden(1)}>
         {legend(1)}
-        <div className="field">
-          <label className="field__label" htmlFor={fieldId('message')}>
-            Describe what you need, in your own words
-          </label>
-          <span id={`${fieldId('message')}-hint`} className="field__hint">
-            What happens today, what should change, and anything you already have. No technical
-            words needed.
-          </span>
-          <textarea
-            id={fieldId('message')}
-            name="message"
-            rows={5}
-            maxLength={LIMITS.message.max}
-            defaultValue={values.message}
-            aria-invalid={errors.message ? true : undefined}
-            aria-describedby={describedBy('message', `${fieldId('message')}-hint`)}
-            className="field__control"
-          />
-          <Err name="message" errors={errors} />
-        </div>
-        <div className="field">
-          <span className="field__label" id="existing-label">
-            What do you have today? <small>(optional)</small>
-          </span>
-          <div
-            className="choices--inline"
-            id={fieldId('existing')}
-            role="group"
-            aria-labelledby="existing-label"
-          >
-            {EXISTING.map((x) => (
-              <label key={x.value} className="choice">
-                <input
-                  type="checkbox"
-                  name="existing"
-                  value={x.value}
-                  defaultChecked={values.existing?.includes(x.value)}
-                />
-                <span className="choice__text">{x.label}</span>
-              </label>
-            ))}
-          </div>
-          <Err name="existing" errors={errors} />
-        </div>
-        <div className="field">
-          <span className="field__label" id="timeframe-label">
-            When do you need it? <small>(optional)</small>
-          </span>
-          <div
-            className="choices--inline"
-            id={fieldId('timeframe')}
-            role="radiogroup"
-            aria-labelledby="timeframe-label"
-          >
-            {TIMEFRAMES.map((t) => (
-              <label key={t.value} className="choice">
-                <input
-                  type="radio"
-                  name="timeframe"
-                  value={t.value}
-                  defaultChecked={values.timeframe === t.value}
-                />
-                <span className="choice__text">{t.label}</span>
-              </label>
-            ))}
-          </div>
-          <Err name="timeframe" errors={errors} />
-        </div>
-      </fieldset>
-
-      {/* Step 3 */}
-      <fieldset className="intake__step" hidden={isHidden(2)}>
-        {legend(2)}
         <div className="fields-2">
           <div className="field">
             <label className="field__label" htmlFor={fieldId('name')}>
@@ -450,24 +380,8 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
             <Err name="name" errors={errors} />
           </div>
           <div className="field">
-            <label className="field__label" htmlFor={fieldId('company')}>
-              Company <small>(optional)</small>
-            </label>
-            <input
-              id={fieldId('company')}
-              name="company"
-              type="text"
-              autoComplete="organization"
-              defaultValue={values.company}
-              aria-invalid={errors.company ? true : undefined}
-              aria-describedby={describedBy('company')}
-              className="field__control"
-            />
-            <Err name="company" errors={errors} />
-          </div>
-          <div className="field">
             <label className="field__label" htmlFor={fieldId('phone')}>
-              Phone or WhatsApp number
+              Phone number
             </label>
             <input
               id={fieldId('phone')}
@@ -477,14 +391,71 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
               autoComplete="tel"
               defaultValue={values.phone}
               aria-invalid={errors.phone ? true : undefined}
-              aria-describedby={describedBy('phone', 'contact-hint')}
+              aria-describedby={describedBy('phone')}
               className="field__control"
             />
             <Err name="phone" errors={errors} />
           </div>
+        </div>
+
+        <div className="field">
+          <span className="field__label" id="wa-label">
+            Is this number on WhatsApp?
+          </span>
+          <div
+            className="choices--inline"
+            id={fieldId('onWhatsapp')}
+            role="radiogroup"
+            aria-labelledby="wa-label"
+          >
+            {[
+              { value: 'yes', label: 'Yes' },
+              { value: 'no', label: 'No' },
+            ].map((c) => (
+              <label key={c.value} className="choice">
+                <input
+                  type="radio"
+                  name="onWhatsapp"
+                  value={c.value}
+                  checked={onWhatsapp === c.value}
+                  onChange={() => setOnWhatsapp(c.value)}
+                />
+                <span className="choice__text">{c.label}</span>
+              </label>
+            ))}
+          </div>
+          <Err name="onWhatsapp" errors={errors} />
+        </div>
+
+        {!enhanced || onWhatsapp === 'no' ? (
+          <div className="field">
+            <label className="field__label" htmlFor={fieldId('whatsapp')}>
+              {enhanced ? 'Your WhatsApp number' : 'WhatsApp number, if different'}{' '}
+              <small>(optional)</small>
+            </label>
+            <input
+              id={fieldId('whatsapp')}
+              name="whatsapp"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              defaultValue={values.whatsapp}
+              aria-invalid={errors.whatsapp ? true : undefined}
+              aria-describedby={describedBy('whatsapp')}
+              className="field__control"
+            />
+            <Err name="whatsapp" errors={errors} />
+          </div>
+        ) : null}
+
+        <details
+          className="intake__more"
+          open={errors.email || errors.contactPref ? true : undefined}
+        >
+          <summary>Add an email or the best way to reach you (optional)</summary>
           <div className="field">
             <label className="field__label" htmlFor={fieldId('email')}>
-              Email
+              Email <small>(optional)</small>
             </label>
             <input
               id={fieldId('email')}
@@ -493,54 +464,41 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
               autoComplete="email"
               defaultValue={values.email}
               aria-invalid={errors.email ? true : undefined}
-              aria-describedby={describedBy('email', 'contact-hint')}
+              aria-describedby={describedBy('email')}
               className="field__control"
             />
             <Err name="email" errors={errors} />
           </div>
-        </div>
-        <span id="contact-hint" className="field__hint">
-          A phone number or an email is enough, whichever you prefer.
-        </span>
-        <div className="field">
-          <span className="field__label" id="pref-label">
-            Best way to reach you <small>(optional)</small>
-          </span>
-          <div
-            className="choices--inline"
-            id={fieldId('contactPref')}
-            role="radiogroup"
-            aria-labelledby="pref-label"
-          >
-            {CONTACT_PREFS.map((c) => (
-              <label key={c.value} className="choice">
-                <input
-                  type="radio"
-                  name="contactPref"
-                  value={c.value}
-                  defaultChecked={values.contactPref === c.value}
-                />
-                <span className="choice__text">{c.label}</span>
-              </label>
-            ))}
+          <div className="field">
+            <span className="field__label" id="pref-label">
+              Best way to reach you <small>(optional)</small>
+            </span>
+            <div
+              className="choices--inline"
+              id={fieldId('contactPref')}
+              role="radiogroup"
+              aria-labelledby="pref-label"
+            >
+              {CONTACT_PREFS.map((c) => (
+                <label key={c.value} className="choice">
+                  <input
+                    type="radio"
+                    name="contactPref"
+                    value={c.value}
+                    defaultChecked={values.contactPref === c.value}
+                  />
+                  <span className="choice__text">{c.label}</span>
+                </label>
+              ))}
+            </div>
+            <Err name="contactPref" errors={errors} />
           </div>
-          <Err name="contactPref" errors={errors} />
-        </div>
-        <label className="consent" htmlFor={fieldId('consent')}>
-          <input
-            id={fieldId('consent')}
-            name="consent"
-            type="checkbox"
-            value="yes"
-            aria-invalid={errors.consent ? true : undefined}
-            aria-describedby={describedBy('consent')}
-          />
-          <span>
-            I have read the <Link href="/privacy/">privacy notice</Link> and agree to be contacted
-            about my enquiry.
-          </span>
-        </label>
-        <Err name="consent" errors={errors} />
+        </details>
+
+        <p className="intake__privacy">
+          By sending, you agree to our <Link href="/privacy/">privacy notice</Link>. We use your
+          details only to reply.
+        </p>
       </fieldset>
 
       <div className="intake__actions">
@@ -549,10 +507,11 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
             Back
           </button>
         ) : (
-          <span className="intake__fine">Takes about a minute.</span>
+          <span className="intake__fine">Takes about 20 seconds.</span>
         )}
         {enhanced && step < last ? (
           <button
+            key="continue"
             type="button"
             className="btn btn--primary btn--lg"
             onClick={onContinue}
@@ -562,6 +521,7 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
           </button>
         ) : (
           <button
+            key="submit"
             type="submit"
             className="btn btn--primary btn--lg"
             disabled={pending}

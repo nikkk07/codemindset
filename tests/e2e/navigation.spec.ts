@@ -128,15 +128,16 @@ test.describe('phone', () => {
   });
 });
 
-test('the phone number is written out only in the footer, and no person is named', async ({
+test('the phone number and email are not written out (legal pages aside), and no person is named', async ({
   page,
 }) => {
-  for (const path of ['/', '/services/website-development/', '/contact/', '/about/']) {
+  for (const path of ['/', '/services/website-development/', '/contact/', '/about/', '/careers/']) {
     await page.goto(path);
-    expect(await page.locator('main').textContent()).not.toContain('80777');
-    expect(await page.locator('header').textContent()).not.toContain('80777');
-    await expect(page.locator('footer')).toContainText('+91 80777 27669');
-    expect(await page.locator('body').textContent()).not.toContain('Nikhil');
+    const text = await page.locator('body').innerText();
+    expect(text).not.toContain('80777');
+    expect(text).not.toContain('@codemindset.in');
+    expect(text).not.toContain('Nikhil');
+    await expect(page.locator('footer a[data-contact="call"]')).toHaveText('Call us');
   }
 });
 

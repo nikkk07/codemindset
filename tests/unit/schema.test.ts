@@ -13,24 +13,30 @@ const project: EnquiryInput = {
   email: '',
   company: '',
   contactPref: '',
-  consent: true,
+  onWhatsapp: 'yes',
+  whatsapp: '',
   source: '/contact/',
 };
-const callback: EnquiryInput = { ...project, kind: 'callback', message: '', consent: false };
+const callback: EnquiryInput = { ...project, kind: 'callback', message: '' };
 
 describe('project enquiry', () => {
-  it('accepts a complete minimal enquiry with only a phone number', () => {
-    expect(validateEnquiry(project, ctx)).toEqual({});
+  it('accepts just a name and a phone number', () => {
+    const bare = { ...project, service: '', message: '', onWhatsapp: '' };
+    expect(validateEnquiry(bare, ctx)).toEqual({});
   });
-  it('accepts an email instead of a phone number', () => {
-    expect(validateEnquiry({ ...project, phone: '', email: 'asha@example.com' }, ctx)).toEqual({});
-  });
-  it('requires service, details, name, a way to reply and consent', () => {
+  it('requires only a name and a phone number', () => {
     const e = validateEnquiry(
-      { ...project, service: '', message: '', name: '', phone: '', consent: false },
+      { ...project, service: '', message: '', name: '', phone: '', email: 'asha@example.com' },
       ctx,
     );
-    expect(Object.keys(e).sort()).toEqual(['consent', 'message', 'name', 'phone', 'service']);
+    expect(Object.keys(e).sort()).toEqual(['name', 'phone']);
+  });
+  it('checks a separate WhatsApp number only when one is given', () => {
+    expect(validateEnquiry({ ...project, onWhatsapp: 'no' }, ctx)).toEqual({});
+    expect(
+      validateEnquiry({ ...project, onWhatsapp: 'no', whatsapp: '12' }, ctx).whatsapp,
+    ).toBeTruthy();
+    expect(validateEnquiry({ ...project, onWhatsapp: 'maybe' }, ctx).onWhatsapp).toBeTruthy();
   });
   it('rejects malformed email addresses and implausible phone numbers', () => {
     for (const email of ['asha', 'asha@', 'asha@example', 'a b@example.com', '<x>@example.com'])
@@ -52,23 +58,23 @@ describe('project enquiry', () => {
     expect(validateEnquiry({ ...project, timeframe: 'yesterday' }, ctx).timeframe).toBeTruthy();
     expect(validateEnquiry({ ...project, contactPref: 'pigeon' }, ctx).contactPref).toBeTruthy();
   });
-  it('enforces message length bounds', () => {
-    expect(validateEnquiry({ ...project, message: 'too short' }, ctx).message).toBeTruthy();
+  it('caps the optional message length', () => {
+    expect(validateEnquiry({ ...project, message: 'short' }, ctx).message).toBeUndefined();
     expect(validateEnquiry({ ...project, message: 'x'.repeat(2001) }, ctx).message).toBeTruthy();
   });
 });
 
 describe('callback request', () => {
-  it('needs only name, phone and service — no message or consent box', () => {
+  it('needs only name and phone', () => {
     expect(validateEnquiry(callback, ctx)).toEqual({});
   });
   it('requires a valid phone number', () => {
     expect(validateEnquiry({ ...callback, phone: '' }, ctx).phone).toMatch(/phone/);
     expect(validateEnquiry({ ...callback, phone: '12' }, ctx).phone).toBeTruthy();
   });
-  it('still validates name and service', () => {
+  it('still validates the name, and treats the service as optional', () => {
     const e = validateEnquiry({ ...callback, name: '', service: '' }, ctx);
-    expect(Object.keys(e).sort()).toEqual(['name', 'service']);
+    expect(Object.keys(e).sort()).toEqual(['name']);
   });
 });
 
@@ -81,14 +87,16 @@ describe('readEnquiry', () => {
     f.set('message', 'line one\r\nline two\u0000');
     f.append('existing', 'website');
     f.append('existing', 'crm');
-    f.set('consent', 'yes');
+    f.set('onWhatsapp', 'no');
+    f.set('whatsapp', ' +91 90000 00000 ');
     const r = readEnquiry(f);
     expect(r.kind).toBe('callback');
     expect(r.name).toBe('Asha Rao');
     expect(r.email).toBe('asha@example.com');
     expect(r.message).toBe('line one\nline two');
     expect(r.existing).toEqual(['website', 'crm']);
-    expect(r.consent).toBe(true);
+    expect(r.onWhatsapp).toBe('no');
+    expect(r.whatsapp).toBe('+91 90000 00000');
   });
   it('defaults to a project enquiry', () => {
     expect(readEnquiry(new FormData()).kind).toBe('project');

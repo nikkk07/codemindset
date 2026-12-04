@@ -3,8 +3,7 @@ import type { EnquiryState } from './state';
 
 /** Browser side of the enquiry forms: posts the form to the Worker and returns its verdict. */
 export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promise<EnquiryState> {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { consent: _consent, ...values } = readEnquiry(form);
+  const values = readEnquiry(form);
   try {
     const res = await fetch('/api/enquiry', {
       method: 'POST',

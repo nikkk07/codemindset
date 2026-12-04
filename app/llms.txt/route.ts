@@ -28,7 +28,7 @@ export function GET() {
     '',
     `> ${site.description}`,
     '',
-    `${site.name} (${site.tagline}) serves businesses in every state and union territory of India. Contact: ${site.email}, ${site.phone.display} (call or WhatsApp).`,
+    `${site.name} (${site.tagline}) serves businesses in every state and union territory of India. Contact: ${site.email}, or call or WhatsApp from the contact page.`,
     '',
     '## Services',
   ];
