@@ -7,7 +7,7 @@ test.describe('desktop', () => {
     page,
   }) => {
     await page.goto('/');
-    const trigger = page.getByRole('button', { name: 'Services' });
+    const trigger = page.getByRole('button', { name: 'Solutions' });
     await trigger.click();
     const menu = page.getByTestId('services-menu');
     await expect(menu).toBeVisible();
@@ -23,7 +23,7 @@ test.describe('desktop', () => {
   test('services menu opens on hover and its links work', async ({ page }) => {
     await page.goto('/');
     await page.mouse.move(600, 700);
-    await page.getByRole('button', { name: 'Services' }).hover();
+    await page.getByRole('button', { name: 'Solutions' }).hover();
     const menu = page.getByTestId('services-menu');
     await expect(menu).toBeVisible();
     await menu.getByRole('link', { name: /Mobile app development/ }).click();
@@ -31,23 +31,33 @@ test.describe('desktop', () => {
     await expect(menu).toHaveCount(0);
   });
 
-  test('home shows three featured projects, Social ScaleX first, We One Aviation only on /work/', async ({
+  test('home shows three featured projects, Social ScaleX first, confidential work without names', async ({
     page,
   }) => {
     await page.goto('/');
     const names = await page.locator('.proj h3').allTextContents();
-    expect(names).toEqual(['Social ScaleX', 'PraGo Outdoors', 'Book My Charter']);
+    expect(names[0]).toBe('Social ScaleX');
+    expect(names).toHaveLength(3);
+    // Confidential client names, links and real screenshots never reach the page.
+    const html = await page.content();
+    for (const hidden of [
+      'PraGo',
+      'prago.store',
+      'Book My Charter',
+      'bookmycharter.in',
+      'prago-outdoors.webp',
+    ])
+      expect(html).not.toContain(hidden);
   });
 
-  test('live projects are shown in the owner’s order', async ({ page }) => {
+  test('live projects are shown in the owner’s order, confidential ones unnamed', async ({
+    page,
+  }) => {
     await page.goto('/work/');
     const names = await page.locator('.proj h3').allTextContents();
-    expect(names.slice(0, 4)).toEqual([
-      'Social ScaleX',
-      'PraGo Outdoors',
-      'Book My Charter',
-      'We One Aviation',
-    ]);
+    expect(names[0]).toBe('Social ScaleX');
+    expect(names.slice(1, 4).every((n) => n.startsWith('Confidential client'))).toBe(true);
+    expect(await page.locator('.proj--confidential a[href^="http"]').count()).toBe(0);
   });
 
   test('the phone action bar is hidden on desktop and the header shows Call us + Get a quote', async ({

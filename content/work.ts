@@ -22,8 +22,17 @@ export interface Project {
   image: string;
   /** Shown on the home page (owner decision 2026-10-20: We One Aviation only on /work/). */
   featured: boolean;
-  /** Social ScaleX is CodeMindset's own brand; say so wherever it appears. */
-  relationship: 'client' | 'own-brand';
+  /**
+   * Social ScaleX is CodeMindset's own brand; say so wherever it appears. 'team-built': built by
+   * the CodeMindset team, not presented as a client engagement (owner decision 2026-12-04).
+   */
+  relationship: 'client' | 'own-brand' | 'team-built';
+  /**
+   * 'confidential' (the default for client work, owner decision 2026-12-04): the site never renders
+   * the name, URL or real screenshot, only the kind of business and what was built, with a
+   * pre-blurred image. Switch to 'public' per project once the client agrees to be named.
+   */
+  visibility: 'public' | 'confidential';
   review: ReviewStatus;
 }
 
@@ -47,6 +56,7 @@ export const projects: Project[] = [
     image: '/work/social-scalex.webp',
     featured: true,
     relationship: 'own-brand',
+    visibility: 'public',
     review: 'approved',
   },
   {
@@ -67,6 +77,7 @@ export const projects: Project[] = [
     image: '/work/prago-outdoors.webp',
     featured: true,
     relationship: 'client',
+    visibility: 'confidential',
     review: 'approved',
   },
   {
@@ -86,7 +97,8 @@ export const projects: Project[] = [
     services: ['website-development/business-websites', 'website-development'],
     image: '/work/book-my-charter.webp',
     featured: true,
-    relationship: 'client',
+    relationship: 'team-built',
+    visibility: 'confidential',
     review: 'approved',
   },
   {
@@ -107,7 +119,8 @@ export const projects: Project[] = [
     services: ['website-development/business-websites', 'seo-services/local-seo'],
     image: '/work/we-one-aviation.webp',
     featured: false,
-    relationship: 'client',
+    relationship: 'team-built',
+    visibility: 'confidential',
     review: 'approved',
   },
 ];

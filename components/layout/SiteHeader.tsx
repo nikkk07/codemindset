@@ -125,7 +125,7 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
                 }}
                 ref={triggerRef}
               >
-                Services <ChevronIcon />
+                Solutions <ChevronIcon />
               </button>
               {open ? (
                 <div className="svc-menu" id="menu-services" data-testid="services-menu">
@@ -225,7 +225,7 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
           {hasServices ? (
             <details className="mnav__group" open>
               <summary>
-                Services <ChevronIcon />
+                Solutions <ChevronIcon />
               </summary>
               <ul className="mnav__list">
                 {services.main.map((s) => (

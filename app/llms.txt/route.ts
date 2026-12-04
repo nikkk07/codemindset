@@ -43,7 +43,11 @@ export function GET() {
   if (work.length > 0) {
     lines.push('', `## Live work (${site.proof.websitesLive} websites delivered)`);
     for (const p of work)
-      lines.push(`- [${p.name}](${p.url}): ${p.kind}, ${p.industry}. ${p.summary}`);
+      lines.push(
+        p.visibility === 'public'
+          ? `- [${p.name}](${p.url}): ${p.kind}, ${p.industry}. ${p.summary}`
+          : `- Confidential client: ${p.kind}, ${p.industry}. ${p.summary}`,
+      );
   }
   const audiences = getVisibleAudiences();
   const industries = getVisibleIndustries();

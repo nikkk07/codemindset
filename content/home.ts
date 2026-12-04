@@ -57,27 +57,27 @@ export const steps: PlainStep[] = [
 export const reasons: PlainStep[] = [
   {
     title: 'A fixed quote, in writing',
-    text: 'You know the cost and the scope before work starts. No surprise bills later.',
+    text: 'You know the scope, the deliverables and the launch date before work starts. No surprise bills.',
   },
   {
     title: 'You own everything',
     text: 'Domain, code, hosting and accounts sit in your name, and we hand them all over at launch.',
   },
   {
-    title: 'Updates in plain words',
-    text: 'Regular progress on WhatsApp or a call: what’s done, what’s next and what we need from you.',
+    title: 'Built for you, delivered fast',
+    text: 'Every project is designed and coded for your business, not squeezed into a template.',
   },
   {
-    title: 'Support after launch',
-    text: 'Fixes, updates and improvements when you need them, on terms agreed upfront.',
+    title: 'Security-tested before delivery',
+    text: 'We test every build for common security weaknesses before it goes live.',
+  },
+  {
+    title: 'Maintenance after delivery',
+    text: 'Fixes, updates and improvements after launch, on terms agreed in your quote.',
   },
   {
     title: 'Honest advice',
     text: 'If a simpler or cheaper option fits better, we’ll say so, even when it means less work for us.',
-  },
-  {
-    title: 'One team for the whole job',
-    text: 'Design, development, chatbots, integrations and SEO from one team. No juggling five freelancers.',
   },
 ];
 

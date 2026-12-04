@@ -2,16 +2,18 @@ import { expect, test } from '@playwright/test';
 
 /** Speed and navigation behaviour people notice: instant hero, predictable scrolling. */
 
-test('the hero and its </> mark render without web fonts or animation scripts', async ({
+test('the hero renders with only the self-hosted display font and no animation scripts', async ({
   page,
 }) => {
   const fonts: string[] = [];
   page.on('request', (r) => r.resourceType() === 'font' && fonts.push(r.url()));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.hero-mark')).toBeVisible();
+  await expect(page.locator('.lux-picker')).toBeVisible();
   await expect(page.locator('#hero-title')).toBeVisible();
   await page.waitForLoadState('load');
-  expect(fonts).toEqual([]);
+  // One display serif (Ink & Champagne), self-hosted by next/font: never Google's servers.
+  expect(fonts.length).toBeLessThanOrEqual(2);
+  for (const f of fonts) expect(new URL(f).origin).toBe(new URL(page.url()).origin);
   expect(await page.locator('canvas').count()).toBe(0);
 });
 

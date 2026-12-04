@@ -21,9 +21,9 @@ export type CorePageKey =
 export const corePages: Record<CorePageKey, CorePage> = {
   home: {
     path: '/',
-    title: 'Website & App Development Company in India — CodeMindset',
+    title: 'AI-Powered Website & App Development in India | CodeMindset',
     description:
-      'Websites, mobile apps, WhatsApp and AI chatbots, CRM integration and SEO for growing businesses in India. Fixed written quote, and you own everything.',
+      'AI-powered websites, apps, WhatsApp chatbots and CRMs for Indian businesses. Custom-built, security-tested, fixed written quote. You own the code.',
     review: 'approved',
   },
   services: {

@@ -7,6 +7,8 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { site } from '@/content/site';
 import { isProduction } from '@/lib/env';
 import { CrmBeacon } from '@/components/analytics/CrmBeacon';
+import { Reveal } from '@/components/motion/Reveal';
+import { display } from './fonts';
 import { graph, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -17,6 +19,7 @@ import './styles/pages.css';
 import './styles/forms.css';
 import './styles/calm.css';
 import './styles/premium.css';
+import './styles/lux.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -27,14 +30,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
+  themeColor: '#0a0a0f',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={site.language}>
+    <html lang={site.language} className={display.variable}>
       <body>
         <a href="#main" className="skip-link">
           Skip to main content
@@ -46,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <ActionBar />
         <ScrollManager />
+        <Reveal />
         <JsonLd data={graph(organizationJsonLd(), websiteJsonLd())} />
         {isProduction() && site.analytics.cloudflareToken ? (
           // Cloudflare Web Analytics: cookie-free page views, no personal data.
