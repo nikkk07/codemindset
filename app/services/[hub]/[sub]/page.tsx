@@ -7,7 +7,9 @@ import { FinalCta } from '@/components/contact/FinalCta';
 import { CTABand, FAQSection, SectionHead, gridStyle } from '@/components/ui/Blocks';
 import { SkipHook } from '@/components/ui/SkipHook';
 import { ContactLink } from '@/components/ui/ContactLink';
-import { ArrowIcon, ChatIcon, CheckIcon } from '@/components/ui/Icons';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { HubDemo } from '@/components/services/HubDemo';
+import { ChatIcon, CheckIcon } from '@/components/ui/Icons';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { PageHero } from '@/components/ui/PageHero';
 import { ProjectCard } from '@/components/work/ProjectCard';
@@ -116,30 +118,46 @@ function SubServicePage({ hub, s }: { hub: ServiceHub; s: SubService }) {
 
   return (
     <>
-      <PageHero
-        crumbs={[
-          { name: 'Services', path: '/services/' },
-          { name: hub.title, path: hubHref(hub.slug) },
-          { name: s.name, path },
-        ]}
-        eyebrow={hub.title}
-        title={s.title}
-        lead={s.intro ?? s.plain}
-      >
-        <div className="btn-row btn-row--grow">
-          <Link href={quoteHref(hub.slug)} className="btn btn--primary btn--lg">
-            Get a free quote <ArrowIcon />
-          </Link>
-          <ContactLink
-            kind="whatsapp"
-            where={`sub-${s.slug}`}
-            href={whatsappHref(whatsapp)}
-            className="btn btn--outline btn--lg"
-          >
-            <ChatIcon /> WhatsApp us
-          </ContactLink>
+      <section className="sv-hero" aria-labelledby="sub-title">
+        <div className="container">
+          <Breadcrumbs
+            items={[
+              { name: 'Services', path: '/services/' },
+              { name: hub.title, path: hubHref(hub.slug) },
+              { name: s.name, path },
+            ]}
+          />
+          <div className="sv-hero__grid">
+            <div className="sv-hero__copy">
+              <p className="ap-eyebrow">{hub.title}</p>
+              <h1 id="sub-title">{s.title}</h1>
+              {/* The direct answer, Yes first */}
+              <div className="sv-answer">
+                <p className="sv-answer__q">Do you offer {lcFirst(s.title)}?</p>
+                <p className="sv-answer__a">
+                  <strong>Yes.</strong> {s.intro ?? s.plain}
+                </p>
+              </div>
+              <div className="ap-pills">
+                <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill ap-pill--lg">
+                  Get a free quote
+                </Link>
+                <ContactLink
+                  kind="whatsapp"
+                  where={`sub-${s.slug}`}
+                  href={whatsappHref(whatsapp)}
+                  className="ap-pill ap-pill--line ap-pill--lg"
+                >
+                  <ChatIcon /> WhatsApp us
+                </ContactLink>
+              </div>
+            </div>
+            <div className="sv-hero__demo">
+              <HubDemo slug={hub.slug} />
+            </div>
+          </div>
         </div>
-      </PageHero>
+      </section>
 
       <section className="section" aria-labelledby="get-title">
         <div className="container split">
@@ -295,7 +313,7 @@ function SubServicePage({ hub, s }: { hub: ServiceHub; s: SubService }) {
               </li>
             ))}
             <li>
-              <Link href={hubHref(hub.slug)}>All of {hub.title.toLowerCase()} →</Link>
+              <Link href={hubHref(hub.slug)}>All {hub.title} services ›</Link>
             </li>
           </ul>
         </div>

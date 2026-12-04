@@ -20,6 +20,7 @@ import './styles/forms.css';
 import './styles/calm.css';
 import './styles/premium.css';
 import './styles/apple.css';
+import './styles/experience.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

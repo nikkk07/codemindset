@@ -5,6 +5,7 @@ import { GuideCard } from '@/components/guides/GuideCard';
 import { ChatDemo } from '@/components/home/ChatDemo';
 import { FAQSection } from '@/components/ui/Blocks';
 import { JsonLd } from '@/components/ui/JsonLd';
+import { HeroStory } from '@/components/visuals/HeroStory';
 import { AppPair, CrmBoard, Laptop, SearchAnswer } from '@/components/visuals/Devices';
 import { ProjectCard } from '@/components/work/ProjectCard';
 import { homeFaqs, reasons, steps } from '@/content/home';
@@ -150,23 +151,9 @@ export default function HomePage() {
             </nav>
           ) : null}
         </div>
-        {showcase ? (
-          <div className="ap-hero__stage ap-scale" aria-hidden="true">
-            <Laptop
-              src={showcase.image}
-              label={`${showcase.name} website, built by ${site.name}`}
-            />
-            <div className="ap-hero__float ap-hero__float--left">
-              <CrmBoard />
-            </div>
-            <div className="ap-hero__float ap-hero__float--right">
-              <div className="ap-bubble">
-                <span>Hi, are you open on Sunday?</span>
-                <span className="ap-bubble__bot">Yes, 10 am to 2 pm. Shall I book you in?</span>
-              </div>
-            </div>
-          </div>
-        ) : null}
+        <div className="container">
+          <HeroStory />
+        </div>
       </section>
 
       {/* 2. Solutions, presented like products */}

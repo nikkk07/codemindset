@@ -5,14 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { ContactLink } from '@/components/ui/ContactLink';
-import {
-  ChatIcon,
-  ChevronIcon,
-  CloseIcon,
-  MenuIcon,
-  PhoneIcon,
-  ServiceIcon,
-} from '@/components/ui/Icons';
+import { ChatIcon, ChevronIcon, CloseIcon, MenuIcon, PhoneIcon } from '@/components/ui/Icons';
 import { callHref, whatsappHref } from '@/lib/contact';
 import type { NavLink, ServiceNavItem } from '@/lib/nav';
 
@@ -107,7 +100,7 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
   const hasServices = services.main.length + services.bigger.length > 0;
 
   return (
-    <header className="site-header" ref={headerRef}>
+    <header className={`site-header${open ? ' is-menu-open' : ''}`} ref={headerRef}>
       <div className="container site-header__bar">
         <Logo onClick={closeAll} />
 
@@ -129,36 +122,47 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
               </button>
               {open ? (
                 <div className="svc-menu" id="menu-services" data-testid="services-menu">
-                  <div className="svc-menu__main">
-                    {services.main.map((s) => (
-                      <Link key={s.href} href={s.href} className="svc-menu__item" onClick={close}>
-                        <span className="icon-box">
-                          <ServiceIcon name={s.icon} />
-                        </span>
-                        <span>
-                          <strong>{s.label}</strong>
-                          <small>{s.plain}</small>
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="svc-menu__side">
-                    {services.bigger.length > 0 ? (
-                      <>
-                        <p className="svc-menu__label">For bigger projects</p>
-                        {services.bigger.map((b) => (
-                          <Link key={b.href} href={b.href} onClick={close}>
-                            {b.label}
-                          </Link>
+                  <div className="container svc-menu__inner">
+                    <div className="svc-menu__col svc-menu__col--main">
+                      <p className="svc-menu__label">Solutions</p>
+                      <ul className="svc-menu__big">
+                        {services.main.map((s, i) => (
+                          <li key={s.href} style={{ '--i': i } as React.CSSProperties}>
+                            <Link href={s.href} className="svc-menu__item" onClick={close}>
+                              <strong>{s.label}</strong>
+                              <small>{s.plain}</small>
+                            </Link>
+                          </li>
                         ))}
-                      </>
+                      </ul>
+                    </div>
+                    {services.bigger.length > 0 ? (
+                      <div className="svc-menu__col">
+                        <p className="svc-menu__label">For bigger projects</p>
+                        <ul className="svc-menu__list">
+                          {services.bigger.map((b, i) => (
+                            <li key={b.href} style={{ '--i': i + 2 } as React.CSSProperties}>
+                              <Link href={b.href} onClick={close}>
+                                {b.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                        <Link href="/services/" className="svc-menu__all" onClick={close}>
+                          All services →
+                        </Link>
+                      </div>
                     ) : null}
-                    <Link href="/services/" className="svc-menu__all" onClick={close}>
-                      All services →
-                    </Link>
-                    {services.help ? (
-                      <div className="svc-menu__help">
-                        <p className="svc-menu__label">Not sure what you need?</p>
+                    <div className="svc-menu__feature">
+                      <div className="svc-menu__chat" aria-hidden="true">
+                        <span>Hi, are you open on Sunday?</span>
+                        <span className="svc-menu__chat-bot">Yes, 10 am to 2 pm. Book a slot?</span>
+                      </div>
+                      <p className="svc-menu__feature-title">Not sure what you need?</p>
+                      <p className="svc-menu__feature-text">
+                        Tell us the problem. We’ll suggest the simplest fix.
+                      </p>
+                      {services.help ? (
                         <Link
                           href={services.help.href}
                           className="btn btn--primary btn--sm"
@@ -166,8 +170,8 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
                         >
                           {services.help.label}
                         </Link>
-                      </div>
-                    ) : null}
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               ) : null}

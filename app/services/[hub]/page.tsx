@@ -5,10 +5,11 @@ import { GuideCard } from '@/components/guides/GuideCard';
 import { FinalCta } from '@/components/contact/FinalCta';
 import { notIncluded } from '@/content/not-included';
 import { FAQSection, SectionHead } from '@/components/ui/Blocks';
+import { HubDemo } from '@/components/services/HubDemo';
 import { SkipHook } from '@/components/ui/SkipHook';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ContactLink } from '@/components/ui/ContactLink';
-import { ArrowIcon, ChatIcon, CheckIcon } from '@/components/ui/Icons';
+import { ChatIcon, CheckIcon } from '@/components/ui/Icons';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { ProjectCard } from '@/components/work/ProjectCard';
 import { steps } from '@/content/home';
@@ -45,18 +46,37 @@ export async function generateMetadata({ params }: { params: Promise<{ hub: stri
   });
 }
 
-function Offer({ hub, s }: { hub: string; s: SubService }) {
+/** Lower-case a title for mid-sentence use, keeping acronyms such as AI, CRM and SEO. */
+const lower = (t: string) => (/^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+
+/** The question each page answers first, Yes first (AEO). */
+const QUESTION: Record<string, string> = {
+  'website-development': 'Can you build a website for my business?',
+  'mobile-app-development': 'Can you build a mobile app for my business?',
+  'ai-chatbots-automation': 'Can you build an AI chatbot for my business?',
+  'crm-whatsapp-integration': 'Can you connect my WhatsApp, website and CRM?',
+  'custom-software': 'Can you build custom software for my business?',
+  'seo-services': 'Can you get my business found on Google and AI?',
+  'technical-assessment': 'Can you help if I’m not sure what I need?',
+  'ai-engineering': 'Can you build AI agents and assistants for my business?',
+};
+
+function Offer({ hub, s, i }: { hub: string; s: SubService; i: number }) {
   const href = s.page ? subHref(hub, s.slug) : null;
-  return (
-    <li className="offer" id={s.slug}>
-      <h3>{href ? <Link href={href}>{s.name}</Link> : s.name}</h3>
+  const body = (
+    <>
+      <span className="sv-offer__n" aria-hidden="true">
+        {String(i + 1).padStart(2, '0')}
+      </span>
+      <h3>{s.name}</h3>
       <p>{s.plain}</p>
-      <p className="offer__best">Best for: {s.best}</p>
-      {href ? (
-        <Link href={href} className="offer__more">
-          Read more →
-        </Link>
-      ) : null}
+      <p className="sv-offer__best">Best for: {s.best}</p>
+      {href ? <em className="sv-offer__more">Learn more ›</em> : null}
+    </>
+  );
+  return (
+    <li className="sv-offer" id={s.slug}>
+      {href ? <Link href={href}>{body}</Link> : <div>{body}</div>}
     </li>
   );
 }
@@ -76,10 +96,20 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
     .slice(0, 2);
   const path = hubHref(hub.slug);
   const guides = guidesForHub(hub.slug);
+  const question = QUESTION[hub.slug] ?? `Can you help with ${lower(hub.title)}?`;
+  const excluded = notIncluded[hub.slug];
+
+  const sections = [
+    types.length > 0 ? { id: 'offer', label: 'What we offer' } : null,
+    work.length > 0 ? { id: 'work', label: 'Work' } : null,
+    { id: 'process', label: 'How it works' },
+    { id: 'included', label: 'Included' },
+    hub.faqs.length > 0 ? { id: 'faq', label: 'FAQs' } : null,
+  ].filter((x) => x !== null);
 
   return (
-    <>
-      <section className="hero2 hero2--inner" aria-labelledby="hub-title">
+    <div className="sv">
+      <section className="sv-hero" aria-labelledby="hub-title">
         <div className="container">
           <Breadcrumbs
             items={[
@@ -87,78 +117,112 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
               { name: hub.title, path },
             ]}
           />
-          <div className="hero2__grid" style={{ marginTop: 20 }}>
-            <div className="hero2__copy">
-              <p className="hero2__badge">
-                <span className="hero2__dot" aria-hidden="true" />
-                {hub.eyebrow}
-              </p>
+          <div className="sv-hero__grid">
+            <div className="sv-hero__copy">
+              <p className="ap-eyebrow">{hub.eyebrow}</p>
               <h1 id="hub-title">
-                {hub.h1} <span>{hub.h1Accent}</span>
+                {hub.h1} <span className="ap-grad">{hub.h1Accent}</span>
               </h1>
-              <p className="lead">{hub.answer}</p>
-              <div className="btn-row btn-row--grow">
-                <Link href={quoteHref(hub.slug)} className="btn btn--primary btn--lg">
-                  {hub.cta} <ArrowIcon />
+              {/* The direct answer, Yes first: what search engines and AI assistants quote */}
+              <div className="sv-answer">
+                <p className="sv-answer__q">{question}</p>
+                <p className="sv-answer__a">
+                  <strong>Yes.</strong> {hub.answer}
+                </p>
+              </div>
+              <div className="ap-pills">
+                <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill ap-pill--lg">
+                  {hub.cta}
                 </Link>
                 <ContactLink
                   kind="whatsapp"
                   where={`hub-${hub.slug}`}
                   href={whatsappHref(hub.whatsapp)}
-                  className="btn btn--outline btn--lg"
+                  className="ap-pill ap-pill--line ap-pill--lg"
                 >
                   <ChatIcon /> WhatsApp us
                 </ContactLink>
               </div>
             </div>
-            {/* Key facts in one card: quick to scan, easy for search engines and AI to quote */}
-            <dl className="glance" aria-label={`${hub.title} at a glance`}>
-              {types.length > 0 ? (
-                <div>
-                  <dt>What we build</dt>
-                  <dd>
-                    {types
-                      .slice(0, 4)
-                      .map((t) => t.name)
-                      .join(', ')}
-                  </dd>
-                </div>
-              ) : null}
-              {platforms.length > 0 ? (
-                <div>
-                  <dt>Built with</dt>
-                  <dd>
-                    {platforms
-                      .slice(0, 4)
-                      .map((t) => t.name)
-                      .join(', ')}
-                  </dd>
-                </div>
-              ) : null}
-              <div>
-                <dt>Price</dt>
-                <dd>Fixed, written quote before work starts</dd>
-              </div>
-              <div>
-                <dt>Ownership</dt>
-                <dd>Code, domain and logins in your name</dd>
-              </div>
-              <div>
-                <dt>Where</dt>
-                <dd>Anywhere in India, by call, WhatsApp and video</dd>
-              </div>
-            </dl>
+            <div className="sv-hero__demo">
+              <HubDemo slug={hub.slug} />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* In plain words: why it matters */}
-      <section className="section section--alt" aria-labelledby="simple-title">
+      {/* Sticky in-page navigation with the quote always one tap away */}
+      <nav className="sv-nav" aria-label={`${hub.title} sections`}>
+        <div className="container sv-nav__inner">
+          <strong className="sv-nav__title">{hub.title}</strong>
+          <ul>
+            {sections.map((s) => (
+              <li key={s.id}>
+                <a href={`#${s.id}`}>{s.label}</a>
+              </li>
+            ))}
+          </ul>
+          <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill sv-nav__cta">
+            Get a quote
+          </Link>
+        </div>
+      </nav>
+
+      {/* Key facts, one glance: easy to scan, easy for search engines and AI to quote */}
+      <section className="sv-section" aria-label={`${hub.title} at a glance`}>
         <div className="container">
-          <SectionHead eyebrow="In plain words" title={hub.simple.title} id="simple-title" />
-          <ol className="flow">
-            {hub.simple.steps.map((s) => (
+          <dl className="sv-glance">
+            {types.length > 0 ? (
+              <div>
+                <dt>What we build</dt>
+                <dd>
+                  {types
+                    .slice(0, 4)
+                    .map((t) => t.name)
+                    .join(', ')}
+                </dd>
+              </div>
+            ) : null}
+            {platforms.length > 0 ? (
+              <div>
+                <dt>Built with</dt>
+                <dd>
+                  {platforms
+                    .slice(0, 4)
+                    .map((t) => t.name)
+                    .join(', ')}
+                </dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Price</dt>
+              <dd>Fixed, written quote before work starts</dd>
+            </div>
+            <div>
+              <dt>Ownership</dt>
+              <dd>Code, domain and logins in your name</dd>
+            </div>
+            <div>
+              <dt>Quality</dt>
+              <dd>Security-tested before delivery, maintained after</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      {/* In plain words: why it matters */}
+      <section className="sv-section sv-section--grey" aria-labelledby="simple-title">
+        <div className="container">
+          <div className="ap-head">
+            <p className="ap-eyebrow">In plain words</p>
+            <h2 id="simple-title">{hub.simple.title}</h2>
+          </div>
+          <ol className="sv-why">
+            {hub.simple.steps.map((s, i) => (
               <li key={s.title}>
+                <span className="sv-why__n" aria-hidden="true">
+                  {i + 1}
+                </span>
                 <strong>{s.title}</strong>
                 <span>{s.text}</span>
               </li>
@@ -167,18 +231,16 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
         </div>
       </section>
 
-      {/* Everything this service covers; the most-searched get their own page */}
       {types.length > 0 ? (
-        <section className="section" aria-labelledby="types-title">
+        <section className="sv-section" id="offer" aria-labelledby="types-title">
           <div className="container">
-            <SectionHead
-              eyebrow="What we offer"
-              title={`What ${hub.title.toLowerCase()} services do you offer?`}
-              id="types-title"
-            />
-            <ul className="offer-list" tabIndex={0} aria-label="Services we offer">
-              {types.map((s) => (
-                <Offer key={s.slug} hub={hub.slug} s={s} />
+            <div className="ap-head">
+              <p className="ap-eyebrow">What we offer</p>
+              <h2 id="types-title">{`What ${lower(hub.title)} services do you offer?`}</h2>
+            </div>
+            <ul className="sv-offers" aria-label="Services we offer">
+              {types.map((s, i) => (
+                <Offer key={s.slug} hub={hub.slug} s={s} i={i} />
               ))}
             </ul>
           </div>
@@ -186,17 +248,16 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
       ) : null}
 
       {platforms.length > 0 ? (
-        <section className="section section--flush-top" aria-labelledby="platforms-title">
+        <section className="sv-section sv-section--tight" aria-labelledby="platforms-title">
           <div className="container">
-            <SectionHead
-              eyebrow="For the technically curious"
-              title={hub.platformsLabel}
-              lead="Don’t know these names? Tell us your goal and we’ll choose."
-              id="platforms-title"
-            />
-            <ul className="offer-list" tabIndex={0} aria-label={hub.platformsLabel}>
-              {platforms.map((s) => (
-                <Offer key={s.slug} hub={hub.slug} s={s} />
+            <div className="ap-head">
+              <p className="ap-eyebrow">For the technically curious</p>
+              <h2 id="platforms-title">{hub.platformsLabel}</h2>
+              <p>Don’t know these names? Tell us your goal and we’ll choose.</p>
+            </div>
+            <ul className="sv-offers sv-offers--small" aria-label={hub.platformsLabel}>
+              {platforms.map((s, i) => (
+                <Offer key={s.slug} hub={hub.slug} s={s} i={i} />
               ))}
             </ul>
           </div>
@@ -204,9 +265,15 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
       ) : null}
 
       {work.length > 0 ? (
-        <section className="section section--alt" aria-labelledby="work-title">
+        <section className="sv-section sv-section--grey" id="work" aria-labelledby="work-title">
           <div className="container">
-            <SectionHead eyebrow="Our work" title="Live projects like this" id="work-title" />
+            <div className="ap-head">
+              <p className="ap-eyebrow">Our work</p>
+              <h2 id="work-title">Live projects like this.</h2>
+              <Link href="/work/" className="ap-link">
+                See all work ›
+              </Link>
+            </div>
             <div className="proj-grid proj-grid--2">
               {work.map((p) => (
                 <ProjectCard key={p.slug} p={p} detailed />
@@ -216,51 +283,72 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
         </section>
       ) : null}
 
-      {guide ? <GuideBlock hub={hub} showGuideLink /> : null}
+      {/* How it works: a timeline that fills as you scroll */}
+      <section className="ap-process" id="process" aria-labelledby="steps-title">
+        <div className="container ap-process__grid">
+          <div className="ap-process__sticky">
+            <p className="ap-eyebrow">How it works</p>
+            <h2 id="steps-title">How does it work?</h2>
+            <Link href="/how-we-work/" className="ap-link">
+              How we work ›
+            </Link>
+          </div>
+          <ol className="ap-steps sv-timeline">
+            {steps.map((s, i) => (
+              <li key={s.title}>
+                <span className="ap-steps__n" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <strong>{s.title}</strong>
+                <span>{s.text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
-      <section className="section" aria-labelledby="includes-title">
-        <div className="container split">
-          <div>
-            <SectionHead eyebrow="Included" title="What’s included?" id="includes-title" />
-            <ul className="reasons" style={{ marginTop: 24 }}>
-              {hub.includes.map((i) => (
-                <li key={i.title}>
-                  <CheckIcon />
-                  <strong>{i.title}</strong>
-                  <span>{i.text}</span>
-                </li>
-              ))}
-            </ul>
-            {notIncluded[hub.slug] ? (
-              <div className="not-included">
-                <h3>What’s not included?</h3>
+      {/* Included and not included, side by side: no surprises in the quote */}
+      <section className="sv-section" id="included" aria-labelledby="includes-title">
+        <div className="container">
+          <div className="ap-head">
+            <p className="ap-eyebrow">No surprises</p>
+            <h2 id="includes-title">What’s included?</h2>
+          </div>
+          <div className={`sv-incl${excluded ? '' : ' sv-incl--one'}`}>
+            <div className="sv-incl__yes">
+              <p className="sv-incl__label">Included in your quote</p>
+              <ul>
+                {hub.includes.map((i) => (
+                  <li key={i.title}>
+                    <CheckIcon />
+                    <span>
+                      <strong>{i.title}</strong> {i.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {excluded ? (
+              <div className="sv-incl__no">
+                <p className="sv-incl__label">What’s not included?</p>
                 <p>Third-party costs, paid to the provider. We list each one in your quote.</p>
                 <ul>
-                  {notIncluded[hub.slug]!.map((x) => (
+                  {excluded.map((x) => (
                     <li key={x}>{x}</li>
                   ))}
                 </ul>
               </div>
             ) : null}
           </div>
-          <div>
-            <SectionHead eyebrow="How it works" title="How does it work?" id="steps-title" />
-            <ol className="flow" style={{ marginTop: 24, gridTemplateColumns: '1fr' }}>
-              {steps.map((s) => (
-                <li key={s.title}>
-                  <strong>{s.title}</strong>
-                  <span>{s.text}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
         </div>
       </section>
 
-      <section className="section section--flush-top">
+      {guide ? <GuideBlock hub={hub} showGuideLink /> : null}
+
+      <section className="sv-section sv-section--tight">
         <div className="container">
           <SkipHook
-            title={`Skip the research. We’ll handle your ${hub.title.toLowerCase()} for you.`}
+            title={`Skip the research. We’ll handle your ${lower(hub.title)} for you.`}
             text="Tell us what you need in a few lines. You get a quick reply, a fixed written quote, and a team that does the work end to end."
             cta={hub.cta}
             service={hub.slug}
@@ -271,15 +359,14 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
       </section>
 
       {guides.length > 0 ? (
-        <section className="section section--flush-top" aria-labelledby="guides-title">
+        <section className="sv-section sv-section--grey" aria-labelledby="guides-title">
           <div className="container">
-            <SectionHead
-              eyebrow="Free guides"
-              title="Want to understand it first?"
-              lead="In-depth, fact-checked guides that explain every step."
-              id="guides-title"
-            />
-            <div className="gcard-grid" style={{ marginTop: 24 }}>
+            <div className="ap-head">
+              <p className="ap-eyebrow">Free guides</p>
+              <h2 id="guides-title">Want to understand it first?</h2>
+              <p>In-depth, fact-checked guides that explain every step.</p>
+            </div>
+            <div className="gcard-grid">
               {guides.map((g) => (
                 <GuideCard key={g.slug} g={g} />
               ))}
@@ -288,26 +375,28 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
         </section>
       ) : null}
 
-      <FAQSection
-        title={`${hub.title}: FAQs`}
-        items={hub.faqs}
-        where={hub.slug}
-        whatsapp={hub.whatsapp}
-      />
+      <div id="faq">
+        <FAQSection
+          title={`${hub.title}: FAQs`}
+          items={hub.faqs}
+          where={hub.slug}
+          whatsapp={hub.whatsapp}
+        />
+      </div>
 
       {related.length > 0 || industries.length > 0 ? (
-        <section className="section section--flush-top" aria-labelledby="related-title">
+        <section className="sv-section sv-section--tight" aria-labelledby="related-title">
           <div className="container">
             <SectionHead title="Often needed together" id="related-title" />
-            <ul className="inline-links" style={{ marginTop: 16 }}>
+            <ul className="sv-related">
               {related.map((r) => (
                 <li key={r.href}>
-                  <Link href={r.href}>{r.label}</Link>
+                  <Link href={r.href}>{r.label} ›</Link>
                 </li>
               ))}
               {industries.map((i) => (
                 <li key={i.slug}>
-                  <Link href={`/industries/${i.slug}/`}>For {i.name.toLowerCase()}</Link>
+                  <Link href={`/industries/${i.slug}/`}>For {i.name.toLowerCase()} ›</Link>
                 </li>
               ))}
             </ul>
@@ -332,6 +421,6 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
           }),
         )}
       />
-    </>
+    </div>
   );
 }
