@@ -1,0 +1,137 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import worker from '../../worker/index';
+import { flushQueue, type QueueKV } from '../../lib/enquiry/crm';
+
+const crmEnv = {
+  SITE_ENV: 'production',
+  CRM_SUPABASE_URL: 'https://crm.test',
+  CRM_SUPABASE_KEY: 'pk',
+  CRM_ENQUIRY_TOKEN: 'secret',
+  ASSETS: { fetch: async () => new Response('asset') },
+};
+const ctx = { waitUntil: () => undefined };
+const valid = {
+  kind: 'callback',
+  name: 'Test Person',
+  phone: '9876543210',
+  service: 'website-development',
+  form_elapsed_ms: '9000',
+};
+const post = () => {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(valid)) form.set(k, v);
+  return new Request('https://codemindset.in/api/enquiry', {
+    method: 'POST',
+    body: form,
+    headers: { accept: 'application/json' },
+  });
+};
+
+function memKV(): QueueKV & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    put: async (k, v) => void data.set(k, v),
+    get: async (k) => data.get(k) ?? null,
+    delete: async (k) => void data.delete(k),
+    list: async ({ prefix, limit }) => ({
+      keys: [...data.keys()]
+        .filter((k) => k.startsWith(prefix))
+        .sort()
+        .slice(0, limit)
+        .map((name) => ({ name })),
+    }),
+  };
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('enquiry → CRM', () => {
+  it('saves the lead through the token-protected function (no email set up)', async () => {
+    const calls: { url: string; body: Record<string, string>; apikey: string | null }[] = [];
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      calls.push({
+        url,
+        body: JSON.parse(String(init.body)),
+        apikey: new Headers(init.headers).get('apikey'),
+      });
+      return new Response(JSON.stringify('id'), { status: 200 });
+    });
+    const res = await worker.fetch(post(), crmEnv, ctx);
+    expect(await res.json()).toEqual({ status: 'success' });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.url).toBe('https://crm.test/rest/v1/rpc/submit_enquiry');
+    expect(calls[0]!.apikey).toBe('pk');
+    expect(calls[0]!.body).toMatchObject({
+      p_token: 'secret',
+      p_name: 'Test Person',
+      p_phone: '9876543210',
+      p_service: 'Website',
+      p_source: 'website',
+    });
+  });
+
+  it('queues the enquiry when the CRM is down and nothing else got it, then the hourly job saves it', async () => {
+    const kv = memKV();
+    vi.stubGlobal('fetch', async () => new Response('down', { status: 503 }));
+    const res = await worker.fetch(post(), { ...crmEnv, ENQUIRY_QUEUE: kv }, ctx);
+    expect(await res.json()).toEqual({ status: 'success' });
+    expect(kv.data.size).toBe(1);
+
+    const seen: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      seen.push(url);
+      return new Response('true', { status: 200 });
+    });
+    await worker.scheduled({}, { ...crmEnv, ENQUIRY_QUEUE: kv });
+    expect(kv.data.size).toBe(0);
+    expect(seen).toEqual([
+      'https://crm.test/rest/v1/rpc/submit_enquiry',
+      'https://crm.test/rest/v1/rpc/ping',
+    ]);
+  });
+
+  it('reports an error when the CRM is down and there is no queue or email', async () => {
+    vi.stubGlobal('fetch', async () => new Response('down', { status: 503 }));
+    const res = await worker.fetch(post(), crmEnv, ctx);
+    expect(((await res.json()) as { status: string }).status).toBe('error');
+  });
+
+  it('drops refused items from the queue and stops when the CRM is still down', async () => {
+    const kv = memKV();
+    await kv.put(
+      'lead:1',
+      JSON.stringify({
+        name: 'A',
+        phone: '1',
+        email: '',
+        company: '',
+        service: '',
+        message: '',
+        page: '',
+      }),
+    );
+    await kv.put(
+      'lead:2',
+      JSON.stringify({
+        name: 'B',
+        phone: '2',
+        email: '',
+        company: '',
+        service: '',
+        message: '',
+        page: '',
+      }),
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response('x', { status: 400 }))
+        .mockResolvedValueOnce(new Response('x', { status: 503 })),
+    );
+    const cfg = { url: 'https://crm.test', key: 'pk', token: 'secret' };
+    expect(await flushQueue(kv, cfg)).toBe(0);
+    expect([...kv.data.keys()]).toEqual(['lead:2']);
+  });
+});

@@ -16,7 +16,15 @@
     "SITE_ENV": "production",
     "ENQUIRY_TO": "contact@codemindset.in",
     "ENQUIRY_FROM": "CodeMindset website <website@codemindset.in>",
+    // CRM (Supabase) address and publishable key: public values, safe here.
+    "CRM_SUPABASE_URL": "https://kacexezczxuxdwmmoypg.supabase.co",
+    "CRM_SUPABASE_KEY": "sb_publishable_0mAJr_vAC70phfBafD_YoQ_86d8yZLO",
   },
+  // CRM_ENQUIRY_TOKEN is a secret (set in Cloudflare, never in code).
+  // Enquiries the CRM can't take right away wait here; the hourly job retries them.
+  "kv_namespaces": [{ "binding": "ENQUIRY_QUEUE", "id": "0472b43f90c34d0bac8bc94f7aca043f" }],
+  // One job per hour: retry queued enquiries and keep the free CRM database from pausing.
+  "triggers": { "crons": ["17 * * * *"] },
   // EMAIL_API_KEY is a secret: set it in the Cloudflare dashboard (Settings → Variables and Secrets).
   "observability": { "enabled": true },
   "workers_dev": true,

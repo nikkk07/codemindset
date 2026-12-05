@@ -3,12 +3,15 @@
  *
  * Every page is a pre-built static file served straight from Cloudflare's network (free, unlimited,
  * never counted as a Worker request). This script only runs for the two paths listed in
- * wrangler.jsonc → assets.run_worker_first: the enquiry form and the IndexNow key.
+ * wrangler.jsonc → assets.run_worker_first: the enquiry form and the IndexNow key — plus one
+ * hourly job that retries any enquiry the CRM couldn't take and keeps the CRM database awake.
  */
+import { flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
 import { processEnquiry } from '../lib/enquiry/handle';
 
 interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
+  ENQUIRY_QUEUE?: QueueKV;
   [key: string]: unknown;
 }
 
@@ -68,7 +71,11 @@ const worker = {
       } catch {
         return json({ error: 'bad request' }, 400);
       }
-      const state = await processEnquiry(form, env as unknown as NodeJS.ProcessEnv);
+      const state = await processEnquiry(
+        form,
+        env as unknown as NodeJS.ProcessEnv,
+        env.ENQUIRY_QUEUE,
+      );
       if ((request.headers.get('accept') ?? '').includes('application/json')) return json(state);
       return noScriptReply(state);
     }
@@ -93,6 +100,14 @@ const worker = {
     }
 
     return env.ASSETS.fetch(request);
+  },
+
+  /** Hourly: retry queued enquiries, then a tiny query so the free database never pauses. */
+  async scheduled(_event: unknown, env: Env) {
+    const crm = readCrmConfig(env);
+    const saved = await flushQueue(env.ENQUIRY_QUEUE, crm).catch(() => 0);
+    if (saved) console.log(`[cron] saved ${saved} queued enquiries`);
+    if (!(await pingCrm(crm))) console.warn('[cron] CRM ping failed');
   },
 };
 

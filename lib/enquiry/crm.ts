@@ -1,0 +1,121 @@
+/**
+ * Saves a website enquiry as a lead in the CodeMindset CRM (Supabase), through one locked-down
+ * database function that needs a secret token. The browser never talks to the CRM directly.
+ */
+export interface CrmConfig {
+  url?: string;
+  key?: string;
+  token?: string;
+}
+
+export interface CrmLead {
+  name: string;
+  phone: string;
+  email: string;
+  company: string;
+  service: string;
+  message: string;
+  page: string;
+}
+
+export type CrmResult =
+  { ok: true } | { ok: false; reason: 'not-configured' | 'rejected' | 'failed' };
+
+type Env = Record<string, unknown>;
+const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+
+export function readCrmConfig(env: Env): CrmConfig {
+  return {
+    url: str(env.CRM_SUPABASE_URL),
+    key: str(env.CRM_SUPABASE_KEY),
+    token: str(env.CRM_ENQUIRY_TOKEN),
+  };
+}
+
+export const crmConfigured = (c: CrmConfig) => Boolean(c.url && c.key && c.token);
+
+async function rpc(c: CrmConfig, fn: string, body: unknown, timeoutMs = 5000): Promise<Response> {
+  return fetch(`${c.url}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { apikey: c.key!, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+}
+
+export async function saveLead(lead: CrmLead, c: CrmConfig): Promise<CrmResult> {
+  if (!crmConfigured(c)) return { ok: false, reason: 'not-configured' };
+  try {
+    const res = await rpc(c, 'submit_enquiry', {
+      p_token: c.token,
+      p_name: lead.name.slice(0, 160),
+      p_phone: lead.phone,
+      p_email: lead.email,
+      p_company: lead.company,
+      p_service: lead.service,
+      p_message: lead.message.slice(0, 4000),
+      p_page: lead.page.slice(0, 300),
+      p_source: 'website',
+    });
+    if (res.ok) return { ok: true };
+    // 4xx from the database function = the data was refused (e.g. repeat submissions); retrying won't help.
+    return { ok: false, reason: res.status >= 400 && res.status < 500 ? 'rejected' : 'failed' };
+  } catch {
+    return { ok: false, reason: 'failed' };
+  }
+}
+
+/** Touches the CRM database so the free project never pauses for inactivity. */
+export async function pingCrm(c: CrmConfig): Promise<boolean> {
+  if (!c.url || !c.key) return false;
+  try {
+    return (await rpc(c, 'ping', {}, 8000)).ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Minimal KV surface used for the fallback queue. */
+export interface QueueKV {
+  put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
+  get(key: string): Promise<string | null>;
+  delete(key: string): Promise<void>;
+  list(opts: { prefix: string; limit?: number }): Promise<{ keys: { name: string }[] }>;
+}
+
+const QUEUE_PREFIX = 'lead:';
+const QUEUE_TTL = 60 * 60 * 24 * 30; // keep a failed enquiry for 30 days
+
+/** Parks an enquiry that couldn't be saved, so the hourly job can retry it. */
+export async function queueLead(kv: QueueKV | undefined, lead: CrmLead): Promise<boolean> {
+  if (!kv) return false;
+  try {
+    await kv.put(
+      `${QUEUE_PREFIX}${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
+      JSON.stringify(lead),
+      {
+        expirationTtl: QUEUE_TTL,
+      },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Retries queued enquiries (oldest first, at most 20 per run). Returns how many were saved. */
+export async function flushQueue(kv: QueueKV | undefined, c: CrmConfig): Promise<number> {
+  if (!kv || !crmConfigured(c)) return 0;
+  const { keys } = await kv.list({ prefix: QUEUE_PREFIX, limit: 20 });
+  let saved = 0;
+  for (const { name } of keys) {
+    const raw = await kv.get(name);
+    if (!raw) continue;
+    const r = await saveLead(JSON.parse(raw) as CrmLead, c);
+    if (r.ok || r.reason === 'rejected') {
+      await kv.delete(name);
+      if (r.ok) saved++;
+    } else break; // CRM still down: stop and try again next hour
+  }
+  return saved;
+}

@@ -1,3 +1,4 @@
+import { crmConfigured, queueLead, readCrmConfig, saveLead, type QueueKV } from './crm';
 import { composeEnquiryEmail, deliverEnquiry, readMailerConfig } from './mailer';
 import { contactPrefLabel, getServiceOptions, labelFor, timeframeLabel } from './options';
 import { readEnquiry, validateEnquiry } from './schema';
@@ -5,12 +6,13 @@ import { checkSpam } from './spam';
 import type { EnquiryState } from './state';
 
 /**
- * Validates, spam-checks and delivers one enquiry (the 3-step project form or the quick callback
+ * Validates, spam-checks and delivers one enquiry — into the CRM and by email (the 3-step project form or the quick callback
  * form, told apart by the "kind" field). Runs in the Cloudflare Worker behind POST /api/enquiry.
  */
 export async function processEnquiry(
   form: FormData,
   env: NodeJS.ProcessEnv,
+  queue?: QueueKV,
 ): Promise<EnquiryState> {
   const input = readEnquiry(form);
   // Values echoed back to the form on error.
@@ -33,17 +35,38 @@ export async function processEnquiry(
     contactPrefLabel: contactPrefLabel(input.contactPref),
   });
 
-  const result = await deliverEnquiry(
-    { ...email, replyTo: input.email || undefined },
-    readMailerConfig(env),
-  );
-  if (result.ok) return { status: 'success' };
+  const mailer = readMailerConfig(env);
+  const crm = readCrmConfig(env as unknown as Record<string, unknown>);
+  const lead = {
+    name: input.name,
+    phone: input.phone || input.whatsapp,
+    email: input.email,
+    company: input.company,
+    service: input.service ? labelFor(serviceOptions, input.service).replace(/\s*\(.*\)$/, '') : '',
+    message: email.text,
+    page: input.source,
+  };
+
+  // Save to the CRM and send the email at the same time; either one reaching us is a success.
+  const [saved, sent] = await Promise.all([
+    saveLead(lead, crm),
+    deliverEnquiry({ ...email, replyTo: input.email || undefined }, mailer),
+  ]);
+  if (saved.ok || sent.ok) {
+    if (!saved.ok && saved.reason === 'failed') await queueLead(queue, lead);
+    return { status: 'success' };
+  }
+
+  // Neither went through: park it for the hourly retry, so the enquiry is not lost.
+  if (crmConfigured(crm) && saved.reason === 'failed' && (await queueLead(queue, lead))) {
+    console.warn('[enquiry] CRM unavailable; queued for retry');
+    return { status: 'success' };
+  }
 
   // Log the failure class only: never the enquiry content.
-  console.error(`[enquiry] delivery failed: ${result.reason}`);
-  return {
-    status: 'error',
-    reason: result.reason === 'not-configured' ? 'not-configured' : 'failed',
-    values,
-  };
+  console.error(
+    `[enquiry] not delivered: crm=${saved.ok ? 'ok' : saved.reason} email=${sent.reason}`,
+  );
+  const nothingSetUp = !crmConfigured(crm) && sent.reason === 'not-configured';
+  return { status: 'error', reason: nothingSetUp ? 'not-configured' : 'failed', values };
 }
