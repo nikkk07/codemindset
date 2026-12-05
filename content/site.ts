@@ -60,7 +60,7 @@ export const site = {
   },
   analytics: {
     /** Cloudflare Web Analytics site token (public by design; it only labels page views). */
-    cloudflareToken: '2ed09b8fc1a34402b7e66b972a5c1f09',
+    cloudflareToken: '5075b49d9bac47928bd30d049a7d871b',
   },
   crawlers: {
     /**
