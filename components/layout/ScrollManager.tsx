@@ -1,9 +1,22 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const KEY = 'cm-scroll';
+
+/**
+ * Jumps (never glides) to a position. The site uses CSS smooth scrolling for in-page links, so it is
+ * switched off for this one call. Uses the two-number form of scrollTo, which every browser
+ * supports (older Safari rejects `behavior: 'instant'`).
+ */
+function jumpTo(y: number) {
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  window.scrollTo(0, y);
+  root.style.scrollBehavior = prev;
+}
 
 function readPositions(): Record<string, number> {
   try {
@@ -11,6 +24,27 @@ function readPositions(): Record<string, number> {
   } catch {
     return {};
   }
+}
+
+/**
+ * Back/Forward: return to the saved spot. The page may still be growing (images, lazy sections),
+ * so keep trying for up to about a second, and stop at once if the visitor starts scrolling.
+ */
+function restore(y: number) {
+  let frames = 0;
+  let cancelled = false;
+  const stop = () => {
+    cancelled = true;
+  };
+  const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+  events.forEach((e) => window.addEventListener(e, stop, { once: true, passive: true }));
+  const tick = () => {
+    if (cancelled) return;
+    jumpTo(y);
+    if (Math.abs(window.scrollY - y) > 2 && ++frames < 60) requestAnimationFrame(tick);
+    else events.forEach((e) => window.removeEventListener(e, stop));
+  };
+  requestAnimationFrame(tick);
 }
 
 /**
@@ -54,7 +88,8 @@ export function ScrollManager() {
     };
   }, []);
 
-  useEffect(() => {
+  // Layout effect: the jump happens before the new page is painted, so it never flashes mid-page.
+  useLayoutEffect(() => {
     if (first.current) {
       first.current = false;
       current.current = pathname;
@@ -65,13 +100,16 @@ export function ScrollManager() {
     if (prev === pathname) return;
     if (fromHistory.current) {
       fromHistory.current = false;
-      const y = readPositions()[pathname] ?? 0;
-      // Wait one frame so the restored page has its full height.
-      requestAnimationFrame(() => window.scrollTo({ top: y, left: 0, behavior: 'instant' }));
+      restore(readPositions()[pathname] ?? 0);
       return;
     }
     if (location.hash) return;
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    jumpTo(0);
+    // Once more after the next paint, in case anything (a late image, momentum from a trackpad
+    // flick) moved the page while the new content was being drawn.
+    requestAnimationFrame(() => {
+      if (window.scrollY > 0 && !location.hash) jumpTo(0);
+    });
   }, [pathname]);
 
   return null;

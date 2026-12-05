@@ -34,11 +34,13 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
     setMobile(false);
   }
 
-  // Navigation cancels any pending hover timer.
-  useEffect(() => {
+  const cancelHoverTimer = () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
     hoverTimer.current = null;
-  }, [pathname]);
+  };
+
+  // Navigation cancels any pending hover timer.
+  useEffect(cancelHoverTimer, [pathname]);
 
   // Escape closes; clicking outside closes the dropdown.
   useEffect(() => {
@@ -64,6 +66,20 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
     };
   }, [open, mobile]);
 
+  // The phone menu and the desktop dropdown belong to different widths. When the window is
+  // resized across the breakpoint, close whichever one no longer fits, so neither layout leaks
+  // into the other (and the page is never left locked behind a hidden menu).
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => {
+      cancelHoverTimer();
+      if (desktop.matches) setMobile(false);
+      else setOpen(false);
+    };
+    desktop.addEventListener('change', onChange);
+    return () => desktop.removeEventListener('change', onChange);
+  }, []);
+
   // Lock page scroll behind the mobile menu.
   useEffect(() => {
     document.body.style.overflow = mobile ? 'hidden' : '';
@@ -72,10 +88,7 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
     };
   }, [mobile]);
 
-  const cancelHover = () => {
-    if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    hoverTimer.current = null;
-  };
+  const cancelHover = cancelHoverTimer;
   const onEnter = (e: React.PointerEvent) => {
     if (!isMouse(e)) return;
     cancelHover();

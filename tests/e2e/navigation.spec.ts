@@ -152,3 +152,68 @@ test('Social ScaleX is disclosed as an owned brand', async ({ page }) => {
   await expect(page.locator('main a[href="https://www.socialscalex.in/"]').first()).toBeVisible();
   await expect(page.locator('footer')).toContainText('is owned by CodeMindset');
 });
+
+test.describe('resizing and page changes', () => {
+  test('a phone menu left open closes when the window widens to desktop, and the page scrolls again', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.locator('#mobile-menu')).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await expect(page.locator('#mobile-menu')).toHaveCount(0);
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+    // The desktop dropdown still opens normally.
+    await page.getByRole('button', { name: 'Solutions' }).click();
+    await expect(page.getByTestId('services-menu')).toBeVisible();
+    // Narrowing again closes the desktop dropdown.
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(page.getByTestId('services-menu')).toHaveCount(0);
+  });
+
+  test('a link clicked far down a page opens the next page at the very top, with content showing', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto('/');
+    await page.mouse.move(640, 500);
+    for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1500);
+    const href = await page.evaluate(() => {
+      const a = [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/"]')].find((x) => {
+        const r = x.getBoundingClientRect();
+        return r.top > 100 && r.bottom < innerHeight - 100 && r.width > 0 && !x.hash;
+      });
+      a?.setAttribute('data-e2e-target', '');
+      return a?.getAttribute('href') ?? null;
+    });
+    expect(href).not.toBeNull();
+    const y = await page.evaluate(() => scrollY);
+    // Click in place (a real mouse click may first nudge the page to centre the link).
+    await page.evaluate(() => document.querySelector<HTMLElement>('[data-e2e-target]')?.click());
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    // Immediately at the top (no smooth glide through the new page) and the heading is visible.
+    await page.waitForTimeout(80);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.locator('main h1')).toBeInViewport();
+    // Back returns to where the visitor was.
+    await page.goBack();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+  });
+
+  test('the Social ScaleX card shows the real logo and opens socialscalex.in in a new tab', async ({
+    page,
+  }) => {
+    await page.goto('/about/');
+    const card = page.locator('a.brand-card--ssx');
+    await expect(card).toHaveAttribute('href', 'https://www.socialscalex.in/');
+    await expect(card).toHaveAttribute('target', '_blank');
+    const logo = card.getByRole('img', { name: 'Social ScaleX' });
+    await expect(logo).toBeVisible();
+    expect(
+      await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+    ).toBe(true);
+  });
+});

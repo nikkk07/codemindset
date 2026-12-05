@@ -100,6 +100,10 @@ h2 {
   font-size: 17px;
   font-weight: 500;
   text-decoration: none;
+  /* A comfortable tap area (44px tall) without moving anything around it. */
+  display: inline-block;
+  padding-block: 12px;
+  margin-block: -12px;
 }
 .ap-link:hover {
   text-decoration: underline;
@@ -820,18 +824,6 @@ h2 {
 }
 :is(.ap-more__grid, .proj-grid, .ap-reasons, .gcard-grid) > [data-reveal]:nth-child(6) {
   transition-delay: 0.35s;
-}
-
-/* Lenis */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-stopped {
-  overflow: clip;
 }
 
 /* ---------- Small screens ---------- */

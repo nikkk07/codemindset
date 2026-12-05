@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { LogoMark } from '@/components/brand/Logo';
 import { site } from '@/content/site';
@@ -37,8 +38,30 @@ export function BrandDuo({ headingId = 'brands-title' }: { headingId?: string })
         <span className="brands__plus" aria-hidden="true">
           +
         </span>
-        <div className="brand-card brand-card--ssx">
-          <span className="brand-card__logo brand-card__logo--ssx">{ssx.name}</span>
+        {/* The whole card opens Social ScaleX in a new tab. */}
+        <a
+          href={ssx.url}
+          className="brand-card brand-card--ssx brand-card--link"
+          target="_blank"
+          rel="noopener"
+        >
+          <span className="brand-card__logo brand-card__logo--ssx">
+            {/* Official Social ScaleX logo files, used as supplied. */}
+            <Image
+              src="/brand/ssx-icon.png"
+              alt=""
+              width={34}
+              height={34}
+              className="brand-card__ssx-icon"
+            />
+            <Image
+              src="/brand/ssx-wordmark.png"
+              alt={ssx.name}
+              width={135}
+              height={24}
+              className="brand-card__ssx-word"
+            />
+          </span>
           <strong>Brings people to it</strong>
           <ul>
             <li>Instagram and Facebook management</li>
@@ -46,10 +69,10 @@ export function BrandDuo({ headingId = 'brands-title' }: { headingId?: string })
             <li>Meta Ads and Google Ads</li>
             <li>Reports from your own dashboards</li>
           </ul>
-          <a href={ssx.url} className="brand-card__link" target="_blank" rel="noopener">
+          <span className="brand-card__link">
             Visit socialscalex.in ↗<span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </div>
+          </span>
+        </a>
       </div>
     </div>
   );

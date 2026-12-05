@@ -229,10 +229,12 @@
   .nav {
     display: flex;
   }
-  .burger {
+  .burger,
+  .mnav {
     display: none;
   }
 }
+
 @media (min-width: 1180px) {
   .header-call__text {
     display: inline;

@@ -7,7 +7,6 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { site } from '@/content/site';
 import { isProduction } from '@/lib/env';
 import { CrmBeacon } from '@/components/analytics/CrmBeacon';
-import { Fx } from '@/components/motion/Fx';
 import { Reveal } from '@/components/motion/Reveal';
 import { graph, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import './styles/tokens.css';
@@ -38,7 +37,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={site.language}>
+    // data-scroll-behavior: page changes jump straight to the top instead of smooth-scrolling
+    // through the new page (CSS smooth scrolling stays on for in-page #links).
+    <html lang={site.language} data-scroll-behavior="smooth">
       <body>
         <a href="#main" className="skip-link">
           Skip to main content
@@ -51,7 +52,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ActionBar />
         <ScrollManager />
         <Reveal />
-        <Fx />
         <JsonLd data={graph(organizationJsonLd(), websiteJsonLd())} />
         {isProduction() && site.analytics.cloudflareToken ? (
           // Cloudflare Web Analytics: cookie-free page views, no personal data.
