@@ -1983,3 +1983,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Endless animations pause while off screen (Reveal toggles .is-paused). */
+.is-paused,
+.is-paused *,
+.is-paused *::before,
+.is-paused *::after {
+  animation-play-state: paused !important;
+}

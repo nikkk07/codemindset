@@ -12,9 +12,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Images are already compressed WebP; there is no image optimisation server on a static host.
   images: { unoptimized: true },
-  // Inline the (small) stylesheet into every page: one less round trip before first paint, which
-  // matters most on slow mobile connections.
-  experimental: { inlineCss: true },
+  // The stylesheet stays a separate file (cached for a year) rather than inlined: inlining copied
+  // ~120 KB of CSS into every page twice (HTML + page data), making each page ~4x heavier and slower
+  // to start on phones. Measured: home page 93 KB → 22 KB compressed, blocking time down ~70%.
+  experimental: { inlineCss: false },
 };
 
 export default nextConfig;

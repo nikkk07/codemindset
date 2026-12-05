@@ -6,12 +6,13 @@
  * wrangler.jsonc → assets.run_worker_first: the enquiry form and the IndexNow key — plus one
  * hourly job that retries any enquiry the CRM couldn't take and keeps the CRM database awake.
  */
-import { flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
+import { backupCrm, flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
 import { processEnquiry } from '../lib/enquiry/handle';
 
 interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
   ENQUIRY_QUEUE?: QueueKV;
+  CRM_BACKUPS?: QueueKV;
   [key: string]: unknown;
 }
 
@@ -102,11 +103,21 @@ const worker = {
     return env.ASSETS.fetch(request);
   },
 
-  /** Hourly: retry queued enquiries, then a tiny query so the free database never pauses. */
-  async scheduled(_event: unknown, env: Env) {
+  /**
+   * Hourly: retry queued enquiries, then a tiny query so the free database never pauses.
+   * Once a night (20:17 UTC, 01:47 IST) it also saves a full CRM backup.
+   */
+  async scheduled(event: { scheduledTime?: number }, env: Env) {
     const crm = readCrmConfig(env);
     const saved = await flushQueue(env.ENQUIRY_QUEUE, crm).catch(() => 0);
     if (saved) console.log(`[cron] saved ${saved} queued enquiries`);
+    const at = new Date(event.scheduledTime ?? Date.now());
+    if (at.getUTCHours() === 20) {
+      const key = await backupCrm(env.CRM_BACKUPS, crm, at);
+      if (key) console.log(`[cron] CRM backup saved: ${key}`);
+      else console.error('[cron] CRM backup failed');
+      return; // the backup itself keeps the database awake
+    }
     if (!(await pingCrm(crm))) console.warn('[cron] CRM ping failed');
   },
 };

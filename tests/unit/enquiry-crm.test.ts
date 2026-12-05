@@ -83,7 +83,10 @@ describe('enquiry → CRM', () => {
       seen.push(url);
       return new Response('true', { status: 200 });
     });
-    await worker.scheduled({}, { ...crmEnv, ENQUIRY_QUEUE: kv });
+    await worker.scheduled(
+      { scheduledTime: Date.UTC(2026, 11, 5, 9, 17) },
+      { ...crmEnv, ENQUIRY_QUEUE: kv },
+    );
     expect(kv.data.size).toBe(0);
     expect(seen).toEqual([
       'https://crm.test/rest/v1/rpc/submit_enquiry',
@@ -133,5 +136,31 @@ describe('enquiry → CRM', () => {
     const cfg = { url: 'https://crm.test', key: 'pk', token: 'secret' };
     expect(await flushQueue(kv, cfg)).toBe(0);
     expect([...kv.data.keys()]).toEqual(['lead:2']);
+  });
+
+  it('saves a nightly backup to KV at 20:17 UTC and skips the extra ping', async () => {
+    const backups = memKV();
+    const seen: { url: string; body: string }[] = [];
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      seen.push({ url, body: String(init.body) });
+      return new Response('{"format":"codemindset-crm-backup","leads":[]}', { status: 200 });
+    });
+    await worker.scheduled(
+      { scheduledTime: Date.UTC(2026, 11, 5, 20, 17) },
+      { ...crmEnv, CRM_BACKUP_TOKEN: 'bk', CRM_BACKUPS: backups },
+    );
+    expect(seen.map((s) => s.url)).toEqual(['https://crm.test/rest/v1/rpc/export_backup']);
+    expect(JSON.parse(seen[0]!.body)).toEqual({ p_token: 'bk' });
+    expect([...backups.data.keys()]).toEqual(['backup:2026-12-05']);
+  });
+
+  it('does not store a failed or wrong export', async () => {
+    const backups = memKV();
+    vi.stubGlobal('fetch', async () => new Response('{"message":"not allowed"}', { status: 400 }));
+    await worker.scheduled(
+      { scheduledTime: Date.UTC(2026, 11, 5, 20, 17) },
+      { ...crmEnv, CRM_BACKUP_TOKEN: 'bad', CRM_BACKUPS: backups },
+    );
+    expect(backups.data.size).toBe(0);
   });
 });

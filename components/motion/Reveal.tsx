@@ -26,8 +26,25 @@ const TARGETS = [
  * - Opacity only (never visibility), so hidden content stays focusable and findable, and anything
  *   that receives keyboard focus appears at once.
  */
+/** Endless animations (the hero story, demo boards): paused whenever they are off screen. */
+const LOOPS = 'main .hs, main .demo-crm, main .float-chip';
+
 export function Reveal() {
   const pathname = usePathname();
+
+  // Looping animations only run while visible, so phones don't spend battery and processor time
+  // animating things nobody can see (and scrolling stays smooth).
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+    const els = document.querySelectorAll<HTMLElement>(LOOPS);
+    if (els.length === 0) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle('is-paused', !e.isIntersecting));
+    });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
 
   // Ambient motion (glows, project strip) waits until the page has loaded and gone idle.
   useEffect(() => {

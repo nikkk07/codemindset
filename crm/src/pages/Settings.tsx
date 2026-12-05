@@ -104,7 +104,7 @@ export default function Settings() {
           </Card>
 
           <Card title="Backup">
-            <p className="muted small">Download a full copy of the CRM data. Keep one in Google Drive every month.</p>
+            <p className="muted small">A full copy is saved automatically every night. Once a month, also download one and keep it in Google Drive.</p>
             <Btn busy={backing} onClick={backup}>Download backup</Btn>
           </Card>
 
