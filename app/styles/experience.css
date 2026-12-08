@@ -3728,3 +3728,43 @@ main:has(> .page-hero) .chip {
     transition: none;
   }
 }
+
+/* Step flows (case pages, About): a clean connector that runs behind solid nodes */
+.section--alt,
+.section--tint {
+  background: var(--ap-grey);
+}
+.case-flow::before,
+.xp-flow::before {
+  z-index: 0;
+  background: linear-gradient(90deg, #ddd6fe, #8b5cf6 50%, #ddd6fe);
+}
+.case-flow__n,
+.xp-flow__node {
+  position: relative;
+  z-index: 1;
+  box-shadow:
+    0 0 0 10px var(--ap-grey),
+    0 18px 30px -14px rgb(124 58 237 / 0.55);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .case-flow__n,
+    .xp-flow__node {
+      animation: xp-node linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+  }
+}
+@keyframes xp-node {
+  from {
+    transform: scale(0.7);
+  }
+}
+@media (max-width: 799px) {
+  .case-flow::before,
+  .xp-flow::before {
+    background: linear-gradient(180deg, #ddd6fe, #8b5cf6 50%, #ddd6fe);
+  }
+}
