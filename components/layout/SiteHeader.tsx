@@ -113,7 +113,10 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
   const hasServices = services.main.length + services.bigger.length > 0;
 
   return (
-    <header className={`site-header${open ? ' is-menu-open' : ''}`} ref={headerRef}>
+    <header
+      className={`site-header${open ? ' is-menu-open' : ''}${mobile ? ' is-mnav-open' : ''}`}
+      ref={headerRef}
+    >
       <div className="container site-header__bar">
         <Logo onClick={closeAll} />
 

@@ -1177,32 +1177,7 @@
   background: var(--ap-grey);
 }
 /* The layout reflows like a real responsive site */
-@container (max-width: 400px) {
-  .demo-dev__nav span:not(.demo-dev__cta) {
-    display: none;
-  }
-  .demo-dev__hero {
-    grid-template-columns: 1fr;
-  }
-  .demo-dev__img {
-    order: -1;
-    aspect-ratio: 16 / 9;
-  }
-  .demo-dev__cards {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-@container (max-width: 240px) {
-  .demo-dev__cards {
-    grid-template-columns: 1fr;
-  }
-  .demo-dev__cards span:nth-child(n + 2) {
-    display: none;
-  }
-  .demo-dev__title {
-    font-size: 20px;
-  }
-}
+/* (Device switcher layouts are set per device in section 11.) */
 
 /* App tap-through */
 .demo-app {
@@ -4308,4 +4283,293 @@ main:has(> .page-hero) .chip {
 }
 .trio__tablet-screen {
   border-radius: 1.92% / 2.77%;
+}
+
+/* =========================================================================================
+   11. Phone-size polish (2026-12-08 audit): header, menu, hero, devices, demos
+   ========================================================================================= */
+/* Header: fully solid, so nothing shows through while scrolling */
+.site-header {
+  background: #fff !important;
+}
+/* While the phone menu is open: keep the header fixed at the top and hide the action dock,
+   whose buttons the menu already shows */
+@media (max-width: 1023px) {
+  .site-header.is-mnav-open {
+    position: fixed;
+    inset: 0 0 auto 0;
+  }
+  body:has(.site-header.is-mnav-open) {
+    padding-top: var(--header-h);
+  }
+  body:has(.site-header.is-mnav-open) .action-bar {
+    display: none;
+  }
+  .mnav {
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+}
+/* Action dock: no live blur (a blur repaints on every scroll frame on phones) */
+@media (max-width: 1023px) {
+  .action-bar {
+    background: rgb(255 255 255 / 0.97) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Chat phones show the full conversation inside the device (no cut-off fade) */
+.dev .phone__screen,
+.dev.phone__screen {
+  max-height: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (max-width: 599px) {
+  .phone .dev,
+  .demo-chat .dev {
+    width: min(100%, 290px);
+  }
+}
+
+/* Home hero on phones: website on top, phone and CRM below, nothing covering any text */
+@media (max-width: 699px) {
+  .hs__stage {
+    --u: 2.05cqi;
+    aspect-ratio: 3 / 4.6;
+  }
+  .hs__site {
+    left: 5%;
+    top: 4%;
+    width: 90%;
+    height: 33%;
+  }
+  .hs__site-body {
+    padding: calc(var(--u) * 2.6) calc(var(--u) * 2.4);
+  }
+  .hs__site-title {
+    max-width: none;
+    font-size: calc(var(--u) * 3);
+  }
+  .hs__site-btns {
+    margin-top: calc(var(--u) * 1.6);
+  }
+  .hs__chat.dev {
+    top: 41%;
+    right: 5%;
+    width: 38%;
+  }
+  .hs__chat-screen {
+    --u: 5.86cqi;
+  }
+  .hs__crm {
+    left: 5%;
+    bottom: 17%;
+    width: 50%;
+  }
+  .hs__toast {
+    left: 5%;
+    bottom: 4%;
+  }
+}
+
+/* App pair: text scales with the phone, so nothing wraps or gets cut */
+.ap-mini-phone .ap-mini-phone__title {
+  font-size: 9cqw;
+}
+.ap-mini-phone .ap-mini-phone__line {
+  font-size: 6.4cqw;
+}
+.ap-mini-phone :is(.ap-mini-phone__chips, .ap-mini-phone__slots) {
+  gap: 3cqw;
+}
+.ap-mini-phone
+  :is(.ap-mini-phone__chips span, .ap-mini-phone__slots span, .ap-mini-phone__slots button) {
+  padding: 2.6cqw 3.6cqw;
+  border-radius: 3cqw;
+  font-size: 6.2cqw;
+}
+.ap-mini-phone .ap-mini-phone__btn {
+  padding: 4.2cqw 3cqw;
+  border-radius: 4cqw;
+  font-size: 6.6cqw;
+  white-space: nowrap;
+}
+.ap-mini-phone .ap-mini-phone__tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16cqw;
+  height: auto;
+  aspect-ratio: 1;
+  margin-top: 6cqw;
+  padding: 0 !important;
+  border-radius: 50%;
+  font-size: 8cqw;
+  line-height: 1;
+}
+@media (max-width: 599px) {
+  .ap-apps .ap-mini-phone.dev {
+    width: 42vw;
+    max-width: 190px;
+  }
+  .ap-apps .ap-mini-phone.dev {
+    width: 40vw;
+  }
+}
+
+/* Device switcher: each frame has its real screen ratio and the page inside scales with it.
+   Screen ratios: laptop 3024 x 1964, tablet (portrait) 1668 x 2420, phone 1320 x 2868. */
+.dev-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.dev-switch--desktop {
+  width: min(86%, 560px);
+  margin-inline: auto;
+}
+.dev-switch--desktop::after {
+  width: 116%;
+}
+.dev-switch .demo-dev__frame {
+  --k: calc(100cqw / 560);
+  box-sizing: content-box;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 3024 / 1964;
+}
+.dev-switch--tablet .demo-dev__frame {
+  --k: calc(100cqw / 380);
+  width: min(78%, 340px);
+  aspect-ratio: 1668 / 2420;
+}
+.dev-switch--phone .demo-dev__frame {
+  --k: calc(100cqw / 230);
+  width: min(56%, 220px);
+  aspect-ratio: 1320 / 2868;
+}
+.dev-switch .demo-dev__bar {
+  gap: calc(5 * var(--k));
+  padding: calc(8 * var(--k)) calc(10 * var(--k));
+}
+.dev-switch .demo-dev__bar span {
+  width: calc(8 * var(--k));
+  height: calc(8 * var(--k));
+}
+.dev-switch .demo-dev__bar em {
+  margin-left: calc(8 * var(--k));
+  font-size: calc(11 * var(--k));
+}
+.dev-switch--phone .demo-dev__bar {
+  padding-top: calc(34 * var(--k));
+}
+.dev-switch .demo-dev__site {
+  padding: calc(14 * var(--k)) calc(16 * var(--k)) calc(18 * var(--k));
+  font-size: calc(12 * var(--k));
+}
+.dev-switch .demo-dev__nav {
+  gap: calc(12 * var(--k));
+}
+.dev-switch .demo-dev__cta,
+.dev-switch .demo-dev__btn {
+  padding: calc(5 * var(--k)) calc(11 * var(--k));
+}
+.dev-switch .demo-dev__hero {
+  grid-template-columns: 1.2fr 1fr;
+  gap: calc(14 * var(--k));
+  margin-top: calc(18 * var(--k));
+}
+.dev-switch .demo-dev__title {
+  font-size: calc(24 * var(--k));
+}
+.dev-switch .demo-dev__text {
+  margin: calc(8 * var(--k)) 0 calc(12 * var(--k));
+}
+.dev-switch .demo-dev__img {
+  gap: calc(6 * var(--k));
+  padding: calc(14 * var(--k));
+  border-radius: calc(12 * var(--k));
+  aspect-ratio: 4 / 3;
+}
+.dev-switch .demo-dev__img b {
+  font-size: calc(13 * var(--k));
+}
+.dev-switch .demo-dev__img span {
+  padding: calc(6 * var(--k)) 0;
+  border-radius: calc(8 * var(--k));
+  font-size: calc(11 * var(--k));
+}
+.dev-switch .demo-dev__cards {
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(8 * var(--k));
+  margin-top: calc(14 * var(--k));
+}
+.dev-switch .demo-dev__cards span {
+  display: block;
+  height: calc(44 * var(--k));
+  border-radius: calc(10 * var(--k));
+}
+/* Tablet and phone layouts come from the device, not from the page width */
+.dev-switch--tablet .demo-dev__nav span:not(.demo-dev__cta),
+.dev-switch--phone .demo-dev__nav span:not(.demo-dev__cta) {
+  display: none;
+}
+.dev-switch:is(.dev-switch--tablet, .dev-switch--phone) .demo-dev__hero {
+  grid-template-columns: 1fr;
+}
+.dev-switch:is(.dev-switch--tablet, .dev-switch--phone) .demo-dev__img {
+  order: -1;
+  aspect-ratio: 16 / 9;
+}
+.dev-switch--tablet .demo-dev__cards {
+  grid-template-columns: 1fr 1fr;
+}
+.dev-switch--phone .demo-dev__cards {
+  grid-template-columns: 1fr;
+}
+.dev-switch--phone .demo-dev__cards span:nth-child(n + 2) {
+  display: none;
+}
+.dev-switch--phone .demo-dev__title {
+  font-size: calc(21 * var(--k));
+}
+.demo-dev figcaption,
+.demo-chat figcaption,
+.demo-app figcaption {
+  text-wrap: balance;
+}
+
+/* CRM demo: lead text wraps instead of clipping */
+.demo-crm__static strong,
+.demo-crm__lead strong {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 499px) {
+  .demo-crm__static,
+  .demo-crm__lead {
+    padding: 6px 7px;
+    font-size: 10.5px;
+  }
+  .demo-crm__board {
+    min-height: 270px;
+  }
+}
+
+/* Long pages render faster: sections far below the fold are skipped until scrolled near */
+main > section:nth-of-type(n + 4),
+main > div > section:nth-of-type(n + 3) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* App pair: side by side with a small gap, so neither phone hides the other's screen */
+.ap-mini-phone--back.dev {
+  margin-left: clamp(10px, 2vw, 18px);
+}
+
+/* The tick circle keeps its shape: the camera clearance goes above it as margin, not padding. */
+.ap-mini-phone .dev__screen > .ap-mini-phone__tick:first-child {
+  margin-top: max(26px, 15cqw);
+  padding: 0 !important;
 }

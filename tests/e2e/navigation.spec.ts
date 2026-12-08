@@ -220,10 +220,12 @@ test.describe('resizing and page changes', () => {
     await expect(card).toHaveAttribute('href', 'https://www.socialscalex.in/');
     await expect(card).toHaveAttribute('target', '_blank');
     const logo = card.getByRole('img', { name: 'Social ScaleX' });
+    await logo.scrollIntoViewIfNeeded();
     await expect(logo).toBeVisible();
-    expect(
-      await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-    ).toBe(true);
+    // The logo lazy-loads as it nears the screen, so wait for it instead of checking once.
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
   });
 });
 
