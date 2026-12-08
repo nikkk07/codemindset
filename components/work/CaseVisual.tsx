@@ -267,18 +267,36 @@ function Scene({ kind }: { kind: Kind }) {
 /** The illustration (or, for a public project, its real screenshot) for one case. */
 export function CaseVisual({ p, priority = false }: { p: Project; priority?: boolean }) {
   if (p.visibility === 'public' && p.image) {
+    // The real site on a laptop, tablet and phone (real screenshots of each size).
+    const base = p.image.replace(/-showcase\.webp$/, '');
     return (
-      <figure className="cv cv--shot" aria-label={`${p.name} website`}>
-        <Browser url={new URL(p.url!).hostname.replace(/^www\./, '')}>
-          <Image
-            src={p.image}
-            alt=""
-            width={1200}
-            height={750}
-            sizes="(min-width: 1024px) 640px, 92vw"
-            priority={priority}
-          />
-        </Browser>
+      <figure className="trio" aria-label={`${p.name} website on laptop, tablet and phone`}>
+        <div className="ap-laptop trio__laptop">
+          <div className="ap-laptop__lid">
+            <span className="ap-laptop__cam" aria-hidden="true" />
+            <div className="ap-laptop__screen">
+              <Image
+                src={p.image}
+                alt=""
+                width={1200}
+                height={750}
+                sizes="(min-width: 1000px) 560px, 80vw"
+                priority={priority}
+              />
+            </div>
+          </div>
+          <div className="ap-laptop__base" aria-hidden="true" />
+        </div>
+        <div className="trio__tablet">
+          <div className="trio__tablet-screen">
+            <Image src={`${base}-tablet.webp`} alt="" width={1100} height={791} sizes="260px" />
+          </div>
+        </div>
+        <div className="dev dev--iphone trio__phone">
+          <div className="dev__screen">
+            <Image src={`${base}-phone.webp`} alt="" width={600} height={1298} sizes="140px" />
+          </div>
+        </div>
       </figure>
     );
   }

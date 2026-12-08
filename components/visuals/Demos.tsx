@@ -55,36 +55,40 @@ export function ChatTry() {
 
   return (
     <figure className="demo-chat" aria-label="Try an example WhatsApp AI chatbot">
-      <div className="demo-chat__top">
-        <span className="demo-chat__avatar" aria-hidden="true">
-          Y
-        </span>
-        <span>
-          <strong>Your Business</strong>
-          <small>AI assistant · example</small>
-        </span>
-      </div>
-      <ol className="demo-chat__msgs" ref={list} aria-live="polite">
-        {msgs.map((m, i) => (
-          <li key={i} className={`demo-chat__msg demo-chat__msg--${m.from}`}>
-            <span className="sr-only">{m.from === 'bot' ? 'Chatbot: ' : 'You: '}</span>
-            {m.text}
-          </li>
-        ))}
-        {typing ? (
-          <li className="demo-chat__typing" aria-label="Chatbot is typing">
-            <i />
-            <i />
-            <i />
-          </li>
-        ) : null}
-      </ol>
-      <div className="demo-chat__ask">
-        {SCRIPT.map((s) => (
-          <button key={s.q} type="button" onClick={() => ask(s.q, s.a)} disabled={typing}>
-            {s.q}
-          </button>
-        ))}
+      <div className="dev dev--iphone">
+        <div className="dev__screen demo-chat__screen">
+          <div className="demo-chat__top">
+            <span className="demo-chat__avatar" aria-hidden="true">
+              Y
+            </span>
+            <span>
+              <strong>Your Business</strong>
+              <small>AI assistant · example</small>
+            </span>
+          </div>
+          <ol className="demo-chat__msgs" ref={list} aria-live="polite">
+            {msgs.map((m, i) => (
+              <li key={i} className={`demo-chat__msg demo-chat__msg--${m.from}`}>
+                <span className="sr-only">{m.from === 'bot' ? 'Chatbot: ' : 'You: '}</span>
+                {m.text}
+              </li>
+            ))}
+            {typing ? (
+              <li className="demo-chat__typing" aria-label="Chatbot is typing">
+                <i />
+                <i />
+                <i />
+              </li>
+            ) : null}
+          </ol>
+          <div className="demo-chat__ask">
+            {SCRIPT.map((s) => (
+              <button key={s.q} type="button" onClick={() => ask(s.q, s.a)} disabled={typing}>
+                {s.q}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <figcaption>Example conversation. Your chatbot answers from your own details.</figcaption>
     </figure>
@@ -109,32 +113,39 @@ export function DeviceSwitch() {
           </button>
         ))}
       </div>
-      <div className={`demo-dev__frame demo-dev__frame--${d}`} aria-hidden="true">
-        <div className="demo-dev__bar">
-          <span />
-          <span />
-          <span />
-          <em>yourbusiness.in</em>
-        </div>
-        <div className="demo-dev__site">
-          <div className="demo-dev__nav">
-            <b>Your Business</b>
-            <span>Services</span>
-            <span>Work</span>
-            <span className="demo-dev__cta">Book now</span>
+      <div className={`dev-switch dev-switch--${d}`} aria-hidden="true">
+        <div className={`demo-dev__frame demo-dev__frame--${d}`}>
+          <div className="demo-dev__bar">
+            <span />
+            <span />
+            <span />
+            <em>yourbusiness.in</em>
           </div>
-          <div className="demo-dev__hero">
-            <div>
-              <p className="demo-dev__title">Feel better, faster.</p>
-              <p className="demo-dev__text">Book a session online or on WhatsApp, any time.</p>
-              <span className="demo-dev__btn">Book a session</span>
+          <div className="demo-dev__site">
+            <div className="demo-dev__nav">
+              <b>Your Business</b>
+              <span>Services</span>
+              <span>Work</span>
+              <span className="demo-dev__cta">Book now</span>
             </div>
-            <div className="demo-dev__img" />
-          </div>
-          <div className="demo-dev__cards">
-            <span />
-            <span />
-            <span />
+            <div className="demo-dev__hero">
+              <div>
+                <p className="demo-dev__title">Feel better, faster.</p>
+                <p className="demo-dev__text">Book a session online or on WhatsApp, any time.</p>
+                <span className="demo-dev__btn">Book a session</span>
+              </div>
+              <div className="demo-dev__img">
+                <b>Tomorrow</b>
+                <span>5:30 pm</span>
+                <span className="on">7:00 pm</span>
+                <span>8:00 pm</span>
+              </div>
+            </div>
+            <div className="demo-dev__cards">
+              <span />
+              <span />
+              <span />
+            </div>
           </div>
         </div>
       </div>
@@ -151,8 +162,8 @@ export function AppTap() {
   const [done, setDone] = useState(false);
   return (
     <figure className="demo-app" aria-label="Try an example booking app">
-      <div className="ap-mini-phone demo-app__phone">
-        <div className="ap-mini-phone__screen" aria-live="polite">
+      <div className="ap-mini-phone demo-app__phone dev dev--iphone">
+        <div className="ap-mini-phone__screen dev__screen" aria-live="polite">
           {done ? (
             <>
               <div className="ap-mini-phone__tick" aria-hidden="true">

@@ -3795,3 +3795,440 @@ main:has(> .page-hero) .chip {
     transition: none;
   }
 }
+
+/* =========================================================================================
+   10. Real-looking devices, built in code (no brand marks): a flagship iPhone-style phone,
+   a Galaxy-style phone, a MacBook-style laptop and an iPad-style tablet.
+   Proportions follow the real devices; every size scales with its container.
+   ========================================================================================= */
+.dev {
+  position: relative;
+  box-sizing: border-box;
+  aspect-ratio: 9 / 19.5;
+  padding: 2.6%;
+  background: #050506;
+  border-radius: 14% / 6.5%;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 0 0 1.5px #c9cacf,
+    0 0 0 3px #8a8b90,
+    0 0 0 3.8px #3a3a3c,
+    0 40px 70px -30px rgb(20 10 50 / 0.55);
+}
+.dev--galaxy {
+  aspect-ratio: 9 / 19.3;
+  padding: 2%;
+  border-radius: 7% / 3.3%;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 0 0 2px #b7b8bd,
+    0 0 0 3.2px #55565a,
+    0 40px 70px -30px rgb(20 10 50 / 0.5);
+}
+/* The screen */
+.dev > .dev__screen {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12% / 5.6%;
+  box-shadow: none;
+  container-type: inline-size;
+}
+.dev--galaxy > .dev__screen {
+  border-radius: 5.5% / 2.6%;
+}
+/* Status-bar space under the camera */
+.dev__screen > :first-child {
+  padding-top: max(26px, 14cqi) !important;
+}
+/* Dynamic-island-style camera pill */
+.dev--iphone::before {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  top: 3.4%;
+  left: 50%;
+  width: 30%;
+  aspect-ratio: 126 / 37;
+  border-radius: 99px;
+  background: #000;
+  transform: translateX(-50%);
+}
+/* Punch-hole camera */
+.dev--galaxy::before {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  top: 2.4%;
+  left: 50%;
+  width: 3.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2b2b40, #000 60%);
+  transform: translateX(-50%);
+}
+/* Side button */
+.dev::after {
+  content: '';
+  position: absolute;
+  top: 24%;
+  right: -5px;
+  width: 3px;
+  height: 11%;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, #7d7e83, #d4d5d9);
+}
+.dev--galaxy::after {
+  top: 20%;
+  height: 8%;
+}
+
+/* Fit the existing phones into the shells */
+.phone .dev {
+  width: min(100%, 340px);
+  margin: 0 auto;
+}
+.phone .phone__screen {
+  display: flex;
+  flex-direction: column;
+}
+.phone .phone__screen .chat {
+  flex: 1;
+  overflow: hidden;
+}
+.ap-mini-phone.dev {
+  width: clamp(150px, 17vw, 200px);
+  padding: 2.6%;
+  background: #050506;
+}
+.ap-mini-phone.dev--galaxy {
+  padding: 2%;
+}
+.ap-mini-phone .ap-mini-phone__screen.dev__screen {
+  min-height: 0;
+  padding: 0 12px 12px;
+}
+.ap-mini-phone .dev__screen > :first-child {
+  padding-top: max(30px, 18cqi) !important;
+}
+.ap-mini-phone--back.dev {
+  margin-left: -36px;
+  margin-top: 44px;
+}
+.demo-app .ap-mini-phone.dev {
+  width: min(100%, 250px);
+}
+.demo-app .ap-mini-phone__screen {
+  min-height: 0;
+}
+.demo-chat .dev {
+  width: min(100%, 340px);
+  margin: 0 auto;
+}
+.demo-chat__screen {
+  display: flex;
+  flex-direction: column;
+  background: #efeae2;
+}
+.demo-chat .demo-chat__top {
+  border-radius: 0;
+}
+.demo-chat .demo-chat__msgs {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.demo-chat .demo-chat__ask {
+  border-radius: 0;
+  padding-bottom: 18px;
+}
+.story__device {
+  width: min(100%, 320px);
+}
+.story__phone .story-chat {
+  width: auto;
+  border: 0;
+  border-radius: 12% / 5.6%;
+  box-shadow: none;
+}
+.story__phone .story-chat__body {
+  min-height: 0;
+}
+
+/* Hero: the chat phone keeps true proportions */
+.hs__chat.dev {
+  position: absolute;
+  top: 4.5%;
+  right: 5%;
+  width: 23.5%;
+  height: auto;
+  border: 0;
+  border-radius: 14% / 6.5%;
+}
+.hs__chat-screen {
+  /* The screen is its own size container: rescale the stage unit so text keeps its size. */
+  --u: 4.48cqi;
+  display: flex;
+  flex-direction: column;
+  background: #efeae2;
+}
+.hs__chat-screen > .hs__chat-top {
+  padding-top: max(18px, 16cqi) !important;
+}
+/* Hero: a booking card instead of the placeholder block */
+.hs__site-body::after {
+  content: none;
+}
+.hs__book {
+  position: absolute;
+  right: calc(var(--u) * 2.6);
+  bottom: calc(var(--u) * 17);
+  width: 36%;
+  padding: calc(var(--u) * 1.4);
+  border-radius: calc(var(--u) * 1.4);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #ececf0,
+    0 calc(var(--u) * 1.5) calc(var(--u) * 3.5) calc(var(--u) * -1.5) rgb(60 30 120 / 0.35);
+}
+.hs__book-day {
+  margin: 0 0 calc(var(--u) * 0.8);
+  font-size: calc(var(--u) * 1.15);
+  font-weight: 700;
+}
+.hs__book-slots {
+  display: flex;
+  gap: calc(var(--u) * 0.5);
+}
+.hs__book-slots span {
+  flex: 1;
+  padding: calc(var(--u) * 0.6) 0;
+  border-radius: calc(var(--u) * 0.6);
+  background: var(--ap-grey);
+  font-size: calc(var(--u) * 1);
+  text-align: center;
+  white-space: nowrap;
+}
+.hs__book-slots .on {
+  background: var(--ap-violet-fill);
+  color: #fff;
+}
+.hs__book-ok {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.5);
+  margin: calc(var(--u) * 0.9) 0 0;
+  color: #166534;
+  font-size: calc(var(--u) * 1);
+  font-weight: 600;
+}
+.hs__book-ok i {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 1.6);
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  font-size: calc(var(--u) * 0.9);
+  font-style: normal;
+}
+@media (max-width: 699px) {
+  .hs__chat.dev {
+    top: 10%;
+    right: 5%;
+    width: 41%;
+  }
+  .hs__chat-screen {
+    --u: 5.27cqi;
+  }
+  .hs__site {
+    width: 66%;
+    height: 50%;
+  }
+  .hs__site-title {
+    max-width: 90%;
+  }
+  .hs__book {
+    display: none;
+  }
+}
+
+/* MacBook-style laptop */
+.ap-laptop__lid {
+  position: relative;
+  padding: 1.6% 1.6% 2.4%;
+  border-radius: 3.4% 3.4% 0.8% 0.8% / 5.2% 5.2% 1.2% 1.2%;
+  background: #060607;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 0 0 1.5px #b8b9be,
+    0 0 0 2.5px #7c7d82;
+}
+.ap-laptop__cam {
+  position: absolute;
+  z-index: 2;
+  top: 1.6%;
+  left: 50%;
+  width: 8%;
+  height: 3.6%;
+  border-radius: 0 0 6px 6px;
+  background: #060607;
+  transform: translateX(-50%);
+}
+.ap-laptop__screen {
+  border-radius: 1% / 1.6%;
+}
+.ap-laptop__base {
+  position: relative;
+  height: auto;
+  aspect-ratio: 100 / 2.6;
+  margin: 0 -8%;
+  border-radius: 0 0 40% 40% / 0 0 100% 100%;
+  background: linear-gradient(180deg, #e4e4e8 0%, #c9c9ce 45%, #9a9aa0 100%);
+  box-shadow: 0 30px 50px -25px rgb(0 0 0 / 0.45);
+}
+.ap-laptop__base::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14%;
+  height: 45%;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #a6a6ab, #c9c9ce);
+  transform: translateX(-50%);
+}
+
+/* Device switcher: laptop, tablet and phone that morph into each other */
+.dev-switch {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: 18px;
+}
+.dev-switch .demo-dev__frame {
+  border-color: #060607;
+  box-shadow:
+    0 0 0 1.5px #b8b9be,
+    0 0 0 2.5px #7c7d82,
+    0 40px 70px -30px rgb(20 10 50 / 0.5);
+}
+.dev-switch--desktop .demo-dev__frame {
+  border-width: 10px 10px 16px;
+  border-radius: 16px 16px 4px 4px;
+}
+.dev-switch--desktop::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: min(116%, 650px);
+  height: 12px;
+  border-radius: 0 0 30px 30px;
+  background: linear-gradient(180deg, #e4e4e8, #9a9aa0);
+  transform: translateX(-50%);
+}
+.dev-switch--tablet .demo-dev__frame {
+  border-width: 14px;
+  border-radius: 30px;
+}
+.dev-switch--phone .demo-dev__frame {
+  border-width: 8px;
+  border-radius: 40px;
+}
+.dev-switch--phone::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: 50%;
+  width: 64px;
+  height: 19px;
+  border-radius: 99px;
+  background: #000;
+  transform: translateX(-50%);
+}
+.dev-switch--phone .demo-dev__bar {
+  padding-top: 30px;
+}
+/* Device switcher: a booking card instead of a plain gradient block */
+.demo-dev__img {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: center;
+  gap: 6px;
+  padding: 14px;
+  background:
+    radial-gradient(circle at 80% 0%, rgb(255 255 255 / 0.35), transparent 50%),
+    linear-gradient(135deg, #ede9fe, #ddd6fe);
+}
+.demo-dev__img b {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+.demo-dev__img span {
+  padding: 6px 0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+.demo-dev__img .on {
+  background: var(--ap-violet-fill);
+  color: #fff;
+}
+.demo-chat .dev {
+  width: min(100%, 300px);
+}
+
+/* Laptop + tablet + phone, showing the same real site */
+.trio {
+  position: relative;
+  margin: 0;
+  padding: 0 4% 6% 0;
+}
+.trio__laptop {
+  width: 88%;
+  max-width: none;
+  margin: 0;
+}
+.trio__tablet {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  width: 40%;
+  padding: 2.2%;
+  border-radius: 7% / 10%;
+  background: #060607;
+  box-shadow:
+    0 0 0 1.5px #b8b9be,
+    0 0 0 2.6px #7c7d82,
+    0 30px 60px -25px rgb(20 10 50 / 0.5);
+}
+.trio__tablet-screen {
+  overflow: hidden;
+  aspect-ratio: 1100 / 791;
+  border-radius: 4% / 5.5%;
+}
+.trio__phone {
+  position: absolute;
+  bottom: 0;
+  left: 54%;
+  width: 17%;
+}
+.trio img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.trio__phone .dev__screen > :first-child {
+  padding-top: 0 !important;
+}

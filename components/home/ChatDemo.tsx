@@ -26,25 +26,27 @@ const messages: { from: 'customer' | 'bot'; text: string; time: string }[] = [
 export function ChatDemo() {
   return (
     <figure className="phone" aria-label="Example WhatsApp chatbot conversation for a clinic">
-      <div className="phone__screen">
-        <div className="phone__top">
-          <span className="phone__avatar" aria-hidden="true">
-            Y
-          </span>
-          <span>
-            <strong>Your Clinic</strong>
-            <small>Business account · replies instantly</small>
-          </span>
+      <div className="dev dev--iphone">
+        <div className="phone__screen dev__screen">
+          <div className="phone__top">
+            <span className="phone__avatar" aria-hidden="true">
+              Y
+            </span>
+            <span>
+              <strong>Your Clinic</strong>
+              <small>Business account · replies instantly</small>
+            </span>
+          </div>
+          <ol className="chat">
+            {messages.map((m, i) => (
+              <li key={i} className={`chat__msg chat__msg--${m.from}`}>
+                <span className="sr-only">{m.from === 'bot' ? 'Chatbot: ' : 'Customer: '}</span>
+                {m.text}
+                <time>{m.time}</time>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="chat">
-          {messages.map((m, i) => (
-            <li key={i} className={`chat__msg chat__msg--${m.from}`}>
-              <span className="sr-only">{m.from === 'bot' ? 'Chatbot: ' : 'Customer: '}</span>
-              {m.text}
-              <time>{m.time}</time>
-            </li>
-          ))}
-        </ol>
       </div>
       <figcaption>
         Example conversation, for illustration. Your chatbot answers from your own details.

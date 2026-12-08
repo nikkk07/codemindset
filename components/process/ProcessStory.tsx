@@ -49,18 +49,20 @@ export function ProcessStory({ steps }: { steps: StoryStep[] }) {
   return (
     <div className="story">
       <div className="story__phone" aria-hidden="true">
-        <div className="story-chat">
-          <div className="story-chat__top">
-            <span className="story-chat__avatar">CM</span>
-            <span>
-              <strong>CodeMindset</strong>
-              <small>
-                Step {active + 1} of {steps.length} · example chat
-              </small>
-            </span>
-          </div>
-          <div key={active} className="story-chat__body">
-            <Chat s={steps[active]!} />
+        <div className="dev dev--iphone story__device">
+          <div className="story-chat dev__screen">
+            <div className="story-chat__top">
+              <span className="story-chat__avatar">CM</span>
+              <span>
+                <strong>CodeMindset</strong>
+                <small>
+                  Step {active + 1} of {steps.length} · example chat
+                </small>
+              </span>
+            </div>
+            <div key={active} className="story-chat__body">
+              <Chat s={steps[active]!} />
+            </div>
           </div>
         </div>
         <ol className="story__dots">
