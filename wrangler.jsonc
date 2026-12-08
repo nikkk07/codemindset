@@ -10,7 +10,8 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
     // Only these paths run the Worker; every page and file is served as a free static asset.
-    "run_worker_first": ["/api/*", "/indexnow-key.txt"],
+    // "/*__next.*" covers Next.js prefetch files, whose "$" names need fixing (see worker).
+    "run_worker_first": ["/api/*", "/indexnow-key.txt", "/*__next.*"],
   },
   "vars": {
     "SITE_ENV": "production",

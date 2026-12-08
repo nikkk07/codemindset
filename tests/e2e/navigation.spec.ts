@@ -217,3 +217,13 @@ test.describe('resizing and page changes', () => {
     ).toBe(true);
   });
 });
+
+test('prefetch files for dynamic pages load without a redirect loop', async ({ page }) => {
+  const res = await page.request.get(
+    '/services/website-development/__next.services.$d$hub.__PAGE__.txt',
+    {
+      maxRedirects: 0,
+    },
+  );
+  expect(res.status()).toBe(200);
+});
