@@ -40,7 +40,7 @@ export function ProjectCard({ p, detailed = false }: { p: Project; detailed?: bo
       <article className="proj proj--confidential">
         <div className="proj__img">
           <Image
-            src={p.image.replace(/\.webp$/, '-confidential.webp')}
+            src={p.image}
             alt=""
             width={800}
             height={500}

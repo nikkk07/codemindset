@@ -227,3 +227,9 @@ test('prefetch files for dynamic pages load without a redirect loop', async ({ p
   );
   expect(res.status()).toBe(200);
 });
+
+test('unblurred screenshots of confidential clients are not published', async ({ request }) => {
+  for (const f of ['prago-outdoors', 'book-my-charter', 'we-one-aviation', 'social-scalex']) {
+    expect((await request.get(`/work/${f}.webp`)).status()).toBe(404);
+  }
+});
