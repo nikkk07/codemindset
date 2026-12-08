@@ -56,8 +56,17 @@ test.describe('desktop', () => {
     await page.goto('/work/');
     const names = await page.locator('.proj h3').allTextContents();
     expect(names[0]).toBe('Social ScaleX');
-    expect(names.slice(1, 4).every((n) => n.startsWith('Confidential client'))).toBe(true);
+    expect(names.length).toBeGreaterThanOrEqual(10);
     expect(await page.locator('.proj--confidential a[href^="http"]').count()).toBe(0);
+    const html = await page.content();
+    for (const hidden of ['PraGo', 'Book My', 'We One', 'Fly Star', 'CharDham', 'dgcaexam'])
+      expect(html).not.toContain(hidden);
+    // Every story has its own page, and the filter narrows the gallery.
+    await page.getByRole('button', { name: /AI & automation/ }).click();
+    await expect(page.locator('[data-cat="website"]').first()).toBeHidden();
+    await page.locator('[data-cat="ai"] a').first().click();
+    await expect(page).toHaveURL(/\/work\/[a-z-]+\/$/);
+    await expect(page.getByRole('heading', { name: 'What changed?' })).toBeVisible();
   });
 
   test('the phone action bar is hidden on desktop and the header shows Call us + Get a quote', async ({

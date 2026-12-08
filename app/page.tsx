@@ -106,7 +106,7 @@ export default function HomePage() {
   const chips = hubs.filter((h) => CHIP[h.slug]);
   const projects = getVisibleProjects();
   const featured = projects.filter((p) => p.featured);
-  const showcase = projects.find((p) => p.visibility === 'public');
+  const showcase = projects.find((p) => p.visibility === 'public' && p.image);
   const guides = getVisibleLongGuides();
 
   return (
@@ -166,7 +166,7 @@ export default function HomePage() {
             <Tile
               slug="website-development"
               tone="grey"
-              visual={<Laptop src={showcase.image} label={`${showcase.name} website`} />}
+              visual={<Laptop src={showcase.image!} label={`${showcase.name} website`} />}
             />
           ) : null}
           {has('mobile-app-development') ? (
@@ -214,7 +214,7 @@ export default function HomePage() {
         <section className="ap-section" aria-labelledby="work-title">
           <div className="container">
             <div className="ap-head">
-              <h2 id="work-title">Live work, built by our team.</h2>
+              <h2 id="work-title">Real products, live and working.</h2>
               <p>
                 Every project is live today. Client work stays confidential unless the client agrees
                 to be named.
@@ -223,7 +223,7 @@ export default function HomePage() {
                 See all work ›
               </Link>
             </div>
-            <div className="proj-grid proj-grid--3">
+            <div className="case-grid">
               {featured.map((p) => (
                 <ProjectCard key={p.slug} p={p} />
               ))}
@@ -313,7 +313,7 @@ export default function HomePage() {
               `Websites built by ${site.name}`,
               featured
                 .filter((p) => p.visibility === 'public')
-                .map((p) => ({ name: p.name, url: p.url })),
+                .map((p) => ({ name: p.name, url: p.url! })),
             ),
           )}
         />

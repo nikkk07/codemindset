@@ -1,96 +1,47 @@
-import Image from 'next/image';
-import { CheckIcon } from '@/components/ui/Icons';
+import Link from 'next/link';
 import type { Project } from '@/content/work';
+import { CaseVisual } from './CaseVisual';
 
-const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
-
-const label = (p: Project) =>
+export const relationshipLabel = (p: Project) =>
   p.relationship === 'own-brand'
-    ? 'Our own brand'
+    ? p.visibility === 'public'
+      ? 'Our own brand'
+      : 'Our own product'
     : p.relationship === 'team-built'
       ? 'Built by our team'
       : 'Client project';
 
+export const caseHref = (p: Project) => `/work/${p.slug}/`;
+
 /**
- * A live project. Public: real screenshot, name and a link to the live site. Confidential: the
- * name, URL and real screenshot never reach the page (not even hidden or blurred in the HTML),
- * only the kind of business, what was built and a pre-blurred image.
+ * A case story card: illustration, what it is, the strongest result and one key number.
+ * Confidential projects show only their kind of business; no real name, link or screenshot exists.
  */
 export function ProjectCard({ p, detailed = false }: { p: Project; detailed?: boolean }) {
-  const open = p.visibility === 'public';
-  const meta = (
-    <p className="proj__meta">
-      {label(p)} · {p.kind} · {p.industry}
-      {open && p.location ? ` · ${p.location}` : ''}
-    </p>
-  );
-  const built = detailed ? (
-    <ul>
-      {p.built.map((b) => (
-        <li key={b}>
-          <CheckIcon />
-          {b}
-        </li>
-      ))}
-    </ul>
-  ) : null;
-
-  if (!open) {
-    return (
-      <article className="proj proj--confidential">
-        <div className="proj__img">
-          <Image
-            src={p.image}
-            alt=""
-            width={800}
-            height={500}
-            sizes="(min-width: 1024px) 560px, 100vw"
-          />
-          <span className="proj__lock">Confidential</span>
-        </div>
-        <div className="proj__body">
-          {meta}
-          <h3>
-            Confidential client{' '}
-            <span className="proj__name-hidden" aria-hidden="true">
-              Name withheld
-            </span>
-          </h3>
-          <p>{p.summary}</p>
-          {built}
-          <p className="proj__note">Name and link withheld at the client’s request.</p>
-        </div>
-      </article>
-    );
-  }
-
+  const top = p.metrics[0];
   return (
-    <article className="proj">
-      <a
-        href={p.url}
-        className="proj__img"
-        target="_blank"
-        rel="noopener"
-        tabIndex={-1}
-        aria-hidden="true"
-      >
-        <Image
-          src={p.image}
-          alt=""
-          width={800}
-          height={500}
-          sizes="(min-width: 1024px) 560px, 100vw"
-        />
-      </a>
-      <div className="proj__body">
-        {meta}
-        <h3>{p.name}</h3>
-        <p>{p.summary}</p>
-        {built}
-        <a href={p.url} className="proj__link" target="_blank" rel="noopener">
-          Visit {host(p.url)} ↗<span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      </div>
+    <article className={`proj case-card${p.visibility === 'public' ? '' : ' proj--confidential'}`}>
+      <Link href={caseHref(p)} className="case-card__link">
+        <div className="case-card__visual">
+          <CaseVisual p={p} />
+          {p.visibility === 'public' ? null : (
+            <span className="case-card__lock">Name withheld</span>
+          )}
+        </div>
+        <div className="case-card__body">
+          <p className="proj__meta">
+            {relationshipLabel(p)} · {p.industry}
+          </p>
+          <h3>{p.name}</h3>
+          <p className="case-card__headline">{p.headline}</p>
+          {detailed && top ? (
+            <p className="case-card__metric">
+              <b>{top.value}</b> {top.label}
+            </p>
+          ) : null}
+          <span className="case-card__more">Read the story ›</span>
+        </div>
+      </Link>
     </article>
   );
 }

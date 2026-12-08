@@ -84,9 +84,9 @@ export const corePages: Record<CorePageKey, CorePage> = {
   },
   work: {
     path: '/work/',
-    title: 'Our Work — Websites We Have Built',
+    title: 'Our Work: Case Studies of Live Websites, AI & CRMs',
     description:
-      'Live websites built by CodeMindset: booking platforms, online stores, education and agency websites. Visit them and see the work for yourself.',
+      'CodeMindset case studies: live websites, booking platforms, AI tools and CRMs, with the problem, what we built and measured results.',
     review: 'approved',
   },
   process: {

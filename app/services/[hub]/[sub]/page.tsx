@@ -203,7 +203,7 @@ function SubServicePage({ hub, s }: { hub: ServiceHub; s: SubService }) {
         <section className="section section--alt" aria-labelledby="work-title">
           <div className="container">
             <SectionHead eyebrow="Our work" title="Live projects like this" id="work-title" />
-            <div className="proj-grid proj-grid--2">
+            <div className="case-grid">
               {work.map((p) => (
                 <ProjectCard key={p.slug} p={p} detailed />
               ))}

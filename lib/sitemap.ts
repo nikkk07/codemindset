@@ -18,6 +18,7 @@ import {
   isPublishable,
   isRegionPublishable,
   isWorkEnabled,
+  getVisibleProjects,
   longGuideHref,
   subHref,
 } from './visibility';
@@ -51,6 +52,8 @@ export function buildSitemap(env?: NodeJS.ProcessEnv): MetadataRoute.Sitemap {
         p.path === '/' ? 1 : p.path.startsWith('/services/') ? 0.9 : LEGAL.has(p.path) ? 0.2 : 0.6,
       );
   }
+
+  if (isWorkEnabled(env)) for (const p of getVisibleProjects(env)) add(`/work/${p.slug}/`, 0.7);
 
   for (const h of getVisibleHubs(env)) {
     if (!drafts && !isPublishable(h)) continue;

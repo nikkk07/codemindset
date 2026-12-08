@@ -1,11 +1,13 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CTABand, SectionHead } from '@/components/ui/Blocks';
+import { CTABand } from '@/components/ui/Blocks';
+import { JsonLd } from '@/components/ui/JsonLd';
 import { PageHero } from '@/components/ui/PageHero';
 import { ProjectCard } from '@/components/work/ProjectCard';
+import { WorkFilter } from '@/components/work/WorkFilter';
 import { corePages } from '@/content/pages';
-import { site } from '@/content/site';
-import { buildMetadata } from '@/lib/seo';
+import { CATEGORY_LABEL, type CaseCategory } from '@/content/work';
+import { absoluteUrl, site } from '@/content/site';
+import { buildMetadata, graph, itemListJsonLd } from '@/lib/seo';
 import { getVisibleProjects, isWorkEnabled } from '@/lib/visibility';
 
 const page = corePages.work;
@@ -14,47 +16,52 @@ export const metadata = buildMetadata(page);
 export default function WorkPage() {
   if (!isWorkEnabled()) notFound();
   const projects = getVisibleProjects();
+  const categories = (Object.keys(CATEGORY_LABEL) as CaseCategory[])
+    .map((id) => ({
+      id,
+      label: CATEGORY_LABEL[id],
+      count: projects.filter((p) => p.category === id).length,
+    }))
+    .filter((c) => c.count > 0);
+
   return (
     <>
       <PageHero
         crumbs={[{ name: 'Our work', path: page.path }]}
         eyebrow="Our work"
-        title="Websites we have built,"
-        accent="live today."
-        lead={`${site.proof.websitesLive} websites delivered and live: booking platforms, online stores, education and agency sites. Open any of them.`}
+        title="Real products,"
+        accent="live and working."
+        lead={`${site.name} has built websites, booking platforms, AI tools and CRMs that businesses use every day. Each story shows the problem, what we built and the results we can prove.`}
       />
-      <section className="section" aria-labelledby="projects-title">
+      <section className="section section--flush-top" aria-labelledby="projects-title">
         <div className="container">
           <h2 id="projects-title" className="sr-only">
-            Live projects
+            Case studies
           </h2>
-          <div className="proj-grid proj-grid--2">
-            {projects.map((p) => (
-              <ProjectCard key={p.slug} p={p} detailed />
-            ))}
-          </div>
-          <p className="lead" style={{ marginTop: 32, maxWidth: 720 }}>
-            Social ScaleX is our own marketing brand, so we list it as such. This website is ours
-            too. More projects are being added as clients agree to be shown.
+          <WorkFilter categories={categories}>
+            <div className="case-grid">
+              {projects.map((p) => (
+                <div key={p.slug} data-cat={p.category}>
+                  <ProjectCard p={p} detailed />
+                </div>
+              ))}
+            </div>
+          </WorkFilter>
+          <p className="work-note">
+            Names are withheld to protect each business, except Social ScaleX, our own brand. Every
+            number is measured or comes from the build itself, with its source shown.
           </p>
         </div>
       </section>
-      <section className="section section--alt" aria-labelledby="similar-title">
-        <div className="container">
-          <SectionHead
-            eyebrow="Want something similar?"
-            title="Tell us about your business"
-            lead="Tell us your business and goal. You get ideas, similar examples and a fixed quote."
-            id="similar-title"
-            action={
-              <Link href="/contact/" className="btn btn--primary">
-                Get a free quote
-              </Link>
-            }
-          />
-        </div>
-      </section>
-      <CTABand where="work" />
+      <CTABand where="work" title="Want to be the next story? Tell us what you need." />
+      <JsonLd
+        data={graph(
+          itemListJsonLd(
+            `Case studies by ${site.name}`,
+            projects.map((p) => ({ name: p.name, url: absoluteUrl(`/work/${p.slug}/`) })),
+          ),
+        )}
+      />
     </>
   );
 }

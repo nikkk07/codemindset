@@ -41,12 +41,10 @@ export function GET() {
   }
   const work = getVisibleProjects();
   if (work.length > 0) {
-    lines.push('', `## Live work (${site.proof.websitesLive} websites delivered)`);
+    lines.push('', `## Case studies (${site.proof.websitesLive} websites delivered)`);
     for (const p of work)
       lines.push(
-        p.visibility === 'public'
-          ? `- [${p.name}](${p.url}): ${p.kind}, ${p.industry}. ${p.summary}`
-          : `- Confidential client: ${p.kind}, ${p.industry}. ${p.summary}`,
+        `- [${p.name}](${absoluteUrl(`/work/${p.slug}/`)}): ${p.kind}, ${p.industry}. ${p.headline}`,
       );
   }
   const audiences = getVisibleAudiences();

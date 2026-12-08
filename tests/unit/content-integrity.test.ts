@@ -133,19 +133,34 @@ describe('service pages and projects', () => {
     expect(pages.length).toBe(Object.keys(servicePages).length);
     expect(pages.length).toBeLessThanOrEqual(25);
   });
-  it('lists the owner’s projects in order, with screenshots and resolvable service links', () => {
-    expect(projects.map((p) => p.slug)).toEqual([
-      'social-scalex',
-      'prago-outdoors',
-      'book-my-charter',
-      'we-one-aviation',
-    ]);
+  it('lists the owner’s projects in order, with resolvable service links and no hidden brands', () => {
+    expect(projects[0]!.slug).toBe('social-scalex');
+    expect(projects.length).toBeGreaterThanOrEqual(10);
     for (const p of projects) {
-      expect(fs.existsSync(path.join(ROOT, 'public', p.image))).toBe(true);
+      if (p.image) expect(fs.existsSync(path.join(ROOT, 'public', p.image))).toBe(true);
       for (const r of p.services) expect(resolveRef(r, PREVIEW)).toBeTruthy();
+      expect(p.metrics.length).toBeGreaterThanOrEqual(3);
+      expect(p.flow.length).toBeGreaterThanOrEqual(3);
+      // Confidential projects carry no real name, link or screenshot anywhere in the source.
+      if (p.visibility === 'confidential') {
+        expect(p.url).toBeUndefined();
+        expect(p.image).toBeUndefined();
+      }
     }
+    const src = JSON.stringify(projects);
+    for (const hidden of [
+      'PraGo',
+      'prago',
+      'Book My',
+      'We One',
+      'Fly Star',
+      'Flying Star',
+      'CharDham',
+      'dgcaexam',
+      'FlightBridge',
+    ])
+      expect(src).not.toContain(hidden);
     expect(projects.find((p) => p.slug === 'social-scalex')?.relationship).toBe('own-brand');
-    expect(projects.find((p) => p.slug === 'we-one-aviation')?.featured).toBe(false);
   });
 });
 

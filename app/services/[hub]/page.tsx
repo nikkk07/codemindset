@@ -274,7 +274,7 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
                 See all work ›
               </Link>
             </div>
-            <div className="proj-grid proj-grid--2">
+            <div className="case-grid">
               {work.map((p) => (
                 <ProjectCard key={p.slug} p={p} detailed />
               ))}
