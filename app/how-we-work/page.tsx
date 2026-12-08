@@ -86,12 +86,18 @@ export default function HowWeWorkPage() {
         accent="no surprises."
         lead="Five clear steps from first call to launch. Fixed quote, previews as we build, full handover."
       />
-      <section className="section" aria-labelledby="steps-title">
-        <div className="container">
-          <SectionHead eyebrow="Step by step" title="From first call to launch" id="steps-title" />
-          <ol className="flow flow--5" style={{ marginTop: 28 }}>
-            {detail.map((d) => (
+      <section className="ap-process" aria-labelledby="steps-title">
+        <div className="container ap-process__grid">
+          <div className="ap-process__sticky">
+            <p className="ap-eyebrow">Step by step</p>
+            <h2 id="steps-title">From first call to launch.</h2>
+          </div>
+          <ol className="ap-steps sv-timeline">
+            {detail.map((d, i) => (
               <li key={d.title}>
+                <span className="ap-steps__n" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 <strong>{d.title}</strong>
                 <ul className="points">
                   {d.points.map((p) => (
@@ -109,7 +115,7 @@ export default function HowWeWorkPage() {
       <section className="section section--alt" aria-labelledby="promise-title">
         <div className="container">
           <SectionHead eyebrow="Our promises" title="What you can count on" id="promise-title" />
-          <ul className="reasons" style={{ marginTop: 24 }}>
+          <ul className="ap-reasons xp-reasons">
             {reasons.map((r) => (
               <li key={r.title}>
                 <CheckIcon />

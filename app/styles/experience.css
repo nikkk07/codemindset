@@ -1991,3 +1991,201 @@
 .is-paused *::after {
   animation-play-state: paused !important;
 }
+
+/* =========================================================================================
+   7. Inner pages (About, Work, How we work, Guides, Glossary, Industries, India, For…)
+   Scoped to pages that start with the shared PageHero, so home and solution pages are untouched.
+   ========================================================================================= */
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(20px, 3vw, 36px) clamp(56px, 7vw, 104px);
+  border-bottom: 0;
+  background:
+    radial-gradient(55% 80% at 100% 0%, rgb(139 92 246 / 0.16), transparent 70%),
+    radial-gradient(40% 60% at 0% 100%, rgb(99 102 241 / 0.08), transparent 70%),
+    linear-gradient(180deg, #fff, #fbfbfd);
+}
+.page-hero .page-hero__body {
+  max-width: 900px;
+  margin-top: clamp(24px, 4vw, 56px);
+  animation: ap-in 0.8s var(--ap-ease-out) both;
+}
+.page-hero .pill {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ap-violet-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.page-hero h1 {
+  margin: 10px 0 0;
+  font-size: clamp(2.5rem, 1.4rem + 4vw, 4.75rem);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+.page-hero h1 > span {
+  background: linear-gradient(90deg, #7c3aed, #a855f7 50%, #6366f1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.page-hero .lead {
+  max-width: 720px;
+  margin-top: 20px;
+  color: var(--ap-muted);
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.4rem);
+  line-height: 1.5;
+}
+
+main:has(> .page-hero) :is(.section--alt, .section--tint) {
+  background: var(--ap-grey);
+}
+main:has(> .page-hero) .section {
+  padding-block: clamp(64px, 8vw, 120px);
+}
+main:has(> .page-hero) .section--flush-top {
+  padding-top: 0;
+}
+main:has(> .page-hero) .section-head h2 {
+  font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+main:has(> .page-hero) .section-head .eyebrow {
+  color: var(--ap-violet-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Cards: borderless, soft grey on white, white on grey, gentle lift */
+main:has(> .page-hero) :is(.card, .problem, .k-card) {
+  border: 0;
+  border-radius: 24px;
+  background: var(--ap-grey);
+  box-shadow: none;
+  transition:
+    transform 0.4s var(--ap-ease-out),
+    box-shadow 0.4s var(--ap-ease-out),
+    background-color 0.3s var(--ap-ease);
+}
+main:has(> .page-hero) :is(.section--alt, .section--tint) :is(.card, .problem, .k-card) {
+  background: #fff;
+}
+main:has(> .page-hero) :is(.card, .problem, .k-card):hover {
+  background: #fff;
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.28);
+  transform: translateY(-4px);
+}
+main:has(> .page-hero) .card__title {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+main:has(> .page-hero) .chip {
+  border-radius: 99px;
+}
+
+/* Promises as tiles */
+.xp-reasons li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 6px 12px;
+  align-items: start;
+}
+.xp-reasons li > svg {
+  grid-row: span 2;
+  width: 24px;
+  height: 24px;
+  color: var(--ap-violet-ink);
+}
+.xp-reasons li > span {
+  color: var(--ap-muted);
+  line-height: 1.5;
+}
+@media (max-width: 899px) {
+  .xp-reasons {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .xp-reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* How we work: checklist inside the dark timeline */
+.ap-steps .points {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ap-steps .points li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  color: #c7c7cc;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.ap-steps .points svg {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  color: var(--ap-violet-soft);
+}
+@media (max-width: 899px) {
+  .ap-process__grid {
+    grid-template-columns: 1fr;
+  }
+  .ap-process__sticky {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-hero .page-hero__body {
+    animation: none;
+  }
+  main:has(> .page-hero) :is(.card, .problem, .k-card) {
+    transition: none;
+  }
+}
+
+/* Guide cards and the closing call to action, in the same calm Apple tone */
+.gcard {
+  border: 0;
+  border-radius: 24px;
+  background: var(--ap-grey);
+  transition:
+    transform 0.4s var(--ap-ease-out),
+    box-shadow 0.4s var(--ap-ease-out),
+    background-color 0.3s var(--ap-ease);
+}
+:is(.section--alt, .section--tint, .ap-section--grey) .gcard {
+  background: #fff;
+}
+.gcard:hover {
+  background: #fff;
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.28);
+  transform: translateY(-4px);
+}
+.final,
+.final.final--brand {
+  border: 0;
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 90% at 100% 0%, rgb(139 92 246 / 0.14), transparent 70%), var(--ap-grey);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gcard {
+    transition: none;
+  }
+}

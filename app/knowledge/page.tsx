@@ -70,38 +70,41 @@ export default function KnowledgePage() {
         </section>
       ) : null}
 
-      <section className="section section--tint" aria-labelledby="k-blog">
-        <div className="container">
-          <SectionHead
-            eyebrow="Blog"
-            title="Latest articles"
-            id="k-blog"
-            action={
-              articles.length > 0 ? (
-                <Link href={corePages.blog.path} className="link-arrow">
-                  All articles
-                </Link>
-              ) : undefined
-            }
-          />
-          {articles.length > 0 ? (
-            <div className="grid" style={{ '--min': '280px' } as React.CSSProperties}>
-              {articles.slice(0, 6).map((a) => (
-                <Link key={a.slug} href={`/knowledge/blog/${a.slug}/`} className="k-card">
-                  <span className="k-card__kind">{a.category}</span>
-                  <strong>{a.title}</strong>
-                  <span>{a.description}</span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="empty">
-              <strong>New articles are on the way.</strong>
-              <span>Meanwhile, the guides and glossary answer the most common questions.</span>
-            </div>
-          )}
-        </div>
-      </section>
+      {/* The blog section appears once there is something to read. */}
+      {articles.length > 0 ? (
+        <section className="section section--tint" aria-labelledby="k-blog">
+          <div className="container">
+            <SectionHead
+              eyebrow="Blog"
+              title="Latest articles"
+              id="k-blog"
+              action={
+                articles.length > 0 ? (
+                  <Link href={corePages.blog.path} className="link-arrow">
+                    All articles
+                  </Link>
+                ) : undefined
+              }
+            />
+            {articles.length > 0 ? (
+              <div className="grid" style={{ '--min': '280px' } as React.CSSProperties}>
+                {articles.slice(0, 6).map((a) => (
+                  <Link key={a.slug} href={`/knowledge/blog/${a.slug}/`} className="k-card">
+                    <span className="k-card__kind">{a.category}</span>
+                    <strong>{a.title}</strong>
+                    <span>{a.description}</span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="empty">
+                <strong>New articles are on the way.</strong>
+                <span>Meanwhile, the guides and glossary answer the most common questions.</span>
+              </div>
+            )}
+          </div>
+        </section>
+      ) : null}
 
       {terms.length > 0 ? (
         <section className="section" aria-labelledby="k-glossary">

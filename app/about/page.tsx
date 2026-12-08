@@ -112,7 +112,7 @@ export default function AboutPage() {
       <section className="section section--alt" aria-labelledby="values-title">
         <div className="container">
           <SectionHead eyebrow="Our promises" title="What you can count on" id="values-title" />
-          <ul className="reasons" style={{ marginTop: 24 }}>
+          <ul className="ap-reasons xp-reasons">
             {reasons.map((r) => (
               <li key={r.title}>
                 <CheckIcon />
