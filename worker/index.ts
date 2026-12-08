@@ -103,10 +103,17 @@ const worker = {
     // Next.js segment files for dynamic routes have a "$" in their name (e.g. __next.services.$d$hub…).
     // Browsers request "$" as is, the asset server redirects to "%24", and the browser turns that
     // back into "$": an endless redirect, so in-site prefetching failed. Serve the encoded file directly.
-    if (url.pathname.includes('$')) {
+    if (url.pathname.includes('__next.')) {
       const fixed = new URL(url);
       fixed.pathname = url.pathname.replaceAll('$', '%24');
-      return env.ASSETS.fetch(new Request(fixed, request));
+      let res = await env.ASSETS.fetch(new Request(fixed, { headers: request.headers }));
+      // Follow one canonical-path redirect inside the Worker, never in the browser.
+      const loc = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
+      if (loc)
+        res = await env.ASSETS.fetch(new Request(new URL(loc, url), { headers: request.headers }));
+      const out = new Response(res.body, res);
+      out.headers.set('x-cm-asset', 'fixed');
+      return out;
     }
 
     return env.ASSETS.fetch(request);
