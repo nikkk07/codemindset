@@ -3801,89 +3801,109 @@ main:has(> .page-hero) .chip {
    a Galaxy-style phone, a MacBook-style laptop and an iPad-style tablet.
    Proportions follow the real devices; every size scales with its container.
    ========================================================================================= */
+/*
+ * Proportions from published dimensions:
+ *  iPhone-style (16 Pro Max class): body 77.6 x 163.0 mm, corner radius about 12.7 mm (16.4% of width),
+ *    metal rim + black border about 3.1 mm per side (4% of width); camera pill 126 x 37 pt on a 440 pt
+ *    wide screen, 11 pt from the top.
+ *  Galaxy-style (S25 Ultra class): body 77.6 x 162.8 mm, corner radius about 6.5 mm (8.4%),
+ *    rim + border about 2.6 mm (3.4%); punch-hole about 3.3% of screen width.
+ * Sizes use container units, so every phone is the same shape at any size. Corners are circular
+ * (one radius), the screen corner is concentric with the body, and the edge is one thin metal rim.
+ */
 .dev {
+  --r: 16.4cqw;
+  --rim: 1.5cqw;
+  --inset: 4cqw;
   position: relative;
   box-sizing: border-box;
-  aspect-ratio: 9 / 19.5;
-  padding: 2.6%;
-  background: #050506;
-  border-radius: 14% / 6.5%;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.07),
-    0 0 0 1.5px #c9cacf,
-    0 0 0 3px #8a8b90,
-    0 0 0 3.8px #3a3a3c,
-    0 40px 70px -30px rgb(20 10 50 / 0.55);
+  container-type: inline-size;
+  aspect-ratio: 77.6 / 163;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 28px 36px rgb(30 15 70 / 0.28));
 }
 .dev--galaxy {
-  aspect-ratio: 9 / 19.3;
-  padding: 2%;
-  border-radius: 7% / 3.3%;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 0 0 2px #b7b8bd,
-    0 0 0 3.2px #55565a,
-    0 40px 70px -30px rgb(20 10 50 / 0.5);
+  --r: 8.4cqw;
+  --rim: 1.2cqw;
+  --inset: 3.4cqw;
+  aspect-ratio: 77.6 / 162.8;
 }
-/* The screen */
+/* Body: titanium rim, black glass inside */
+.dev::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  background:
+    linear-gradient(#0a0a0b, #0a0a0b) padding-box,
+    linear-gradient(150deg, #e3e3e6 0%, #8e8e93 22%, #c9c9ce 48%, #6e6e73 74%, #d1d1d6 100%)
+      border-box;
+  border: var(--rim) solid transparent;
+}
+/* Screen, concentric with the body */
 .dev > .dev__screen {
-  position: relative;
+  position: absolute;
+  z-index: 1;
+  inset: var(--inset);
   box-sizing: border-box;
-  height: 100%;
+  width: auto;
+  height: auto;
   min-height: 0;
+  margin: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 12% / 5.6%;
+  border-radius: calc(var(--r) - var(--inset));
   box-shadow: none;
   container-type: inline-size;
 }
-.dev--galaxy > .dev__screen {
-  border-radius: 5.5% / 2.6%;
-}
-/* Status-bar space under the camera */
+/* Space under the camera for the first row of content */
 .dev__screen > :first-child {
-  padding-top: max(26px, 14cqi) !important;
+  padding-top: max(24px, 13cqw) !important;
 }
-/* Dynamic-island-style camera pill */
-.dev--iphone::before {
+/* Camera pill (iPhone-style) */
+.dev--iphone > .dev__screen::before {
   content: '';
   position: absolute;
   z-index: 5;
-  top: 3.4%;
+  top: 2.5cqw;
   left: 50%;
-  width: 30%;
-  aspect-ratio: 126 / 37;
+  width: 28.6cqw;
+  height: 8.4cqw;
   border-radius: 99px;
   background: #000;
   transform: translateX(-50%);
 }
-/* Punch-hole camera */
-.dev--galaxy::before {
+/* Punch-hole camera (Galaxy-style) */
+.dev--galaxy > .dev__screen::before {
   content: '';
   position: absolute;
   z-index: 5;
-  top: 2.4%;
+  top: 2.4cqw;
   left: 50%;
-  width: 3.6%;
-  aspect-ratio: 1;
+  width: 3.4cqw;
+  height: 3.4cqw;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #2b2b40, #000 60%);
+  background: radial-gradient(circle at 35% 35%, #2a2a3a, #000 65%);
   transform: translateX(-50%);
 }
-/* Side button */
+/* Side button: a slim bump on the rim */
 .dev::after {
   content: '';
   position: absolute;
-  top: 24%;
-  right: -5px;
-  width: 3px;
-  height: 11%;
-  border-radius: 0 2px 2px 0;
-  background: linear-gradient(90deg, #7d7e83, #d4d5d9);
+  top: 27%;
+  right: -0.5cqw;
+  width: 0.9cqw;
+  height: 12%;
+  border-radius: 0 1cqw 1cqw 0;
+  background: linear-gradient(90deg, #8e8e93, #d1d1d6);
 }
 .dev--galaxy::after {
-  top: 20%;
-  height: 8%;
+  top: 22%;
+  height: 9%;
 }
 
 /* Fit the existing phones into the shells */
@@ -3901,18 +3921,13 @@ main:has(> .page-hero) .chip {
 }
 .ap-mini-phone.dev {
   width: clamp(150px, 17vw, 200px);
-  padding: 2.6%;
-  background: #050506;
-}
-.ap-mini-phone.dev--galaxy {
-  padding: 2%;
 }
 .ap-mini-phone .ap-mini-phone__screen.dev__screen {
   min-height: 0;
   padding: 0 12px 12px;
 }
 .ap-mini-phone .dev__screen > :first-child {
-  padding-top: max(30px, 18cqi) !important;
+  padding-top: max(26px, 15cqw) !important;
 }
 .ap-mini-phone--back.dev {
   margin-left: -36px;
@@ -3951,7 +3966,6 @@ main:has(> .page-hero) .chip {
 .story__phone .story-chat {
   width: auto;
   border: 0;
-  border-radius: 12% / 5.6%;
   box-shadow: none;
 }
 .story__phone .story-chat__body {
@@ -3965,18 +3979,16 @@ main:has(> .page-hero) .chip {
   right: 5%;
   width: 23.5%;
   height: auto;
-  border: 0;
-  border-radius: 14% / 6.5%;
 }
 .hs__chat-screen {
   /* The screen is its own size container: rescale the stage unit so text keeps its size. */
-  --u: 4.48cqi;
+  --u: 4.625cqi;
   display: flex;
   flex-direction: column;
   background: #efeae2;
 }
 .hs__chat-screen > .hs__chat-top {
-  padding-top: max(18px, 16cqi) !important;
+  padding-top: 14cqw !important;
 }
 /* Hero: a booking card instead of the placeholder block */
 .hs__site-body::after {
@@ -4043,7 +4055,7 @@ main:has(> .page-hero) .chip {
     width: 41%;
   }
   .hs__chat-screen {
-    --u: 5.27cqi;
+    --u: 5.435cqi;
   }
   .hs__site {
     width: 66%;
@@ -4231,4 +4243,69 @@ main:has(> .page-hero) .chip {
 }
 .trio__phone .dev__screen > :first-child {
   padding-top: 0 !important;
+}
+
+/* Laptop and tablet edges: one fine aluminium rim, no stacked outlines.
+   MacBook Pro 14-class: display 3024 x 1964 (1.54 : 1). iPad Pro 11-class (landscape): body
+   249.7 x 177.5 mm, corner radius about 12 mm (4.8% of width), border about 7.8 mm (3.1%). */
+.ap-laptop__lid {
+  padding: 1.3% 1.3% 2%;
+  border-radius: 2.6% / 4%;
+  background:
+    linear-gradient(#0a0a0b, #0a0a0b) padding-box,
+    linear-gradient(150deg, #d8d8dc, #8e8e93 40%, #c7c7cc 70%, #7c7c80) border-box;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+.ap-laptop__screen {
+  aspect-ratio: 3024 / 1964;
+}
+.ap-laptop__cam {
+  top: 1.3%;
+  height: 2.6%;
+  border-radius: 0 0 5px 5px;
+  background: #0a0a0b;
+}
+.ap-laptop__base {
+  box-shadow: 0 26px 40px -24px rgb(30 15 70 / 0.4);
+}
+.trio__tablet {
+  container-type: inline-size;
+  aspect-ratio: 249.7 / 177.5;
+  padding: 3.1cqw;
+  border-radius: 4.8cqw;
+  background:
+    linear-gradient(#0a0a0b, #0a0a0b) padding-box,
+    linear-gradient(150deg, #e3e3e6, #8e8e93 30%, #c9c9ce 60%, #6e6e73) border-box;
+  border: 0.6cqw solid transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 24px 30px rgb(30 15 70 / 0.28));
+}
+.trio__tablet-screen {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 1.8cqw;
+}
+.dev-switch .demo-dev__frame {
+  box-shadow:
+    0 0 0 1px #9a9aa0,
+    0 30px 50px -28px rgb(30 15 70 / 0.4);
+}
+.ap-apps {
+  align-items: flex-start;
+}
+.dev {
+  height: auto;
+  align-self: flex-start;
+}
+/* Tablet: radius and border in percentages of its own width (circular corners, real ratio) */
+.trio__tablet {
+  box-sizing: border-box;
+  container-type: normal;
+  padding: 3.1%;
+  border-width: 1px;
+  border-radius: 4.8% / 6.75%;
+}
+.trio__tablet-screen {
+  border-radius: 1.92% / 2.77%;
 }
