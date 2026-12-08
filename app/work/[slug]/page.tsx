@@ -5,6 +5,7 @@ import { CTABand, FAQSection } from '@/components/ui/Blocks';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { CheckIcon } from '@/components/ui/Icons';
 import { JsonLd } from '@/components/ui/JsonLd';
+import { CaseThumb } from '@/components/work/CaseThumb';
 import { CaseVisual } from '@/components/work/CaseVisual';
 import { ProjectCard, relationshipLabel } from '@/components/work/ProjectCard';
 import { corePages } from '@/content/pages';
@@ -28,13 +29,25 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const p = find((await params).slug);
   if (!p) return {};
-  return buildMetadata({
+  const meta = buildMetadata({
     title: fitTitle([`${p.name}: case study`, `${p.name} case study`, p.name]),
     description: fitMeta([p.headline, p.summary]),
     path: `/work/${p.slug}/`,
     review: p.review,
     type: 'article',
   });
+  // Share previews use the case's own designed thumbnail.
+  const image = {
+    url: absoluteUrl(`/work/thumbs/${p.slug}-1536.webp`),
+    width: 1536,
+    height: 1024,
+    alt: `Illustration: ${p.name}`,
+  };
+  return {
+    ...meta,
+    openGraph: { ...meta.openGraph, images: [image] },
+    twitter: { ...meta.twitter, images: [image.url] },
+  };
 }
 
 export default async function CasePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -76,7 +89,13 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
                 </p>
               )}
             </div>
-            <CaseVisual p={p} priority />
+            {p.visibility === 'public' ? (
+              <CaseVisual p={p} priority />
+            ) : (
+              <div className="case-hero__thumb">
+                <CaseThumb p={p} priority sizes="(min-width: 1000px) 640px, 100vw" />
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Project } from '@/content/work';
-import { CaseVisual } from './CaseVisual';
+import { CaseThumb } from './CaseThumb';
 
 export const relationshipLabel = (p: Project) =>
   p.relationship === 'own-brand'
@@ -23,7 +23,7 @@ export function ProjectCard({ p, detailed = false }: { p: Project; detailed?: bo
     <article className={`proj case-card${p.visibility === 'public' ? '' : ' proj--confidential'}`}>
       <Link href={caseHref(p)} className="case-card__link">
         <div className="case-card__visual">
-          <CaseVisual p={p} />
+          <CaseThumb p={p} />
           {p.visibility === 'public' ? null : (
             <span className="case-card__lock">Name withheld</span>
           )}
