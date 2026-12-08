@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Logo } from '@/components/brand/Logo';
 import { ContactLink } from '@/components/ui/ContactLink';
+import { FooterCol } from './FooterCol';
 import { corePages } from '@/content/pages';
 import { site } from '@/content/site';
 import { callHref, emailHref, whatsappHref } from '@/lib/contact';
@@ -32,27 +33,24 @@ export function Footer() {
             <p>Website, app and chatbot development for growing businesses across India.</p>
           </div>
           {hubs.length > 0 ? (
-            <div className="footer__col">
-              <h2>Services</h2>
+            <FooterCol title="Services">
               {hubs.map((h) => (
                 <Link key={h.slug} href={`/services/${h.slug}/`}>
                   {h.title}
                 </Link>
               ))}
-            </div>
+            </FooterCol>
           ) : null}
           {popular.length > 0 ? (
-            <div className="footer__col">
-              <h2>Popular</h2>
+            <FooterCol title="Popular">
               {popular.map((p) => (
                 <Link key={p.href} href={p.href}>
                   {p.label}
                 </Link>
               ))}
-            </div>
+            </FooterCol>
           ) : null}
-          <div className="footer__col">
-            <h2>Company</h2>
+          <FooterCol title="Company">
             <Link href={corePages.about.path}>About</Link>
             {isWorkEnabled() ? <Link href={corePages.work.path}>Our work</Link> : null}
             <Link href={corePages.process.path}>How we work</Link>
@@ -69,7 +67,7 @@ export function Footer() {
               </Link>
             ))}
             <Link href={corePages.careers.path}>Careers</Link>
-          </div>
+          </FooterCol>
           <div className="footer__col">
             <h2>Contact</h2>
             {/* No number or address written out (owner decision): actions only. */}
