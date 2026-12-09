@@ -10,7 +10,13 @@ import { backupCrm, flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../
 import { processEnquiry } from '../lib/enquiry/handle';
 import { answer, type LumiEnv } from '../lib/lumi/handle';
 import type { Knowledge } from '../lib/lumi/knowledge';
-import { reportKeys, vaultKeys } from '../lib/lumi/vault-keys';
+import {
+  indexNowKey,
+  reportKeys,
+  syncFromCrm,
+  vaultKeys,
+  type SyncKV,
+} from '../lib/lumi/vault-keys';
 
 interface Env extends LumiEnv {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
@@ -135,10 +141,7 @@ const worker = {
       const k = await loadKnowledge(env, url.origin);
       if (!k) return json({ error: 'unavailable' }, 503);
       const results: { id: string; ok: boolean; error?: string }[] = [];
-      const crm = {
-        CRM_URL: env.CRM_URL as string | undefined,
-        CRM_TOKEN: env.CRM_TOKEN as string | undefined,
-      };
+      const crm = crmEnv(env);
       const out = await answer((body ?? {}) as Record<string, unknown>, k, {
         ...env,
         keySet: await vaultKeys(crm),
@@ -156,19 +159,20 @@ const worker = {
       const cache = (caches as unknown as { default: Cache }).default;
       const hit = await cache.match(request);
       if (hit) return hit;
-      const crmUrl = typeof env.CRM_URL === 'string' ? env.CRM_URL.replace(/\/+$/, '') : '';
-      const r = await (
-        crmUrl && typeof env.CRM_TOKEN === 'string'
-          ? fetch(`${crmUrl}/api/v1/indexnow-key`, {
-              headers: { authorization: `Bearer ${env.CRM_TOKEN}` },
-              signal: AbortSignal.timeout(4000),
-            })
-          : fetch('https://crm.socialscalex.in/api/indexnow-key?domain=codemindset.in', {
-              signal: AbortSignal.timeout(4000),
-            })
-      ).catch(() => null);
-      if (!r || !r.ok) return new Response('not configured', { status: 404 });
-      const res = new Response((await r.text()).trim(), {
+      const crm = crmEnv(env);
+      let key: string | null = null;
+      if (crm.CRM_URL && crm.CRM_TOKEN) key = await indexNowKey(crm);
+      else {
+        const r = await fetch(
+          'https://crm.socialscalex.in/api/indexnow-key?domain=codemindset.in',
+          {
+            signal: AbortSignal.timeout(4000),
+          },
+        ).catch(() => null);
+        key = r && r.ok ? (await r.text()).trim() : null;
+      }
+      if (!key) return new Response('not configured', { status: 404 });
+      const res = new Response(key, {
         headers: {
           'content-type': 'text/plain; charset=utf-8',
           'cache-control': 'public, max-age=3600',
@@ -202,6 +206,10 @@ const worker = {
    * Once a night (20:17 UTC, 01:47 IST) it also saves a full CRM backup.
    */
   async scheduled(event: { scheduledTime?: number }, env: Env) {
+    const at0 = new Date(event.scheduledTime ?? Date.now());
+    // Twice a day (00:17 and 12:17 UTC): copy Lumi's keys and the IndexNow key from the CRM.
+    if (at0.getUTCHours() % 12 === 0)
+      console.log(`[cron] CRM copy: ${await syncFromCrm(crmEnv(env))}`);
     const crm = readCrmConfig(env);
     const saved = await flushQueue(env.ENQUIRY_QUEUE, crm).catch(() => 0);
     if (saved) console.log(`[cron] saved ${saved} queued enquiries`);
@@ -215,5 +223,14 @@ const worker = {
     if (!(await pingCrm(crm))) console.warn('[cron] CRM ping failed');
   },
 };
+
+/** The CodeMindset CRM connection, with the KV that holds the twice-daily copy. */
+function crmEnv(env: Env) {
+  return {
+    CRM_URL: env.CRM_URL as string | undefined,
+    CRM_TOKEN: env.CRM_TOKEN as string | undefined,
+    SYNC_KV: env.ENQUIRY_QUEUE as unknown as SyncKV | undefined,
+  };
+}
 
 export default worker;

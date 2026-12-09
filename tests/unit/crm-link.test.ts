@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readCrmConfig, saveLead, pingCrm } from '@/lib/enquiry/crm';
 import { complete } from '@/lib/lumi/providers';
-import { reportKeys, resetVaultCache, vaultKeys } from '@/lib/lumi/vault-keys';
+import {
+  indexNowKey,
+  reportKeys,
+  resetVaultCache,
+  syncFromCrm,
+  vaultKeys,
+} from '@/lib/lumi/vault-keys';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -65,34 +71,65 @@ describe('Lumi keys from the CRM vault', () => {
     expect(r).toEqual({ text: 'from groq', via: 'groq#1' });
   });
 
-  it('caches the vault for 5 minutes and keeps the last good keys when the CRM is down', async () => {
-    const env = { CRM_URL: 'https://crm.codemindset.in/', CRM_TOKEN: 'cm_site_x' };
+  it('reads keys from the twice-daily copy in KV, not from the CRM on every message', async () => {
+    const store = new Map<string, string>();
+    const kv = {
+      get: async (k: string) => store.get(k) ?? null,
+      put: async (k: string, v: string) => void store.set(k, v),
+    };
+    const env = { CRM_URL: 'https://crm.codemindset.in/', CRM_TOKEN: 'cm_site_x', SYNC_KV: kv };
+    const set = { order: ['groq'], keys: { groq: [{ id: '1', key: 'k' }] } };
+    const urls: string[] = [];
+    let up = true;
+    const f = (async (url: string, init?: RequestInit) => {
+      urls.push(url);
+      expect(new Headers(init?.headers).get('authorization')).toBe('Bearer cm_site_x');
+      if (!up) return new Response('down', { status: 503 });
+      return url.endsWith('/indexnow-key')
+        ? new Response('abc123\n')
+        : new Response(JSON.stringify(set));
+    }) as unknown as typeof fetch;
+    const t = 1_000_000;
+    // No copy yet: one direct pull makes it.
+    expect(await vaultKeys(env, f, t)).toEqual(set);
+    expect(urls).toHaveLength(2);
+    expect(await indexNowKey(env, f, t)).toBe('abc123');
+    // Later messages, even in a fresh instance, read KV only.
+    resetVaultCache();
+    expect(await vaultKeys(env, f, t + 3 * 3_600_000)).toEqual(set);
+    expect(urls).toHaveLength(2);
+    // The scheduled sync refreshes it; a failed sync keeps the last good copy.
+    up = false;
+    expect(await syncFromCrm(env, f, t + 12 * 3_600_000)).toBe('failed');
+    resetVaultCache();
+    expect(await vaultKeys(env, f, t + 13 * 3_600_000)).toEqual(set);
+    expect(await syncFromCrm({}, f)).toBe('not-configured');
+    expect(await vaultKeys({}, f)).toBeNull();
+  });
+
+  it('without KV, reuses a direct pull for 12 hours and keeps the last good keys when the CRM is down', async () => {
+    const env = { CRM_URL: 'https://crm.codemindset.in', CRM_TOKEN: 't' };
     const set = { order: ['groq'], keys: { groq: [{ id: '1', key: 'k' }] } };
     let calls = 0;
     let up = true;
-    const f = (async (url: string, init?: RequestInit) => {
-      calls++;
-      expect(url).toBe('https://crm.codemindset.in/api/v1/keys');
-      expect(new Headers(init?.headers).get('authorization')).toBe('Bearer cm_site_x');
+    const f = (async (url: string) => {
+      if (url.endsWith('/keys')) calls++;
       return up ? new Response(JSON.stringify(set)) : new Response('down', { status: 503 });
     }) as unknown as typeof fetch;
     const t = 1_000_000;
     expect(await vaultKeys(env, f, t)).toEqual(set);
-    expect(await vaultKeys(env, f, t + 60_000)).toEqual(set);
+    expect(await vaultKeys(env, f, t + 6 * 3_600_000)).toEqual(set);
     expect(calls).toBe(1);
     up = false;
-    expect(await vaultKeys(env, f, t + 10 * 60_000)).toEqual(set);
-    expect(await vaultKeys(env, f, t + 2 * 86_400_000)).toBeNull();
-    expect(await vaultKeys({}, f)).toBeNull();
+    expect(await vaultKeys(env, f, t + 13 * 3_600_000)).toEqual(set);
+    expect(await vaultKeys(env, f, t + 3 * 86_400_000)).toBeNull();
   });
 
-  it('reports results to the CRM', async () => {
+  it('reports key results without a call per message', async () => {
     const f = vi.fn(async () => new Response('{}')) as unknown as typeof fetch;
-    await reportKeys(
-      { CRM_URL: 'https://crm.codemindset.in', CRM_TOKEN: 't' },
-      [{ id: 'a', ok: true }],
-      f,
-    );
+    const env = { CRM_URL: 'https://crm.codemindset.in', CRM_TOKEN: 't' };
+    const t = 5_000_000;
+    await reportKeys(env, [{ id: 'a', ok: true }], f, t);
     expect(f).toHaveBeenCalledWith(
       'https://crm.codemindset.in/api/v1/keys/report',
       expect.objectContaining({
@@ -100,6 +137,12 @@ describe('Lumi keys from the CRM vault', () => {
         body: JSON.stringify({ items: [{ id: 'a', ok: true }] }),
       }),
     );
+    await reportKeys(env, [{ id: 'a', ok: true }], f, t + 60_000);
+    expect(f).toHaveBeenCalledTimes(1);
+    await reportKeys(env, [{ id: 'a', ok: false, error: '401' }], f, t + 120_000);
+    expect(f).toHaveBeenCalledTimes(2);
+    await reportKeys(env, [{ id: 'a', ok: false, error: '401' }], f, t + 180_000);
+    expect(f).toHaveBeenCalledTimes(2);
   });
 });
 

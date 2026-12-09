@@ -187,19 +187,42 @@ function expand(words: string[]): string[] {
   return out;
 }
 
+/**
+ * The corpus is tokenised once per Worker instance (per knowledge object), not on every message,
+ * so each question costs only the scoring: well inside the free plan's 10 ms CPU budget.
+ */
+const INDEX = new WeakMap<
+  Knowledge,
+  { docs: string[][]; tf: Map<string, number>[]; avg: number; df: Map<string, number> }
+>();
+function indexOf(k: Knowledge) {
+  let ix = INDEX.get(k);
+  if (!ix) {
+    const docs = k.chunks.map((c) => tokens(`${c.title} ${c.title} ${c.text}`));
+    const tf = docs.map((d) => {
+      const m = new Map<string, number>();
+      for (const w of d) m.set(w, (m.get(w) ?? 0) + 1);
+      return m;
+    });
+    const df = new Map<string, number>();
+    for (const m of tf) for (const w of m.keys()) df.set(w, (df.get(w) ?? 0) + 1);
+    const avg = docs.reduce((a, d) => a + d.length, 0) / Math.max(docs.length, 1);
+    ix = { docs, tf, avg, df };
+    INDEX.set(k, ix);
+  }
+  return ix;
+}
+
 /** A small BM25 over the site's chunks: picks the few passages that answer this question. */
 export function retrieve(k: Knowledge, query: string, budget = LIMITS.contextChars): Chunk[] {
   const q = [...new Set(expand(tokens(query)))];
   if (q.length === 0) return [];
-  const docs = k.chunks.map((c) => tokens(`${c.title} ${c.title} ${c.text}`));
-  const avg = docs.reduce((a, d) => a + d.length, 0) / Math.max(docs.length, 1);
-  const df = new Map<string, number>();
-  for (const d of docs) for (const w of new Set(d)) df.set(w, (df.get(w) ?? 0) + 1);
+  const { docs, tf, avg, df } = indexOf(k);
   const N = docs.length;
   const scored = docs.map((d, i) => {
     let s = 0;
     for (const w of q) {
-      const f = d.filter((x) => x === w).length;
+      const f = tf[i]!.get(w) ?? 0;
       if (!f) continue;
       const idf = Math.log(1 + (N - (df.get(w) ?? 0) + 0.5) / ((df.get(w) ?? 0) + 0.5));
       s += idf * ((f * 2.2) / (f + 1.2 * (0.25 + 0.75 * (d.length / avg))));
