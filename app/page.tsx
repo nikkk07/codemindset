@@ -116,7 +116,17 @@ export default function HomePage() {
         <div className="container">
           <p className="ap-eyebrow">{site.name} · AI-powered development company in India</p>
           <h1 id="hero-title">
-            Websites, apps and AI chatbots that <span className="ap-grad">grow your business.</span>
+            <span className="sr-only">Websites, apps and AI chatbots that grow your business.</span>
+            <span className="rot" aria-hidden="true">
+              <span className="rot__slot">
+                <span>Websites</span>
+                <span>Mobile apps</span>
+                <span>AI chatbots</span>
+              </span>
+              <span className="rot__rest">
+                that <span className="ap-grad">grow your business.</span>
+              </span>
+            </span>
           </h1>
           <p className="ap-hero__sub">
             We design, build and launch them for businesses across India. Fixed written quote. You

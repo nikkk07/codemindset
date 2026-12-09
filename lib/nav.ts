@@ -19,7 +19,20 @@ export interface ServiceNavItem extends NavLink {
   /** What a non-technical visitor would say: "A website for my business". */
   plain: string;
   icon: IconName;
+  /** Menu keyword ("Website") and its short tail ("for your business"). */
+  key: string;
+  tail: string;
 }
+
+/** One-line menu labels: the service word first, a few words of benefit after it. */
+const SHORT: Record<string, { key: string; tail: string }> = {
+  'website-development': { key: 'Website', tail: 'for your business' },
+  'mobile-app-development': { key: 'Mobile App', tail: 'Android & iPhone' },
+  'ai-chatbots-automation': { key: 'AI Chatbot', tail: 'replies 24×7' },
+  'crm-whatsapp-integration': { key: 'CRM', tail: '+ WhatsApp' },
+  'seo-services': { key: 'SEO & AI', tail: 'get found' },
+  'custom-software': { key: 'Software', tail: 'made for you' },
+};
 
 /**
  * The Services menu, kept short on purpose: the five everyday services first (what most visitors
@@ -36,6 +49,8 @@ export function getServicesNav(env?: NodeJS.ProcessEnv): {
     label: h.title,
     plain: h.plainTitle,
     icon: h.icon,
+    key: SHORT[h.slug]?.key ?? h.title,
+    tail: SHORT[h.slug]?.tail ?? '',
   });
   const help = hubs.find((h) => h.segment === 'start');
   return {

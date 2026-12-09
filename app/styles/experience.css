@@ -4573,3 +4573,148 @@ main > div > section:nth-of-type(n + 3) {
   margin-top: max(26px, 15cqw);
   padding: 0 !important;
 }
+
+/* ===== 12. Phone pass 2 (menu, breadcrumb, hero keyword, answer box, quote bar) ===== */
+
+/* Mobile menu: one line per service, keyword in violet, short benefit after it */
+.mnav__list a {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 52px;
+  padding-block: 14px;
+}
+.mnav__list a b {
+  color: var(--ap-violet-ink, #6d28d9);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.mnav__list a small {
+  overflow: hidden;
+  color: var(--ap-muted);
+  font-size: 15px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mnav__list a i {
+  align-self: center;
+  margin-left: auto;
+  color: rgb(0 0 0 / 0.28);
+  font-size: 22px;
+  font-style: normal;
+  line-height: 1;
+}
+.mnav__list li:last-child a b {
+  color: var(--ap-text);
+}
+/* Last items stay clear of Safari's bottom toolbar */
+@media (max-width: 1023px) {
+  .mnav {
+    padding-bottom: calc(120px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Breadcrumb: one tidy line. On phones the current page is the heading right below, so only
+   the trail (Home / Services) shows; the full trail stays in the page's breadcrumb data. */
+.breadcrumbs ol {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+}
+.breadcrumbs li {
+  align-items: center;
+  white-space: nowrap;
+}
+@media (max-width: 719px) {
+  .breadcrumbs ol {
+    gap: 0 6px;
+    font-size: 13px;
+  }
+  .breadcrumbs a {
+    min-height: 32px !important;
+    text-decoration: none;
+  }
+  .breadcrumbs li:last-child,
+  .breadcrumbs li:nth-last-child(2) > span[aria-hidden] {
+    display: none;
+  }
+}
+
+/* Hero: the service word rotates; the sentence after it stays still */
+.rot {
+  display: block;
+}
+.rot__slot {
+  display: grid;
+  justify-items: center;
+}
+.rot__slot > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: rot-word 7.5s var(--ap-ease-out, ease) infinite;
+}
+.rot__slot > span:nth-child(2) {
+  animation-delay: 2.5s;
+}
+.rot__slot > span:nth-child(3) {
+  animation-delay: 5s;
+}
+.rot__rest {
+  display: block;
+}
+@keyframes rot-word {
+  0% {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  5%,
+  28% {
+    opacity: 1;
+    transform: none;
+  }
+  33%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.35em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rot__slot > span {
+    animation: none;
+  }
+  .rot__slot > span:first-child {
+    opacity: 1;
+  }
+}
+
+/* Service-page answer box: tighter on phones so the quote button shows sooner */
+@media (max-width: 719px) {
+  .sv-answer {
+    padding: 16px 18px !important;
+  }
+  .sv-answer__q {
+    font-size: 14px !important;
+  }
+  .sv-answer__a {
+    font-size: 16px !important;
+    line-height: 1.45 !important;
+  }
+}
+
+/* Quote bar slides away while reading down, returns on the way up */
+.action-bar {
+  transition: transform 0.35s var(--ap-ease-out, ease);
+}
+html.is-scrolling-down .action-bar {
+  transform: translateY(calc(100% + 24px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-bar {
+    transition: none;
+  }
+}

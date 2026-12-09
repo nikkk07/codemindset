@@ -251,15 +251,16 @@ export function SiteHeader({ services, topLinks, quote }: Props) {
                 {services.main.map((s) => (
                   <li key={s.href}>
                     <Link href={s.href} onClick={closeAll}>
-                      {s.plain}
-                      <small>{s.label}</small>
+                      <b>{s.key}</b>
+                      {s.tail ? <small>{s.tail}</small> : null}
+                      <i aria-hidden="true">›</i>
                     </Link>
                   </li>
                 ))}
                 <li>
                   <Link href="/services/" onClick={closeAll}>
-                    All services
-                    <small>Including custom software and AI for bigger projects</small>
+                    <b>All services</b>
+                    <i aria-hidden="true">›</i>
                   </Link>
                 </li>
               </ul>

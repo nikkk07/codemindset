@@ -112,7 +112,7 @@ test.describe('phone', () => {
     const button = page.getByRole('button', { name: 'Menu' });
     await button.click();
     const mobile = page.getByRole('navigation', { name: 'Mobile' });
-    await expect(mobile.getByRole('link', { name: /A website for my business/ })).toBeVisible();
+    await expect(mobile.getByRole('link', { name: /Website for your business/ })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(mobile).toHaveCount(0);
     await expect(button).toBeFocused();
