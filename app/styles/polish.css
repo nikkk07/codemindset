@@ -729,3 +729,29 @@ section:has(.field--select[data-open]),
 .apply-wrap > h2 {
   margin-bottom: 20px;
 }
+
+/* Logo: the glossy mark (image) and the two-tone wordmark */
+.brand__mark {
+  height: clamp(24px, 2.6vw, 30px);
+  width: auto;
+}
+.brand__word {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.brand__word-accent {
+  background: linear-gradient(90deg, #6d28d9, #7c3aed 55%, #5b21b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.site-footer .brand__word-accent,
+.footer__brand .brand__word-accent {
+  background: linear-gradient(90deg, #a78bfa, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.brand-card__mark {
+  width: 40px;
+  height: auto;
+}

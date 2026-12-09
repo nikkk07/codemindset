@@ -108,7 +108,8 @@ test('every internal link resolves and key assets exist', async ({ page, request
     '/robots.txt',
     '/sitemap.xml',
     '/llms.txt',
-    '/icon.svg',
+    '/icon.png',
+    '/brand/codemindset-mark.webp',
     '/og/default.png',
     '/brand/codemindset-logo-512.png',
   ]) {

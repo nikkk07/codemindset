@@ -1,13 +1,14 @@
 /**
- * Generates the raster brand assets from the confirmed logo geometry:
- *   app/icon.svg, app/apple-icon.png, app/favicon.ico,
- *   public/brand/codemindset-logo-512.png, public/brand/codemindset-mark.svg,
- *   public/og/default.png (1200×630 social image).
- *
- * The outputs are committed, so builds do not run this script. Re-run it only when the logo changes:
- *   npm run brand
- * Text in the social image is rendered with the Inter typeface (the logo's font), which must be
- * installed locally (fontconfig). sharp is a devDependency.
+ * Builds every brand asset from the two master images in docs/brand/source/:
+ *   codemindset-mark.png       the glossy code-bracket mark
+ *   codemindset-logo-full.png  mark + "CodeMindset" + "Think in Algorithm"
+ * Outputs (committed, so builds don't run this):
+ *   public/brand/codemindset-mark.png|webp   header and footer mark
+ *   public/brand/codemindset-logo-full.png|webp  full logo
+ *   public/brand/codemindset-logo-512.png    square logo for structured data (Google ≥112 px)
+ *   app/icon.png, app/apple-icon.png, app/favicon.ico   browser and home-screen icons
+ *   public/og/default.png                    1200×630 social sharing image
+ * Re-run only when the logo changes:  npm run brand
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -15,61 +16,62 @@ import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const out = (...p) => path.join(root, ...p);
+const src = (f) => out('docs', 'brand', 'source', f);
 
-const C = {
-  purple: '#8B5CF6',
-  purple600: '#7C3AED',
-  purple800: '#5B21B6',
-  ink: '#0B0B0F',
-  text: '#44414D',
-  white: '#FFFFFF',
-  tint: '#F4F0FF',
-};
+/** The masters carry faint near-invisible specks (alpha 1–11) across the background: remove them, then trim. */
+async function clean(file) {
+  const { data, info } = await sharp(src(file))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 12) data[i] = 0;
+  return sharp(data, { raw: info }).png().trim({ threshold: 1 }).toBuffer();
+}
 
-/** Logo mark paths in their original coordinate space (x 20–380, y 18–190). */
-const MARK = `<path d="M20 76 L124 31 L124 65 L66 91 L124 117 L124 151 L20 106 Z"/><path d="M380 76 L276 31 L276 65 L334 91 L276 117 L276 151 L380 106 Z"/><path d="M231 18 L267 18 L169 190 L133 190 Z"/>`;
+const mark = await clean('codemindset-mark.png');
+const full = await clean('codemindset-logo-full.png');
 
-/** Square icon: the mark centred on a rounded tile. */
-const squareIcon = (size, { bg = C.white, fill = C.purple, radius = 0.22 } = {}) => {
-  const pad = 0.14; // of the side
-  const inner = 1 - pad * 2;
-  const scale = (inner * 400) / 360; // in a 400-unit square
-  const markH = 172 * scale;
-  const tx = 400 * pad - 20 * scale;
-  const ty = (400 - markH) / 2 - 18 * scale;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 400 400">${
-    bg ? `<rect width="400" height="400" rx="${400 * radius}" fill="${bg}"/>` : ''
-  }<g fill="${fill}" transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${scale.toFixed(4)})">${MARK}</g></svg>`;
-};
+/** The mark centred on a square canvas, with padding as a share of the side. */
+async function square(size, { pad = 0.12, bg = { r: 0, g: 0, b: 0, alpha: 0 } } = {}) {
+  const inner = Math.round(size * (1 - pad * 2));
+  const m = await sharp(mark).resize(inner, inner, { fit: 'inside' }).toBuffer();
+  return sharp({ create: { width: size, height: size, channels: 4, background: bg } })
+    .composite([{ input: m, gravity: 'center' }])
+    .png();
+}
+const WHITE = { r: 255, g: 255, b: 255, alpha: 1 };
 
 const brand = out('public', 'brand');
-await fs.mkdir(brand, { recursive: true });
-await fs.mkdir(out('public', 'og'), { recursive: true });
+await sharp(mark)
+  .resize({ height: 160 })
+  .png({ compressionLevel: 9 })
+  .toFile(path.join(brand, 'codemindset-mark.png'));
+await sharp(mark)
+  .resize({ height: 160 })
+  .webp({ quality: 90 })
+  .toFile(path.join(brand, 'codemindset-mark.webp'));
+await sharp(full)
+  .resize({ width: 1200 })
+  .png({ compressionLevel: 9 })
+  .toFile(path.join(brand, 'codemindset-logo-full.png'));
+await sharp(full)
+  .resize({ width: 1200 })
+  .webp({ quality: 90 })
+  .toFile(path.join(brand, 'codemindset-logo-full.webp'));
+await (
+  await square(512, { pad: 0.1, bg: WHITE })
+).toFile(path.join(brand, 'codemindset-logo-512.png'));
 
-// Vector mark and browser icon.
-await fs.writeFile(
-  path.join(brand, 'codemindset-mark.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 18 360 172"><g fill="${C.purple}">${MARK}</g></svg>`,
-);
-await fs.writeFile(out('app', 'icon.svg'), squareIcon(64, { bg: C.tint }));
+await (
+  await square(192, { pad: 0.04 })
+)
+  .png({ compressionLevel: 9, palette: false })
+  .toFile(out('app', 'icon.png'));
+await (await square(180, { pad: 0.16, bg: WHITE })).toFile(out('app', 'apple-icon.png'));
 
-// Square logo for structured data (Google requires ≥112px).
-await sharp(Buffer.from(squareIcon(512, { bg: C.white, radius: 0 })))
-  .png()
-  .toFile(path.join(brand, 'codemindset-logo-512.png'));
-await sharp(Buffer.from(squareIcon(180, { bg: C.tint, radius: 0 })))
-  .png()
-  .toFile(out('app', 'apple-icon.png'));
-
-// favicon.ico containing 16, 32 and 48 px PNGs.
+// favicon.ico with 16, 32 and 48 px PNGs (tighter padding: small sizes need every pixel).
 const sizes = [16, 32, 48];
-const pngs = await Promise.all(
-  sizes.map((s) =>
-    sharp(Buffer.from(squareIcon(s, { bg: C.tint })))
-      .png()
-      .toBuffer(),
-  ),
-);
+const pngs = await Promise.all(sizes.map(async (s) => (await square(s, { pad: 0.02 })).toBuffer()));
 const header = Buffer.alloc(6);
 header.writeUInt16LE(0, 0);
 header.writeUInt16LE(1, 2);
@@ -90,19 +92,16 @@ const dir = Buffer.concat(
 );
 await fs.writeFile(out('app', 'favicon.ico'), Buffer.concat([header, dir, ...pngs]));
 
-// Social sharing image 1200×630.
-const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="${C.white}"/>
-  <rect x="0" y="530" width="1200" height="100" fill="${C.purple800}"/>
-  <g fill="${C.purple}" transform="translate(84 92) scale(0.36)">${MARK}</g>
-  <text x="240" y="140" font-family="Inter Display, Inter" font-size="64" font-weight="600" fill="${C.ink}">CodeMindset</text>
-  <text x="242" y="180" font-family="Inter" font-size="20" font-weight="500" letter-spacing="5" fill="${C.text}">THINK IN ALGORITHM</text>
-  <text x="84" y="330" font-family="Inter Display, Inter" font-size="66" font-weight="700" fill="${C.ink}">Websites, apps &amp; software</text>
-  <text x="84" y="412" font-family="Inter Display, Inter" font-size="66" font-weight="700" fill="${C.purple600}">that grow your business.</text>
-  <text x="84" y="590" font-family="Inter" font-size="28" font-weight="600" fill="${C.white}">Indian IT services company  ·  www.codemindset.in</text>
-</svg>`;
-await sharp(Buffer.from(og))
-  .png()
+// Social sharing image: the full logo, centred, with a brand band (no fonts needed).
+const logo = await sharp(full).resize({ width: 960 }).toBuffer();
+const band = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect width="1200" height="630" fill="#ffffff"/><rect y="590" width="1200" height="40" fill="url(#g)"/></svg>',
+);
+await sharp(band)
+  .composite([
+    { input: logo, top: Math.round((590 - (await sharp(logo).metadata()).height) / 2), left: 120 },
+  ])
+  .png({ compressionLevel: 9 })
   .toFile(out('public', 'og', 'default.png'));
 
-console.log('Brand assets written.');
+console.log('Brand assets written from docs/brand/source/.');
