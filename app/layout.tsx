@@ -24,6 +24,7 @@ import './styles/apple.css';
 import './styles/experience.css';
 import './styles/lumi.css';
 import './styles/polish.css';
+import './styles/devices.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

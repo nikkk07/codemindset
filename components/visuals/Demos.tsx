@@ -56,6 +56,7 @@ export function ChatTry() {
   return (
     <figure className="demo-chat" aria-label="Try an example WhatsApp AI chatbot">
       <div className="dev dev--iphone">
+        <i className="dev__keys" aria-hidden="true" />
         <div className="dev__screen demo-chat__screen">
           <div className="demo-chat__top">
             <span className="demo-chat__avatar" aria-hidden="true">
@@ -163,6 +164,7 @@ export function AppTap() {
   return (
     <figure className="demo-app" aria-label="Try an example booking app">
       <div className="ap-mini-phone demo-app__phone dev dev--iphone">
+        <i className="dev__keys" aria-hidden="true" />
         <div className="ap-mini-phone__screen dev__screen" aria-live="polite">
           {done ? (
             <>

@@ -77,6 +77,7 @@ export function AppPair() {
       aria-label="Illustration: a mobile booking app on Android and iPhone"
     >
       <div className="ap-mini-phone dev dev--iphone" aria-hidden="true">
+        <i className="dev__keys" aria-hidden="true" />
         <div className="ap-mini-phone__screen dev__screen">
           <p className="ap-mini-phone__title">Book a slot</p>
           <div className="ap-mini-phone__chips">
@@ -94,6 +95,7 @@ export function AppPair() {
         </div>
       </div>
       <div className="ap-mini-phone ap-mini-phone--back dev dev--galaxy" aria-hidden="true">
+        <i className="dev__keys" aria-hidden="true" />
         <div className="ap-mini-phone__screen dev__screen">
           <div className="ap-mini-phone__tick">✓</div>
           <p className="ap-mini-phone__title">You’re booked</p>

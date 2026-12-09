@@ -50,6 +50,7 @@ export function ProcessStory({ steps }: { steps: StoryStep[] }) {
     <div className="story">
       <div className="story__phone" aria-hidden="true">
         <div className="dev dev--iphone story__device">
+          <i className="dev__keys" aria-hidden="true" />
           <div className="story-chat dev__screen">
             <div className="story-chat__top">
               <span className="story-chat__avatar">CM</span>

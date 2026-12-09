@@ -293,6 +293,7 @@ export function CaseVisual({ p, priority = false }: { p: Project; priority?: boo
           </div>
         </div>
         <div className="dev dev--iphone trio__phone">
+          <i className="dev__keys" aria-hidden="true" />
           <div className="dev__screen">
             <Image src={`${base}-phone.webp`} alt="" width={600} height={1298} sizes="140px" />
           </div>

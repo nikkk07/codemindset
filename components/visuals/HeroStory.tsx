@@ -45,6 +45,7 @@ export function HeroStory() {
 
         {/* 2–3. WhatsApp enquiry and the AI's instant reply */}
         <div className="hs__chat dev dev--iphone">
+          <i className="dev__keys" aria-hidden="true" />
           <div className="hs__chat-screen dev__screen">
             <div className="hs__chat-top">
               <span className="hs__avatar">Y</span>
