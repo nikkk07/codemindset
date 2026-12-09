@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Testimonials } from '@/components/work/Testimonials';
 import { BrandDuo } from '@/components/brand/BrandDuo';
 import { FinalCta } from '@/components/contact/FinalCta';
 import { GuideCard } from '@/components/guides/GuideCard';
@@ -285,6 +286,8 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
+
+      <Testimonials />
 
       {/* 6. Build + grow: our own marketing agency */}
       <section className="ap-section" aria-labelledby="brands-title">

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { getJobs } from './cms';
 import { corePages, type CorePageKey } from '@/content/pages';
 import { absoluteUrl, site } from '@/content/site';
 import type { ReviewStatus } from '@/content/types';
@@ -64,6 +65,7 @@ export function buildSitemap(env?: NodeJS.ProcessEnv): MetadataRoute.Sitemap {
   for (const g of getVisibleLongGuides(env))
     if (ok(g.review)) add(longGuideHref(g.slug), 0.7, g.updated);
   for (const a of getVisibleAudiences(env)) add(`/for/${a.slug}/`, 0.7);
+  for (const j of getJobs()) add(`/careers/${j.slug}/`, 0.6, j.posted);
   for (const i of getVisibleIndustries(env)) add(`/industries/${i.slug}/`, 0.7);
   for (const r of getVisibleRegions(env))
     if (drafts || isRegionPublishable(r)) add(`/india/${r.slug}/`, 0.5);

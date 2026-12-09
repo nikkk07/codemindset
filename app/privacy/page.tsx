@@ -133,6 +133,16 @@ export default function PrivacyPage() {
             . Withdrawal does not affect processing that took place before it.
           </p>
 
+          <h2>Job applications</h2>
+          <p>
+            If you apply through our Careers page, we receive your name, contact details, city,
+            experience, any links you add, your message and your resume. We use them only to
+            consider you for roles at {site.name}. Resumes are stored privately on Cloudflare (with
+            a backup copy on Supabase if Cloudflare storage is unavailable) and are deleted
+            automatically after six months unless you are hired or ask us to keep them; you can ask
+            us to delete your application at any time by writing to {site.email}.
+          </p>
+
           <h2>Who receives it</h2>
           <p>
             Your enquiry is read by the people at {site.name} who handle enquiries. It is processed

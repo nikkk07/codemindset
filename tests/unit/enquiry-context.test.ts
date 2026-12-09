@@ -34,7 +34,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('what the CRM receives', () => {
   it('sends the form answers, the visit source and the attached chat as fields', async () => {
-    const crm = vi.fn(async (_url: string, _init?: RequestInit) => Response.json({ id: 'x' }));
+    const crm = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () =>
+      Response.json({ id: 'x' }),
+    );
     vi.stubGlobal('fetch', crm);
     const res = await worker.fetch(
       post({
@@ -73,7 +75,9 @@ describe('what the CRM receives', () => {
   });
 
   it('leaves the chat out when the visitor unticks it', async () => {
-    const crm = vi.fn(async (_url: string, _init?: RequestInit) => Response.json({ id: 'x' }));
+    const crm = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () =>
+      Response.json({ id: 'x' }),
+    );
     vi.stubGlobal('fetch', crm);
     await worker.fetch(
       post({
@@ -115,8 +119,8 @@ describe('page-view counter', () => {
     });
 
   it('counts real visits in the CRM with the site token', async () => {
-    const crm = vi.fn(
-      async (_url: string, _init?: RequestInit) => new Response(null, { status: 204 }),
+    const crm = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
+      async () => new Response(null, { status: 204 }),
     );
     vi.stubGlobal('fetch', crm);
     const res = await worker.fetch(beacon(), env, ctx);

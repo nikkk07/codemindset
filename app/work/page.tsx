@@ -4,6 +4,8 @@ import { JsonLd } from '@/components/ui/JsonLd';
 import { PageHero } from '@/components/ui/PageHero';
 import { ProjectCard } from '@/components/work/ProjectCard';
 import { WorkFilter } from '@/components/work/WorkFilter';
+import { MoreProjects } from '@/components/work/MoreProjects';
+import { Testimonials } from '@/components/work/Testimonials';
 import { corePages } from '@/content/pages';
 import { CATEGORY_LABEL, type CaseCategory } from '@/content/work';
 import { absoluteUrl, site } from '@/content/site';
@@ -53,6 +55,8 @@ export default function WorkPage() {
           </p>
         </div>
       </section>
+      <MoreProjects />
+      <Testimonials />
       <CTABand where="work" title="Want to be the next story? Tell us what you need." />
       <JsonLd
         data={graph(

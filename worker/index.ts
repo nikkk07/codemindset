@@ -9,6 +9,7 @@
 import { BOT_UA } from '../lib/crm-collect';
 import { backupCrm, flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
 import { processEnquiry } from '../lib/enquiry/handle';
+import { flushApplications, processApplication } from '../lib/careers/apply';
 import { answer, type LumiEnv } from '../lib/lumi/handle';
 import type { Knowledge } from '../lib/lumi/knowledge';
 import {
@@ -131,6 +132,30 @@ const worker = {
       return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
     }
 
+    // The Careers form: application + resume, delivered to the CodeMindset CRM.
+    if (url.pathname === '/api/apply' || url.pathname === '/api/apply/') {
+      if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      const origin = request.headers.get('origin');
+      if (origin && origin !== url.origin) return json({ error: 'forbidden' }, 403);
+      if (Number(request.headers.get('content-length') ?? 0) > 7 * 1024 * 1024)
+        return json({ status: 'invalid', errors: { resume: 'Keep the resume under 5 MB.' } }, 413);
+      let form: FormData;
+      try {
+        form = await request.formData();
+      } catch {
+        return json({ error: 'bad request' }, 400);
+      }
+      const state = await processApplication(form, crmEnv(env), env.ENQUIRY_QUEUE);
+      if ((request.headers.get('accept') ?? '').includes('application/json')) return json(state);
+      return noScriptReply(
+        state.status === 'success'
+          ? { status: 'success' }
+          : state.status === 'invalid'
+            ? { status: 'invalid', errors: state.errors as never, values: {} as never }
+            : { status: 'error', reason: 'failed', values: {} as never },
+      );
+    }
+
     if (url.pathname === '/api/enquiry' || url.pathname === '/api/enquiry/') {
       if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
       // Same-origin posts only: the forms live on this site.
@@ -240,6 +265,8 @@ const worker = {
     const crm = readCrmConfig(env);
     const saved = await flushQueue(env.ENQUIRY_QUEUE, crm).catch(() => 0);
     if (saved) console.log(`[cron] saved ${saved} queued enquiries`);
+    const apps = await flushApplications(env.ENQUIRY_QUEUE, crmEnv(env)).catch(() => 0);
+    if (apps) console.log(`[cron] sent ${apps} queued job applications`);
     const at = new Date(event.scheduledTime ?? Date.now());
     if (at.getUTCHours() === 20) {
       const key = await backupCrm(env.CRM_BACKUPS, crm, at);
