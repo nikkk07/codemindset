@@ -46,6 +46,9 @@
   // Lumi's free fallback model (Cloudflare Workers AI). GROQ_API_KEY, GEMINI_API_KEY and LUMI_DENY are
   // secrets, set in Cloudflare (Settings → Variables and Secrets), never in code.
   "ai": { "binding": "AI" },
+  // Direct, private link to the CodeMindset CRM Worker (a Worker can't call another Worker's
+  // workers.dev address on the same account). See lib/crm-binding.ts.
+  "services": [{ "binding": "CRM", "service": "crm-codemindset" }],
   "triggers": { "crons": ["17 * * * *"] },
   // EMAIL_API_KEY is a secret: set it in the Cloudflare dashboard (Settings → Variables and Secrets).
   "observability": { "enabled": true },

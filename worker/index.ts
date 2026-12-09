@@ -7,6 +7,7 @@
  * hourly job that retries any enquiry the CRM couldn't take and keeps the CRM database awake.
  */
 import { BOT_UA } from '../lib/crm-collect';
+import { routeCrmThroughBinding } from '../lib/crm-binding';
 import { backupCrm, flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
 import { processEnquiry } from '../lib/enquiry/handle';
 import { flushApplications, processApplication } from '../lib/careers/apply';
@@ -104,6 +105,7 @@ async function overLimit(ip: string): Promise<boolean> {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: { waitUntil: (p: Promise<unknown>) => void }) {
+    routeCrmThroughBinding(env);
     const url = new URL(request.url);
 
     // Cookie-free page-view counter: checked here, then counted in the CodeMindset CRM.
@@ -258,6 +260,7 @@ const worker = {
    * Once a night (20:17 UTC, 01:47 IST) it also saves a full CRM backup.
    */
   async scheduled(event: { scheduledTime?: number }, env: Env) {
+    routeCrmThroughBinding(env);
     const at0 = new Date(event.scheduledTime ?? Date.now());
     // Twice a day (00:17 and 12:17 UTC): copy Lumi's keys and the IndexNow key from the CRM.
     if (at0.getUTCHours() % 12 === 0)
