@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker from '../../worker/index';
-import { flushQueue, type QueueKV } from '../../lib/enquiry/crm';
+import { flushQueue, saveLead, type QueueKV } from '../../lib/enquiry/crm';
 
 const crmEnv = {
   SITE_ENV: 'production',
@@ -162,5 +162,68 @@ describe('enquiry → CRM', () => {
       { ...crmEnv, CRM_BACKUP_TOKEN: 'bad', CRM_BACKUPS: backups },
     );
     expect(backups.data.size).toBe(0);
+  });
+});
+
+describe('CodeMindset CRM → Supabase inbox fallback', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const cfg = {
+    apiUrl: 'https://crm.test',
+    apiToken: 'cm_site_x',
+    url: 'https://sb.test',
+    key: 'pk',
+  };
+  const lead = {
+    name: 'A Person',
+    phone: '9876543210',
+    email: '',
+    company: '',
+    service: 'website-development',
+    message: 'hi',
+    page: '/contact',
+    ref: 'ref12345',
+    callAtIso: '2026-12-10T05:00:00.000Z',
+  };
+
+  it('uses the CRM when it answers', async () => {
+    const f = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', f);
+    expect(await saveLead(lead, cfg)).toEqual({ ok: true });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(String((f.mock.calls as unknown as string[][])[0]?.[0])).toBe(
+      'https://crm.test/api/v1/leads',
+    );
+  });
+
+  it('falls back to the Supabase inbox when the CRM Worker is down', async () => {
+    const f = vi.fn(async (url: string) =>
+      url.startsWith('https://crm.test')
+        ? new Response('', { status: 503 })
+        : new Response('"ref12345"'),
+    );
+    vi.stubGlobal('fetch', f);
+    expect(await saveLead(lead, cfg)).toEqual({ ok: true });
+    const [url, init] = f.mock.calls[1] as unknown as [string, RequestInit];
+    expect(url).toBe('https://sb.test/rest/v1/rpc/submit_lead');
+    const body = JSON.parse(String(init.body));
+    expect(body.p_token).toBe('cm_site_x');
+    expect(body.p_payload).toMatchObject({ ref: 'ref12345', kind: 'call', name: 'A Person' });
+  });
+
+  it('does not use the fallback when the CRM refuses the lead', async () => {
+    const f = vi.fn(async () => new Response('', { status: 400 }));
+    vi.stubGlobal('fetch', f);
+    expect(await saveLead(lead, cfg)).toEqual({ ok: false, reason: 'rejected' });
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the lead failed (so it stays queued) when both sides are down', async () => {
+    const down = vi.fn(async (url: string) =>
+      url.startsWith('https://crm.test')
+        ? Promise.reject(new Error('down'))
+        : new Response('', { status: 401 }),
+    );
+    vi.stubGlobal('fetch', down);
+    expect(await saveLead(lead, cfg)).toEqual({ ok: false, reason: 'failed' });
   });
 });

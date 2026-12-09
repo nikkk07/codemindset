@@ -88,8 +88,44 @@ async function rpc(c: CrmConfig, fn: string, body: unknown, timeoutMs = 5000): P
   });
 }
 
+/**
+ * Fallback when the CodeMindset CRM Worker can't be reached: the lead goes straight into the CRM's
+ * Supabase inbox (RPC submit_lead, checked against the same site token). The CRM moves it into D1
+ * on its next twice-daily run.
+ */
+async function saveToSupabaseInbox(lead: CrmLead, c: CrmConfig): Promise<CrmResult> {
+  if (!c.url || !c.key || !c.apiToken) return { ok: false, reason: 'failed' };
+  try {
+    const res = await rpc(c, 'submit_lead', {
+      p_token: c.apiToken,
+      p_payload: {
+        ref: lead.ref,
+        kind: lead.callAtIso ? 'call' : 'project',
+        name: lead.name.slice(0, 120),
+        phone: lead.phone,
+        whatsapp: lead.whatsapp ?? '',
+        email: lead.email,
+        company: lead.company,
+        service: lead.service,
+        message: lead.message.slice(0, 4000),
+        source: lead.page.slice(0, 300),
+        contactPref: lead.contactPref ?? '',
+        callAtIso: lead.callAtIso ?? '',
+      },
+    });
+    // A refused token here means the inbox isn't set up yet: keep the lead queued, don't drop it.
+    return res.ok ? { ok: true } : { ok: false, reason: 'failed' };
+  } catch {
+    return { ok: false, reason: 'failed' };
+  }
+}
+
 export async function saveLead(lead: CrmLead, c: CrmConfig): Promise<CrmResult> {
-  if (usesCodeMindsetCrm(c)) return saveToCodeMindsetCrm(lead, c);
+  if (usesCodeMindsetCrm(c)) {
+    const r = await saveToCodeMindsetCrm(lead, c);
+    if (r.ok || r.reason === 'rejected') return r;
+    return saveToSupabaseInbox(lead, c);
+  }
   if (!crmConfigured(c)) return { ok: false, reason: 'not-configured' };
   try {
     const res = await rpc(c, 'submit_enquiry', {
