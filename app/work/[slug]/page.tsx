@@ -31,7 +31,12 @@ export async function generateMetadata({
   if (!p) return {};
   const meta = buildMetadata({
     title: fitTitle([`${p.name}: case study`, `${p.name} case study`, p.name]),
-    description: fitMeta([p.headline, p.summary]),
+    description: fitMeta([
+      p.headline,
+      p.summary,
+      p.challenge,
+      ...p.built.map((b) => (/[.!?]$/.test(b) ? b : `${b}.`)),
+    ]),
     path: `/work/${p.slug}/`,
     review: p.review,
     type: 'article',

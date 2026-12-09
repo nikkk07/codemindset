@@ -34,15 +34,31 @@ export function LumiRoot({ data }: { data: LumiData }) {
     };
   }, []);
 
-  // Fetch the chat window's code once the page is idle, so the first open is instant.
+  // Fetch the chat window's code ahead of the first tap, without competing with page load: as soon
+  // as a finger or pointer comes near a Lumi button, or a few quiet seconds after the page loaded.
   useEffect(() => {
+    let done = false;
     const warm = () => {
+      if (done) return;
+      done = true;
       void import('./LumiPanel');
     };
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
-    const id = w.requestIdleCallback ? w.requestIdleCallback(warm) : window.setTimeout(warm, 2500);
+    const near = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.('.lumi-fab, .action-bar__lumi')) warm();
+    };
+    const opts = { passive: true, capture: true } as const;
+    window.addEventListener('pointerover', near, opts);
+    window.addEventListener('touchstart', near, opts);
+    window.addEventListener('focusin', near, true);
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => number };
+    const later = () =>
+      w.requestIdleCallback ? w.requestIdleCallback(warm, { timeout: 4000 }) : warm();
+    const t = window.setTimeout(later, 6000);
     return () => {
-      if (!w.requestIdleCallback) clearTimeout(id);
+      clearTimeout(t);
+      window.removeEventListener('pointerover', near, opts);
+      window.removeEventListener('touchstart', near, opts);
+      window.removeEventListener('focusin', near, true);
     };
   }, []);
 
