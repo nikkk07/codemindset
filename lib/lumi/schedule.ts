@@ -1,13 +1,13 @@
 /**
  * Call-request times, in India time (IST, UTC+5:30, no daylight saving).
  * A picked time is a preference: the team confirms it on WhatsApp, so nothing here promises a slot.
- * Hours are a working default until the owner confirms them (see CALL_HOURS).
+ * Owner decision (9 Dec 2026): calls any day, any time (24 × 7).
  */
 export const CALL_HOURS = {
   /** 0 = Sunday … 6 = Saturday. */
-  days: [1, 2, 3, 4, 5, 6],
-  start: 10 * 60,
-  end: 19 * 60,
+  days: [0, 1, 2, 3, 4, 5, 6],
+  start: 0,
+  end: 24 * 60,
   stepMinutes: 30,
   /** Earliest slot is at least this far ahead. */
   leadMinutes: 60,

@@ -5,7 +5,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CalendarIcon, CheckIcon, CloseIcon } from '@/components/ui/Icons';
 import { ELAPSED_FIELD, HONEYPOT_FIELD } from '@/lib/enquiry/spam';
 import {
-  CALL_HOURS,
   MONTH_NAMES,
   WEEKDAY_NAMES,
   callDays,
@@ -78,27 +77,32 @@ export function Scheduler({
     label: MONTH_NAMES[x.month]!,
   }));
 
-  // Time wheels: hour, minutes, AM/PM. Only times that day has are enabled.
+  // Time wheels, like the iPhone: hour 1–12, minutes, AM/PM. Only times that day has are enabled.
   const open = new Set(d?.slots.map((x) => x.minutes) ?? []);
-  const hours: number[] = [];
-  for (let h = Math.floor(CALL_HOURS.start / 60); h * 60 < CALL_HOURS.end; h++) hours.push(h);
   const mins = [0, 30];
-  const hour = slot === null ? (hours[0] ?? 10) : Math.floor(slot / 60);
+  const hour = slot === null ? 10 : Math.floor(slot / 60);
   const minute = slot === null ? 0 : slot % 60;
+  const pm = hour >= 12;
+  const twelve = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; // display order, like iOS
+  const to24 = (h12: number, isPm: boolean) => (h12 % 12) + (isPm ? 12 : 0);
   const setTime = (h: number, mm: number) => {
     if (open.has(h * 60 + mm)) return setSlot(h * 60 + mm);
     const same = mins.map((x) => h * 60 + x).find((x) => open.has(x));
     if (same !== undefined) return setSlot(same);
     const all = [...open].sort((a, b) => a - b);
+    if (!all.length) return;
     setSlot(
       all.reduce((best, x) => (Math.abs(x - h * 60) < Math.abs(best - h * 60) ? x : best), all[0]!),
     );
   };
-  const hourItems = hours.map((h) => ({
-    key: String(h),
-    label: String(((h + 11) % 12) + 1),
-    disabled: !mins.some((x) => open.has(h * 60 + x)),
-  }));
+  const hourItems = twelve.map((h12) => {
+    const h = to24(h12, pm);
+    return {
+      key: String(h12),
+      label: String(h12),
+      disabled: !mins.some((x) => open.has(h * 60 + x)),
+    };
+  });
   const minItems = mins.map((x) => ({
     key: String(x),
     label: String(x).padStart(2, '0'),
@@ -296,8 +300,8 @@ export function Scheduler({
                   label="Hour"
                   width="34%"
                   items={hourItems}
-                  value={Math.max(0, hours.indexOf(hour))}
-                  onChange={(k) => setTime(hours[k]!, minute)}
+                  value={twelve.indexOf(hour % 12 === 0 ? 12 : hour % 12)}
+                  onChange={(k) => setTime(to24(twelve[k]!, pm), minute)}
                 />
                 <Wheel
                   label="Minutes"
@@ -310,12 +314,8 @@ export function Scheduler({
                   label="AM or PM"
                   width="33%"
                   items={ampm}
-                  value={hour < 12 ? 0 : 1}
-                  onChange={(k) => {
-                    const list = [...open].sort((a, b) => a - b);
-                    const pick = k === 0 ? list.find((x) => x < 720) : list.find((x) => x >= 720);
-                    if (pick !== undefined) setSlot(pick);
-                  }}
+                  value={pm ? 1 : 0}
+                  onChange={(k) => setTime(to24(hour % 12 === 0 ? 12 : hour % 12, k === 1), minute)}
                 />
               </div>
             ) : null}

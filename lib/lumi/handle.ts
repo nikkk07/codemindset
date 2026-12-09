@@ -2,6 +2,8 @@ import {
   LIMITS,
   SAFE,
   allowLinks,
+  asksForClientIdentity,
+  siteText,
   checkReply,
   contextBlock,
   detectLang,
@@ -64,6 +66,11 @@ export async function answer(
   const lang = detectLang(message);
 
   if (looksLikeInjection(message)) return safe('blocked', lang, 'guard');
+  if (asksForClientIdentity(message, siteText(k)))
+    return {
+      ...safe('confidential', lang, 'confidential', false),
+      links: allowLinks(k, ['/work/']),
+    };
 
   const history = readHistory(body.history);
   const query = [

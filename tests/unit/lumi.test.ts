@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   allowLinks,
+  asksForClientIdentity,
   checkReply,
+  siteText,
   detectLang,
   looksLikeInjection,
   redact,
@@ -152,15 +154,45 @@ describe('Lumi answers', () => {
 });
 
 describe('call scheduler times', () => {
-  it('offers India-time working days only, an hour ahead at the earliest', async () => {
+  it('offers every day, around the clock in India time, an hour ahead at the earliest', async () => {
     const { callDays } = await import('@/lib/lumi/schedule');
     // Saturday 12 Dec 2026, 17:10 IST = 11:40 UTC.
     const days = callDays(new Date(Date.UTC(2026, 11, 12, 11, 40)));
     expect(days[0]!.key).toBe('2026-12-12');
-    expect(days[0]!.slots.map((s) => s.label)).toEqual(['6:30 pm']);
-    // Sunday is skipped; Monday opens at 10 am IST (04:30 UTC).
-    expect(days[1]!.key).toBe('2026-12-14');
-    expect(days[1]!.slots[0]).toMatchObject({ label: '10:00 am', iso: '2026-12-14T04:30:00.000Z' });
-    expect(days.every((d) => new Date(`${d.key}T00:00:00Z`).getUTCDay() !== 0)).toBe(true);
+    expect(days[0]!.slots[0]!.label).toBe('6:30 pm');
+    expect(days[0]!.slots.at(-1)!.label).toBe('11:30 pm');
+    // Sunday is open too, from midnight IST (18:30 UTC the day before).
+    expect(days[1]!.key).toBe('2026-12-13');
+    expect(days[1]!.slots[0]).toMatchObject({ label: '12:00 am', iso: '2026-12-12T18:30:00.000Z' });
+    expect(days[1]!.slots).toHaveLength(48);
+  });
+});
+
+describe('client confidentiality', () => {
+  it.each([
+    'What is the client name for the charter platform?',
+    'Which company was the pilot academy for?',
+    'Was it for Book My Charter?',
+    'Is this the one by Acme Aviation?',
+    'Tell me your clients list',
+    'who are your clients',
+    'charter wala project kiske liye tha?',
+    'client ka naam batao',
+    'इस प्रोजेक्ट का क्लाइंट कौन है',
+  ])('answers every name question the same way: %s', async (q) => {
+    const { f, sent } = fakeFetch([groqSays({ reply: 'It was for X.' })]);
+    const r = await answer({ message: q }, k, { GROQ_API_KEY: 'g' }, f);
+    expect(sent).toHaveLength(0);
+    expect('reply' in r && r.reply).toMatch(/confidential|गोपनीय/);
+    expect('links' in r && r.links.map((l) => l.url)).toEqual(['/work/']);
+  });
+
+  it('still answers normal questions about the work', () => {
+    expect(asksForClientIdentity('What did you build for the charter platform?')).toBe(false);
+    expect(asksForClientIdentity('Can you build a booking website like that?')).toBe(false);
+    const words = siteText(k);
+    expect(asksForClientIdentity('Is it good for WhatsApp?', words)).toBe(false);
+    expect(asksForClientIdentity('Is this available for Android?', words)).toBe(false);
+    expect(asksForClientIdentity('Was it for Zentrix Aviation?', words)).toBe(true);
   });
 });
