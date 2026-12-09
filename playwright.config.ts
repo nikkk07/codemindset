@@ -20,7 +20,7 @@ export default defineConfig({
       // Tests run against the static build (out/) on Cloudflare's local runtime (wrangler dev), in
       // preview mode, with the enquiry Worker's email pointed at the local mock.
       command: [
-        `npx wrangler dev --port ${PORT} --ip 127.0.0.1`,
+        `node scripts/e2e-wrangler-config.mjs && npx wrangler dev -c wrangler.e2e.jsonc --port ${PORT} --ip 127.0.0.1`,
         '--var SITE_ENV:preview',
         '--var EMAIL_API_KEY:test-key',
         `--var EMAIL_API_URL:http://127.0.0.1:${MOCK_PORT}/emails`,

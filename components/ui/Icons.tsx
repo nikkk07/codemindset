@@ -36,6 +36,14 @@ export const PhoneIcon = make(
 export const ChatIcon = make(
   <path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z" />,
 );
+export const SendIcon = make(<path d="M12 19V5M5 12l7-7 7 7" />);
+export const CalendarIcon = make(
+  <>
+    <rect x="3" y="5" width="18" height="16" rx="3" />
+    <path d="M3 10h18M8 3v4M16 3v4" />
+  </>,
+);
+export const RefreshIcon = make(<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />);
 export const MailIcon = make(
   <>
     <rect x="3" y="5" width="18" height="14" rx="2" />

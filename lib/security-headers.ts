@@ -48,6 +48,8 @@ export function headersFile(siteEnv: SiteEnv): string {
     block('/*', securityHeaders(siteEnv)),
     // Fingerprinted build files never change: cache them for a year.
     block('/_next/static/*', [['Cache-Control', 'public, max-age=31536000, immutable']]),
+    // Lumi's knowledge file: public site content in one file, read by the Worker, not for search.
+    block('/_lumi/*', [['X-Robots-Tag', 'noindex, nofollow']]),
   ];
   if (siteEnv === 'production') {
     // Production is indexed only on the real domain. The workers.dev address and preview

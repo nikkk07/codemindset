@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { ActionBar } from '@/components/layout/ActionBar';
+import { LumiRoot } from '@/components/lumi/LumiRoot';
+import { getVisibleHubs, getVisibleProjects } from '@/lib/visibility';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { ScrollManager } from '@/components/layout/ScrollManager';
@@ -20,6 +22,7 @@ import './styles/calm.css';
 import './styles/premium.css';
 import './styles/apple.css';
 import './styles/experience.css';
+import './styles/lumi.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -50,6 +53,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <ActionBar />
+        <LumiRoot
+          data={{
+            services: getVisibleHubs().map((h) => ({ slug: h.slug, name: h.title })),
+            cases: getVisibleProjects().map((p) => ({
+              slug: p.slug,
+              name: p.name,
+              headline: p.headline,
+              industry: p.industry,
+            })),
+          }}
+        />
         <ScrollManager />
         <Reveal />
         <JsonLd data={graph(organizationJsonLd(), websiteJsonLd())} />

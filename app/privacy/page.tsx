@@ -16,7 +16,8 @@ export default function PrivacyPage() {
         <div className="prose">
           <p className="lead">
             This notice explains what personal data the {site.name} website collects, why, and the
-            choices you have. It applies to this website and the enquiry form.
+            choices you have. It applies to this website, its enquiry and call-request forms, and
+            Lumi, the AI assistant on this website.
           </p>
 
           <h2>Who we are</h2>
@@ -38,13 +39,21 @@ export default function PrivacyPage() {
               name, phone number and the service you need.
             </li>
             <li>
+              <strong>Call requests:</strong> your name, phone number, the day and time you prefer,
+              the topic and an optional note.
+            </li>
+            <li>
+              <strong>Messages you send to Lumi</strong> (see below).
+            </li>
+            <li>
               <strong>Technical data:</strong> our hosting provider processes standard request data
               such as IP address, browser type and pages requested, to deliver the website and
               protect it from abuse.
             </li>
             <li>
-              <strong>Usage statistics:</strong> aggregated, cookie-free statistics of page views.
-              This website does not use advertising or tracking cookies.
+              <strong>Usage statistics:</strong> aggregated, cookie-free statistics of page views:
+              the page, the referring site, the campaign source (if any) and the screen width. This
+              website does not use advertising or tracking cookies.
             </li>
           </ul>
 
@@ -62,10 +71,52 @@ export default function PrivacyPage() {
             separately agree to it.
           </p>
 
+          <h2 id="lumi">Lumi, our AI assistant</h2>
+          <p>
+            Lumi answers questions about our services using only the content published on this
+            website. It is an AI, so it can make mistakes; it never gives prices or quotations, and
+            the team confirms anything important.
+          </p>
+          <ul>
+            <li>
+              <strong>What is sent:</strong> your message and the last few messages of the same
+              chat. Before anything leaves our server, phone numbers and email addresses are removed
+              from the text. Please do not type other personal or confidential details.
+            </li>
+            <li>
+              <strong>Who processes it:</strong> to write an answer, your message is sent to one AI
+              provider at a time: Groq, Google (Gemini API) or Cloudflare (Workers AI). These
+              providers may process it outside India, including in the United States.
+            </li>
+            <li>
+              <strong>Google’s free tier:</strong> when Lumi uses the free tier of the Gemini API,
+              Google’s terms allow Google to use the messages it receives to improve its products,
+              and human reviewers may read them. This is one more reason the text is stripped of
+              phone numbers and emails first, and why you should not share personal details in the
+              chat.
+            </li>
+            <li>
+              <strong>What we keep:</strong> we do not store chat messages on our servers. Our logs
+              record only which provider answered and whether Lumi offered a call, never the text.
+              Your browser keeps the chat in this tab (session storage) so it survives a page
+              change; closing the tab deletes it, and “New chat” clears it at once.
+            </li>
+            <li>
+              <strong>Limits:</strong> to prevent abuse, the number of messages per internet address
+              is limited for a short time, using a counter that holds no message content.
+            </li>
+            <li>
+              <strong>Sending your chat to us:</strong> only if you choose “WhatsApp the team”,
+              which opens WhatsApp with a summary of your questions for you to review and send, or
+              “Schedule a call”, which sends the call-request details above.
+            </li>
+          </ul>
+
           <h2>Consent</h2>
           <p>
-            When you submit the enquiry form or the callback form, you consent to us using your
-            details for the purposes above. You can withdraw your consent at any time by emailing{' '}
+            When you submit the enquiry form, the callback form or a call request, or send a message
+            to Lumi, you consent to us using your details for the purposes above. You can withdraw
+            your consent at any time by emailing{' '}
             <a className="link" href={`mailto:${site.email}`}>
               {site.email}
             </a>
@@ -75,9 +126,10 @@ export default function PrivacyPage() {
           <h2>Who receives it</h2>
           <p>
             Your enquiry is read by the people at {site.name} who handle enquiries. It is processed
-            on our behalf by service providers: Cloudflare (website hosting and cookie-free page
-            statistics) and our email delivery provider. Some of these providers may process data
-            outside India.
+            on our behalf by service providers: Cloudflare (website hosting, cookie-free page
+            statistics and Workers AI), our CRM, which stores enquiries (its database is hosted by
+            Supabase) and runs the cookie-free page-view counter, our email delivery provider, and,
+            for Lumi only, Groq and Google. Some of these providers may process data outside India.
           </p>
           <p>
             {site.ownedBrands.socialScalex.name} is a {site.name}–owned brand. We share your enquiry
@@ -131,7 +183,7 @@ export default function PrivacyPage() {
 
           <h2>Changes to this notice</h2>
           <p>
-            We will update this page when our practices change. Last updated: 3 December 2026. See
+            We will update this page when our practices change. Last updated: 9 December 2026. See
             also our{' '}
             <Link href={corePages.terms.path} className="link">
               terms of use

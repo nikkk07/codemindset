@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && tsx scripts/write-headers.ts",
+    "build": "next build && tsx scripts/write-headers.ts && tsx scripts/write-lumi-knowledge.ts",
     "start": "wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "lint": "eslint .",

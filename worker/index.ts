@@ -8,8 +8,10 @@
  */
 import { backupCrm, flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
 import { processEnquiry } from '../lib/enquiry/handle';
+import { answer, type LumiEnv } from '../lib/lumi/handle';
+import type { Knowledge } from '../lib/lumi/knowledge';
 
-interface Env {
+interface Env extends LumiEnv {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
   ENQUIRY_QUEUE?: QueueKV;
   CRM_BACKUPS?: QueueKV;
@@ -57,6 +59,40 @@ const json = (data: unknown, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+/** Lumi's knowledge, read once per Worker instance from the static build. */
+let knowledge: Knowledge | null = null;
+async function loadKnowledge(env: Env, origin: string): Promise<Knowledge | null> {
+  if (knowledge) return knowledge;
+  const r = await env.ASSETS.fetch(new Request(`${origin}/_lumi/knowledge.json`)).catch(() => null);
+  if (!r || !r.ok) return null;
+  knowledge = (await r.json()) as Knowledge;
+  return knowledge;
+}
+
+/**
+ * A small per-visitor limit, kept in Cloudflare's free edge cache: 10 messages a minute and 80 a
+ * day per IP address. Approximate by design; it stops scripts, not real conversations.
+ */
+async function overLimit(ip: string): Promise<boolean> {
+  const cache = (caches as unknown as { default: Cache }).default;
+  const now = Date.now();
+  const windows: [string, number, number][] = [
+    [`m/${Math.floor(now / 60000)}`, 10, 70],
+    [`d/${new Date(now).toISOString().slice(0, 10)}`, 80, 86400],
+  ];
+  for (const [w, max, ttl] of windows) {
+    const key = new Request(`https://lumi-limit.internal/${encodeURIComponent(ip)}/${w}`);
+    const hit = await cache.match(key);
+    const count = hit ? Number(await hit.text()) || 0 : 0;
+    if (count >= max) return true;
+    await cache.put(
+      key,
+      new Response(String(count + 1), { headers: { 'cache-control': `max-age=${ttl}` } }),
+    );
+  }
+  return false;
+}
+
 const worker = {
   async fetch(request: Request, env: Env, ctx: { waitUntil: (p: Promise<unknown>) => void }) {
     const url = new URL(request.url);
@@ -79,6 +115,28 @@ const worker = {
       );
       if ((request.headers.get('accept') ?? '').includes('application/json')) return json(state);
       return noScriptReply(state);
+    }
+
+    if (url.pathname === '/api/lumi' || url.pathname === '/api/lumi/') {
+      if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      const origin = request.headers.get('origin');
+      if (!origin || origin !== url.origin) return json({ error: 'forbidden' }, 403);
+      if (Number(request.headers.get('content-length') ?? 0) > 8000)
+        return json({ error: 'too large' }, 413);
+      const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+      if (await overLimit(ip).catch(() => false)) return json({ error: 'slow down' }, 429);
+      let body: unknown;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: 'bad request' }, 400);
+      }
+      const k = await loadKnowledge(env, url.origin);
+      if (!k) return json({ error: 'unavailable' }, 503);
+      const out = await answer((body ?? {}) as Record<string, unknown>, k, env);
+      if ('error' in out) return json(out, 400);
+      console.log(`[lumi] via=${out.via} escalate=${out.escalate}`);
+      return json({ ...out, via: undefined });
     }
 
     if (url.pathname === '/indexnow-key.txt') {
