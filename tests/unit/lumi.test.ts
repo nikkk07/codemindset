@@ -36,6 +36,9 @@ describe('Lumi knowledge', () => {
     expect(all).not.toMatch(/Nikhil|8077727669|80777/);
     expect(k.chunks.length).toBeGreaterThan(20);
     expect(k.services.map((s) => s.slug)).toContain('website-development');
+    expect(k.pages.find((p) => p.url === '/services/website-development/')?.title).toMatch(
+      /^Website/,
+    );
   });
   it('finds the right page for plain and Hinglish questions', () => {
     expect(retrieve(k, 'I need a website for my clinic')[0]?.url).toMatch(/website/);

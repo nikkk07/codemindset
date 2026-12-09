@@ -54,7 +54,8 @@ export function buildKnowledge(env?: NodeJS.ProcessEnv): Knowledge {
   const pages = new Map<string, string>();
   const add = (id: string, title: string, url: string, text: string) => {
     chunks.push({ id, title, url, text: clean(text) });
-    pages.set(url, title);
+    // The first chunk of a page names it (the page title, not a section of it).
+    if (!pages.has(url)) pages.set(url, title);
   };
 
   const hubs = getVisibleHubs(env);
