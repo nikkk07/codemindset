@@ -1,3 +1,4 @@
+import type { IconName } from '@/content/types';
 import { getVisibleHubs } from '@/lib/visibility';
 import { CONTACT_PREFS, NOT_SURE_SERVICE, TIMEFRAMES } from './schema';
 
@@ -7,6 +8,8 @@ export interface Option {
   hint?: string;
   /** Shown by default. The rest stay accepted (for links like ?service=custom-software) but hidden. */
   primary?: boolean;
+  /** Icon shown in the service picker. */
+  icon?: IconName;
 }
 
 /** One- or two-word labels: quick to scan, nothing to decode. */
@@ -39,7 +42,15 @@ export function getServiceOptions(env?: NodeJS.ProcessEnv): Option[] {
   const primary = PRIMARY.flatMap((slug) => {
     const h = visible.find((x) => x.slug === slug);
     return h
-      ? [{ value: h.slug, label: short(h.slug, h.plainTitle), hint: h.title, primary: true }]
+      ? [
+          {
+            value: h.slug,
+            label: short(h.slug, h.plainTitle),
+            hint: h.title,
+            primary: true,
+            icon: h.icon,
+          },
+        ]
       : [];
   });
   const help = visible.find((h) => h.slug === 'technical-assessment');
@@ -49,12 +60,14 @@ export function getServiceOptions(env?: NodeJS.ProcessEnv): Option[] {
         label: 'Not sure yet',
         hint: 'We’ll help work it out',
         primary: true,
+        icon: 'spark' as IconName,
       }
     : {
         value: NOT_SURE_SERVICE,
         label: 'Not sure yet',
         hint: 'We’ll help work it out',
         primary: true,
+        icon: 'spark' as IconName,
       };
   const rest = visible
     .filter((h) => !PRIMARY.includes(h.slug) && h.slug !== 'technical-assessment')
@@ -63,6 +76,7 @@ export function getServiceOptions(env?: NodeJS.ProcessEnv): Option[] {
       label: short(h.slug, h.plainTitle),
       hint: h.title,
       primary: false,
+      icon: h.icon,
     }));
   return [...primary, other, ...rest];
 }

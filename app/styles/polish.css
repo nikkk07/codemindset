@@ -1,0 +1,511 @@
+/* =========================================================================================
+   Polish (Dec 2026): hover-only case cards with a window frame, the dark closing panel,
+   floating-label fields, the service picker, and alignment fixes. Loaded last.
+   ========================================================================================= */
+
+/* ---------- Case cards: smooth, hover-only turn ---------- */
+.case-card,
+.case-card:hover {
+  transition: none !important;
+}
+.flip__inner {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+/* Safari leaks children through a hidden back face unless each face has its own 3D transform. */
+.flip__front {
+  transform: rotateY(0deg) translateZ(1px);
+}
+.flip__back {
+  transform: rotateY(180deg) translateZ(1px);
+}
+.flip__face,
+.case-card:hover .flip__front {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05);
+  transition: none;
+}
+.flip__face * {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* Nothing else moves inside a turning card: one transform, one layer. */
+.case-card:hover .case-card__visual .case-thumb,
+.case-card:hover .case-card__visual .cv {
+  transform: none;
+}
+.flip[data-flipped] .flip__inner,
+.flip:focus-within .flip__inner {
+  transform: rotateY(180deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .flip:hover .flip__inner {
+    transform: rotateY(180deg);
+    /* A short pause, so passing the pointer across a card doesn't spin it. */
+    transition-delay: 70ms;
+  }
+}
+/* Only the face that's showing takes the pointer. */
+.flip .flip__back {
+  pointer-events: none;
+}
+.flip[data-flipped] .flip__back,
+.flip:focus-within .flip__back {
+  pointer-events: auto;
+}
+.flip[data-flipped] .flip__front,
+.flip:focus-within .flip__front {
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .flip:hover .flip__back {
+    pointer-events: auto;
+  }
+  .flip:hover .flip__front {
+    pointer-events: none;
+  }
+}
+.flip__hit {
+  display: block;
+}
+.flip__more {
+  flex: none;
+  margin-top: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip__inner,
+  .flip[data-flipped] .flip__inner,
+  .flip:focus-within .flip__inner,
+  .flip:hover .flip__inner {
+    transform: none !important;
+    transition: none;
+  }
+  .flip__front,
+  .flip__back {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+  .flip__back {
+    opacity: 0;
+  }
+  .flip:is([data-flipped], :focus-within, :hover) .flip__back {
+    opacity: 1;
+  }
+  .flip:is([data-flipped], :focus-within, :hover) .flip__front {
+    opacity: 0;
+  }
+}
+
+/* ---------- Window frame on case images ----------
+   From Uiverse.io by EmmaxPlay - https://uiverse.io/EmmaxPlay/itchy-bobcat-50
+   MIT License, Copyright (c) EmmaxPlay
+   Scoped as .uv-window*; sized to the card instead of a fixed 190 x 254 px. */
+.uv-window {
+  position: absolute;
+  z-index: 1;
+  inset: 16px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #f8fbfe;
+  box-shadow: 0 18px 36px -18px rgb(76 29 149 / 0.45);
+}
+.uv-window__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 9px;
+}
+.uv-window__circle {
+  padding: 0 4px;
+  line-height: 0;
+}
+.uv-window__box {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  padding: 1px;
+  border-radius: 50%;
+}
+.uv-window__box--red {
+  background-color: #ff605c;
+}
+.uv-window__box--yellow {
+  background-color: #ffbd44;
+}
+.uv-window__box--green {
+  background-color: #00ca4e;
+}
+.uv-window__content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.case-card__visual .uv-window .case-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.uv-window .case-card__lock {
+  bottom: 10px;
+  left: 10px;
+}
+
+/* ---------- Equal cards in a row ---------- */
+.case-grid {
+  align-items: stretch;
+}
+.case-grid > *,
+.case-card,
+.flip,
+.flip__inner {
+  height: 100%;
+}
+.case-card__headline {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* ---------- Closing panel: dark violet, readable again ---------- */
+.final,
+.final.final--brand {
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgb(167 139 250 / 0.35), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgb(99 102 241 / 0.3), transparent 60%),
+    linear-gradient(150deg, #2e1065, #4c1d95 55%, #5b21b6);
+  color: #fff;
+}
+.final .final__copy h2,
+.final .final__copy > p,
+.final .final__links a,
+.final .final__links a:hover {
+  color: #fff;
+}
+.final .final__copy > p {
+  color: rgb(237 233 254 / 0.85);
+  opacity: 1;
+}
+.final .final__links span {
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+.final .final__links a:hover span {
+  background: rgb(255 255 255 / 0.2);
+}
+.final .callback {
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.55);
+}
+
+/* ---------- Floating-label fields ---------- */
+.field--float {
+  position: relative;
+  gap: 6px;
+}
+.field--float .field__control {
+  min-height: 58px;
+  padding: 24px 44px 8px 16px;
+  border: 1.5px solid #e4e1ee;
+  border-radius: 14px;
+  background: #faf9fd;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.field--float .field__control:hover {
+  border-color: #cfc3f5;
+  background: #fff;
+}
+.field--float .field__control:focus,
+.field--float .field__control:focus-visible {
+  border-color: #7c3aed;
+  background: #fff;
+  outline: 0;
+  box-shadow: 0 0 0 4px rgb(124 58 237 / 0.14);
+}
+.field--float .field__label {
+  position: absolute;
+  top: 18px;
+  left: 17px;
+  max-width: calc(100% - 60px);
+  overflow: hidden;
+  color: #6e6e73;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease;
+}
+.field--float .field__control:focus ~ .field__label,
+.field--float .field__control:not(:placeholder-shown) ~ .field__label,
+.field--float.is-filled .field__label,
+.field--float select ~ .field__label {
+  color: #6d28d9;
+  font-weight: 600;
+  transform: translateY(-11px) scale(0.78);
+}
+.field--float .field__ok {
+  position: absolute;
+  top: 19px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.field--float .field__ok svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.field--float
+  .field__control:not(:placeholder-shown):valid:not([aria-invalid='true'])
+  ~ .field__ok {
+  opacity: 1;
+  transform: none;
+}
+.field--float .field__control[aria-invalid='true'] {
+  border-color: var(--error, #b91c1c);
+  background: #fff7f7;
+}
+/* +91 sits inside the phone field until a country code is typed. */
+.field--phone .field__prefix {
+  position: absolute;
+  top: 25px;
+  left: 16px;
+  color: #1d1d1f;
+  font-size: 16px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+.field--phone.has-prefix .field__prefix {
+  opacity: 0;
+}
+.field--phone.has-prefix .field__control:focus ~ .field__prefix,
+.field--phone.has-prefix .field__control:not(:placeholder-shown) ~ .field__prefix {
+  opacity: 1;
+}
+.field--phone.has-prefix .field__control:focus,
+.field--phone.has-prefix .field__control:not(:placeholder-shown) {
+  padding-left: 50px;
+}
+.field--phone .field__prefix {
+  z-index: 1;
+}
+
+/* ---------- Service picker ---------- */
+.field--select select.field__control {
+  padding-top: 22px;
+  appearance: none;
+}
+.sel__button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.field--float .sel__button {
+  padding-right: 16px;
+}
+.sel__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sel__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #ede9fe;
+  color: #6d28d9;
+}
+.sel__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.sel__chev {
+  display: grid;
+  color: #6d28d9;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sel__chev svg {
+  width: 18px;
+  height: 18px;
+}
+.field--select[data-open] .sel__chev {
+  transform: rotate(180deg);
+}
+.sel__list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: min(360px, 55vh);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid rgb(0 0 0 / 0.06);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.96);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    0 30px 60px -20px rgb(46 16 101 / 0.35),
+    0 8px 20px -10px rgb(0 0 0 / 0.15);
+  transform-origin: top center;
+  animation: sel-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sel__list[hidden] {
+  display: none;
+}
+@keyframes sel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.sel__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  animation: sel-item 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 22ms);
+}
+@keyframes sel-item {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.sel__option.is-active {
+  background: #f5f3ff;
+}
+.sel__option[aria-selected='true'] .sel__icon {
+  background: #7c3aed;
+  color: #fff;
+}
+.sel__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.sel__text b {
+  color: #1d1d1f;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.sel__text small {
+  overflow: hidden;
+  color: #6e6e73;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sel__check {
+  display: grid;
+  color: #7c3aed;
+}
+.sel__check svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sel__list,
+  .sel__option {
+    animation: none;
+  }
+  .field--float .field__label,
+  .sel__chev {
+    transition: none;
+  }
+}
+
+/* ---------- Callback card ---------- */
+.callback .btn {
+  min-height: 54px;
+  border-radius: 14px;
+}
+
+/* ---------- Solutions menu: even rows, one-line titles ---------- */
+.svc-menu__big {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+.svc-menu .svc-menu__item {
+  height: 100%;
+}
+@media (min-width: 1024px) {
+  .svc-menu .svc-menu__item strong {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Section bar: solid, so nothing shows through ---------- */
+.sv-nav {
+  background: rgb(255 255 255 / 0.97);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  backdrop-filter: saturate(1.8) blur(20px);
+}
+.sv section[id] {
+  scroll-margin-top: calc(var(--header-h) + 72px);
+}
+.field--select[data-up] .sel__list {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: bottom center;
+}
+/* While the list is open, its section sits above the next one (the footer) so nothing covers it. */
+section:has(.field--select[data-open]),
+.final:has(.field--select[data-open]),
+.callback:has(.field--select[data-open]) {
+  position: relative;
+  z-index: 29;
+  /* content-visibility: auto on sections clips paint to the section box. */
+  content-visibility: visible;
+}
+
+/* A floated label is scaled down, so it may use more of the width before it ellipsises. */
+.field--float .field__control:focus ~ .field__label,
+.field--float .field__control:not(:placeholder-shown) ~ .field__label,
+.field--float.is-filled .field__label {
+  max-width: calc((100% - 60px) / 0.78);
+}

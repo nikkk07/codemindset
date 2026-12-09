@@ -23,6 +23,7 @@ import './styles/premium.css';
 import './styles/apple.css';
 import './styles/experience.css';
 import './styles/lumi.css';
+import './styles/polish.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

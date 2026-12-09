@@ -113,12 +113,37 @@ test.describe('Lumi API', () => {
   });
 });
 
-test('case cards flip to Before and After', async ({ page }) => {
+test('case cards turn on hover (no button) and by keyboard focus', async ({ page }) => {
   await page.goto('/work/');
   const card = page.locator('.proj').first();
-  await card.getByRole('button', { name: /show before and after/ }).click();
-  await expect(card.getByText('Before', { exact: true })).toBeVisible();
+  await expect(card.getByRole('button')).toHaveCount(0);
+  const inner = card.locator('.flip__inner');
+  const angle = () =>
+    inner.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m11);
+  expect(await angle()).toBeCloseTo(1);
+  await card.hover();
+  await expect.poll(angle).toBeLessThan(-0.99);
   await expect(card.getByRole('link', { name: /Read the full story/ })).toBeVisible();
-  await card.getByRole('button', { name: /show the front again/ }).click();
-  await expect(card.getByRole('button', { name: /show before and after/ })).toBeFocused();
+  await page.mouse.move(0, 0);
+  await expect.poll(angle).toBeGreaterThan(0.99);
+  await card.getByRole('link', { name: /Read the full story/ }).focus();
+  await expect.poll(angle).toBeLessThan(-0.99);
+});
+
+test('on touch screens a case card turns by itself in the middle of the screen', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await ctx.newPage();
+  await page.goto('/work/');
+  const card = page.locator('.proj .flip').first();
+  await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect(card).toHaveAttribute('data-flipped', 'true');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(card).not.toHaveAttribute('data-flipped', 'true');
+  await ctx.close();
 });

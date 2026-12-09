@@ -64,9 +64,9 @@ test.describe('desktop', () => {
     // Every story has its own page, and the filter narrows the gallery.
     await page.getByRole('button', { name: /AI & automation/ }).click();
     await expect(page.locator('[data-cat="website"]').first()).toBeHidden();
-    // Cards flip on tap to Before / After, with the link to the full story on the back.
+    // Cards turn on hover to Before / After, with the link to the full story on the back.
     const card = page.locator('[data-cat="ai"]').first();
-    await card.getByRole('button', { name: /show before and after/ }).click();
+    await card.hover();
     await card.getByRole('link', { name: /Read the full story/ }).click();
     await expect(page).toHaveURL(/\/work\/[a-z-]+\/$/);
     await expect(page.getByRole('heading', { name: 'What changed?' })).toBeVisible();

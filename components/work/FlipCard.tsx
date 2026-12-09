@@ -17,41 +17,67 @@ export interface FlipCardProps {
 }
 
 /**
- * A case story that flips on tap: the front shows what it is, the back shows Before (the problem)
- * and After (what was built and the measured results), with the link to the full story.
+ * A case story that turns to show Before (the problem) and After (what was built and the measured
+ * results), with the link to the full story. No button: with a mouse it turns on hover; on phones
+ * and tablets (no hover) it turns by itself while it sits in the middle of the screen, and turns
+ * back as it scrolls away. Keyboard users turn it by tabbing to "Read the full story".
  * Front and back share one grid cell, so the card never changes height. Motion-sensitive visitors
  * get a crossfade instead of the 3D turn.
  */
 export function FlipCard(p: FlipCardProps) {
-  const [flipped, setFlipped] = useState(false);
-  const front = useRef<HTMLButtonElement>(null);
-  const more = useRef<HTMLAnchorElement>(null);
-  const touched = useRef(false);
-  // Keyboard and screen-reader users land on the side that just turned to face them.
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
   useEffect(() => {
-    if (!touched.current) return;
-    (flipped ? more : front).current?.focus({ preventScroll: true });
-  }, [flipped]);
-  const turn = (v: boolean) => {
-    touched.current = true;
-    setFlipped(v);
-  };
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const touch = window.matchMedia('(hover: none)');
+    let io: IntersectionObserver | null = null;
+    const start = () => {
+      io?.disconnect();
+      io = null;
+      setInView(false);
+      if (!touch.matches) return;
+      // The middle band of the screen: the card turns while it crosses it.
+      io = new IntersectionObserver(([e]) => setInView(!!e?.isIntersecting), {
+        rootMargin: '-38% 0px -38% 0px',
+      });
+      io.observe(el);
+    };
+    start();
+    touch.addEventListener('change', start);
+    return () => {
+      io?.disconnect();
+      touch.removeEventListener('change', start);
+    };
+  }, []);
+
   return (
-    <div className="flip" data-flipped={flipped || undefined}>
+    <div className="flip" ref={ref} data-flipped={inView || undefined}>
       <div className="flip__inner">
-        <div className="flip__face flip__front" aria-hidden={flipped}>
-          <button
-            type="button"
-            className="flip__hit"
-            aria-label={`${p.name}: show before and after`}
-            aria-pressed={flipped}
-            tabIndex={flipped ? -1 : 0}
-            ref={front}
-            onClick={() => turn(true)}
-          />
+        <div className="flip__face flip__front">
+          {/* Pointer and touch only; keyboard users reach the story from the back face. */}
+          <Link href={p.href} className="flip__hit" tabIndex={-1} aria-hidden="true" />
           <div className="case-card__visual">
-            {p.visual}
-            {p.confidential ? <span className="case-card__lock">Name withheld</span> : null}
+            {/* From Uiverse.io by EmmaxPlay - https://uiverse.io/EmmaxPlay/itchy-bobcat-50
+                MIT License, Copyright (c) EmmaxPlay */}
+            <div className="uv-window">
+              <div className="uv-window__tools" aria-hidden="true">
+                <div className="uv-window__circle">
+                  <span className="uv-window__box uv-window__box--red" />
+                </div>
+                <div className="uv-window__circle">
+                  <span className="uv-window__box uv-window__box--yellow" />
+                </div>
+                <div className="uv-window__circle">
+                  <span className="uv-window__box uv-window__box--green" />
+                </div>
+              </div>
+              <div className="uv-window__content">
+                {p.visual}
+                {p.confidential ? <span className="case-card__lock">Name withheld</span> : null}
+              </div>
+            </div>
           </div>
           <div className="case-card__body">
             <p className="proj__meta">{p.meta}</p>
@@ -62,13 +88,10 @@ export function FlipCard(p: FlipCardProps) {
                 <b>{p.after[0].value}</b> {p.after[0].label}
               </p>
             ) : null}
-            <span className="flip__hint" aria-hidden="true">
-              <i>↻</i> Tap for before &amp; after
-            </span>
           </div>
         </div>
 
-        <div className="flip__face flip__back" aria-hidden={!flipped}>
+        <div className="flip__face flip__back">
           <div className="flip__half flip__half--before">
             <p className="flip__tag">Before</p>
             <p className="flip__text">{p.before}</p>
@@ -89,20 +112,10 @@ export function FlipCard(p: FlipCardProps) {
               <p className="flip__text flip__text--small">{p.built.slice(0, 2).join(' · ')}</p>
             ) : null}
           </div>
-          <div className="flip__actions">
-            <Link href={p.href} ref={more} className="flip__more" tabIndex={flipped ? 0 : -1}>
-              Read the full story <span aria-hidden="true">›</span>
-            </Link>
-            <button
-              type="button"
-              className="flip__back-btn"
-              aria-label={`${p.name}: show the front again`}
-              tabIndex={flipped ? 0 : -1}
-              onClick={() => turn(false)}
-            >
-              ↺
-            </button>
-          </div>
+          <Link href={p.href} className="flip__more">
+            Read the full story<span className="sr-only">: {p.name}</span>{' '}
+            <span aria-hidden="true">›</span>
+          </Link>
         </div>
       </div>
     </div>

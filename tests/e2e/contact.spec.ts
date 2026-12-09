@@ -120,7 +120,11 @@ test.describe('callback form (home page)', () => {
     const form = page.getByTestId('callback-form');
     await form.getByLabel('Your name').fill('Ravi Kumar');
     await form.getByLabel('Phone or WhatsApp number').fill('+91 98765 43210');
-    await form.getByLabel('What can we build for you?').selectOption({ label: 'Mobile app' });
+    await form.getByRole('combobox', { name: /What can we build for you/ }).click();
+    await form.getByRole('option', { name: /Mobile app/ }).click();
+    await expect(form.getByRole('combobox', { name: /What can we build for you/ })).toContainText(
+      'Mobile app',
+    );
     await form.getByRole('button', { name: 'Request a callback' }).click();
     await expect(page.getByTestId('callback-success')).toBeVisible();
   });
