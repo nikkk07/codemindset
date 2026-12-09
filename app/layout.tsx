@@ -76,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             data-cf-beacon={JSON.stringify({ token: site.analytics.cloudflareToken })}
           />
         ) : null}
-        {isProduction() ? <CrmBeacon /> : null}
+        <CrmBeacon beacon={isProduction()} />
       </body>
     </html>
   );

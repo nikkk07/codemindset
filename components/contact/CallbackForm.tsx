@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { submitEnquiry } from '@/lib/enquiry/client';
+import { ChatConsent } from './ChatConsent';
 import { ContactLink } from '@/components/ui/ContactLink';
 import { CheckIcon } from '@/components/ui/Icons';
 import { callHref, whatsappHref } from '@/lib/contact';
@@ -196,6 +197,7 @@ export function CallbackForm({
         invalid={!!errors.service}
       />
       {errors.service ? <span className="field__error">{errors.service}</span> : null}
+      <ChatConsent />
       <button type="submit" className="btn btn--primary btn--lg" disabled={pending}>
         {pending ? 'Sending…' : 'Request a callback'}
       </button>

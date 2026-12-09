@@ -59,6 +59,8 @@ export function composeEnquiryEmail(
         ['Needs', e.serviceLabel],
         ['Has today', e.existing.length ? e.existing.join(', ') : '—'],
         ['Timing', e.timeframeLabel || '—'],
+        ['Budget', e.budget || '—'],
+        ['City / state', e.location || '—'],
         ['Sent from', e.source || '—'],
       ];
   const subject = headerSafe(

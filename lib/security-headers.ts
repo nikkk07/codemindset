@@ -15,7 +15,7 @@ export function securityHeaders(siteEnv: SiteEnv): [string, string][] {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     // The Social ScaleX CRM's cookie-free page-view counter, and Web Analytics.
-    "connect-src 'self' https://crm.socialscalex.in https://cloudflareinsights.com",
+    "connect-src 'self' https://cloudflareinsights.com",
     "frame-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",

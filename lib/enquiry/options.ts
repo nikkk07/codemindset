@@ -1,6 +1,6 @@
 import type { IconName } from '@/content/types';
 import { getVisibleHubs } from '@/lib/visibility';
-import { CONTACT_PREFS, NOT_SURE_SERVICE, TIMEFRAMES } from './schema';
+import { BUDGETS, CONTACT_PREFS, EXISTING, NOT_SURE_SERVICE, TIMEFRAMES } from './schema';
 
 export interface Option {
   value: string;
@@ -90,3 +90,8 @@ export const timeframeLabel = (value: string) =>
   TIMEFRAMES.find((t) => t.value === value)?.label ?? '';
 export const contactPrefLabel = (value: string) =>
   CONTACT_PREFS.find((c) => c.value === value)?.label ?? '';
+
+export const budgetLabel = (value: string) => BUDGETS.find((b) => b.value === value)?.label ?? '';
+
+export const existingLabels = (values: string[]) =>
+  values.map((v) => EXISTING.find((x) => x.value === v)?.label ?? '').filter(Boolean);

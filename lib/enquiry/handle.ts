@@ -1,9 +1,25 @@
 import { crmConfigured, queueLead, readCrmConfig, saveLead, type QueueKV } from './crm';
 import { composeEnquiryEmail, deliverEnquiry, readMailerConfig } from './mailer';
-import { contactPrefLabel, getServiceOptions, labelFor, timeframeLabel } from './options';
+import {
+  budgetLabel,
+  contactPrefLabel,
+  existingLabels,
+  getServiceOptions,
+  labelFor,
+  timeframeLabel,
+} from './options';
 import { readEnquiry, validateEnquiry } from './schema';
 import { checkSpam } from './spam';
 import type { EnquiryState } from './state';
+
+/** Browser-supplied JSON: parsed defensively; the CRM checks every field again. */
+const parseJson = (v: string | undefined): unknown => {
+  try {
+    return v ? (JSON.parse(v) as unknown) : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 /**
  * Validates, spam-checks and delivers one enquiry — into the CRM and by email (the 3-step project form or the quick callback
@@ -43,12 +59,21 @@ export async function processEnquiry(
     email: input.email,
     company: input.company,
     service: input.service ? labelFor(serviceOptions, input.service).replace(/\s*\(.*\)$/, '') : '',
-    message: email.text,
+    message: input.kind === 'callback' ? '' : input.message,
     page: input.source,
     ref: `web-${crypto.randomUUID()}`,
     whatsapp: input.onWhatsapp === 'no' ? input.whatsapp : '',
     contactPref: input.contactPref,
     callAtIso: input.callAtIso,
+    form: input.form === 'call' ? 'call' : input.kind,
+    details: {
+      timeframe: timeframeLabel(input.timeframe),
+      budget: budgetLabel(input.budget ?? ''),
+      location: input.location ?? '',
+      existing: existingLabels(input.existing),
+    },
+    attribution: parseJson(input.ctx),
+    lumiChat: parseJson(input.lumiChat),
   };
 
   // Save to the CRM and send the email at the same time; either one reaching us is a success.

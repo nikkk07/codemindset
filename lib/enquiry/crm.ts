@@ -29,7 +29,35 @@ export interface CrmLead {
   contactPref?: string;
   /** A call request's chosen time (ISO, UTC). */
   callAtIso?: string;
+  /** Which form: project, callback or call (Lumi's scheduler). */
+  form?: string;
+  /** Optional answers: timeframe, budget, location, what they use now. */
+  details?: Record<string, unknown>;
+  /** Visit context from the browser: first/this visit source, device, pages. */
+  attribution?: unknown;
+  /** The Lumi chat, when the visitor chose to attach it. */
+  lumiChat?: unknown;
 }
+
+/** The fields both delivery routes send, so the CRM gets the same lead either way. */
+const leadBody = (lead: CrmLead) => ({
+  ref: lead.ref,
+  kind: lead.callAtIso ? 'call' : 'project',
+  name: lead.name.slice(0, 120),
+  phone: lead.phone,
+  whatsapp: lead.whatsapp ?? '',
+  email: lead.email,
+  company: lead.company,
+  service: lead.service,
+  message: lead.message.slice(0, 4000),
+  source: lead.page.slice(0, 300),
+  contactPref: lead.contactPref ?? '',
+  callAtIso: lead.callAtIso ?? '',
+  form: lead.form ?? '',
+  details: lead.details ?? {},
+  attribution: lead.attribution ?? {},
+  lumiChat: lead.lumiChat ?? [],
+});
 
 export type CrmResult =
   { ok: true } | { ok: false; reason: 'not-configured' | 'rejected' | 'failed' };
@@ -57,19 +85,7 @@ async function saveToCodeMindsetCrm(lead: CrmLead, c: CrmConfig): Promise<CrmRes
     const res = await fetch(`${c.apiUrl}/api/v1/leads`, {
       method: 'POST',
       headers: { authorization: `Bearer ${c.apiToken}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        ref: lead.ref,
-        name: lead.name.slice(0, 120),
-        phone: lead.phone,
-        whatsapp: lead.whatsapp ?? '',
-        email: lead.email,
-        company: lead.company,
-        service: lead.service,
-        message: lead.message.slice(0, 4000),
-        source: lead.page.slice(0, 300),
-        contactPref: lead.contactPref ?? '',
-        callAtIso: lead.callAtIso ?? '',
-      }),
+      body: JSON.stringify(leadBody(lead)),
       signal: AbortSignal.timeout(6000),
     });
     if (res.ok) return { ok: true };
@@ -98,20 +114,7 @@ async function saveToSupabaseInbox(lead: CrmLead, c: CrmConfig): Promise<CrmResu
   try {
     const res = await rpc(c, 'submit_lead', {
       p_token: c.apiToken,
-      p_payload: {
-        ref: lead.ref,
-        kind: lead.callAtIso ? 'call' : 'project',
-        name: lead.name.slice(0, 120),
-        phone: lead.phone,
-        whatsapp: lead.whatsapp ?? '',
-        email: lead.email,
-        company: lead.company,
-        service: lead.service,
-        message: lead.message.slice(0, 4000),
-        source: lead.page.slice(0, 300),
-        contactPref: lead.contactPref ?? '',
-        callAtIso: lead.callAtIso ?? '',
-      },
+      p_payload: leadBody(lead),
     });
     // A refused token here means the inbox isn't set up yet: keep the lead queued, don't drop it.
     return res.ok ? { ok: true } : { ok: false, reason: 'failed' };

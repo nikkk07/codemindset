@@ -6,6 +6,7 @@
  * wrangler.jsonc → assets.run_worker_first: the enquiry form and the IndexNow key — plus one
  * hourly job that retries any enquiry the CRM couldn't take and keeps the CRM database awake.
  */
+import { BOT_UA } from '../lib/crm-collect';
 import { backupCrm, flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
 import { processEnquiry } from '../lib/enquiry/handle';
 import { answer, type LumiEnv } from '../lib/lumi/handle';
@@ -103,6 +104,32 @@ async function overLimit(ip: string): Promise<boolean> {
 const worker = {
   async fetch(request: Request, env: Env, ctx: { waitUntil: (p: Promise<unknown>) => void }) {
     const url = new URL(request.url);
+
+    // Cookie-free page-view counter: checked here, then counted in the CodeMindset CRM.
+    if (url.pathname === '/api/collect') {
+      if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      const origin = request.headers.get('origin');
+      if (origin && origin !== url.origin) return new Response(null, { status: 204 });
+      if (Number(request.headers.get('content-length') ?? 0) > 2000)
+        return new Response(null, { status: 204 });
+      const ua = request.headers.get('user-agent') ?? '';
+      const crm = crmEnv(env);
+      if (crm.CRM_URL && crm.CRM_TOKEN && ua && !BOT_UA.test(ua)) {
+        const text = await request.text().catch(() => '');
+        ctx.waitUntil(
+          fetch(`${crm.CRM_URL.replace(/\/+$/, '')}/api/v1/collect`, {
+            method: 'POST',
+            headers: {
+              authorization: `Bearer ${crm.CRM_TOKEN}`,
+              'content-type': 'application/json',
+            },
+            body: text.slice(0, 2000),
+            signal: AbortSignal.timeout(5000),
+          }).catch(() => undefined),
+        );
+      }
+      return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+    }
 
     if (url.pathname === '/api/enquiry' || url.pathname === '/api/enquiry/') {
       if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);

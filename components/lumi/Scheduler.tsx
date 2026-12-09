@@ -1,5 +1,7 @@
 'use client';
 
+import { addContext } from '@/lib/visit';
+import { ChatConsent } from '@/components/contact/ChatConsent';
 import { onNameInput, onPhoneInput } from '@/lib/enquiry/input';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -161,6 +163,8 @@ export function Scheduler({
       `Call request. Preferred time: ${slotSummary(d, slot)}.\n${fd.get('note') ?? ''}`.trim(),
     );
     fd.set('source', `${location.pathname} (call scheduler)`);
+    fd.set('form', 'call');
+    addContext(fd);
     const iso = d.slots.find((x) => x.minutes === slot)?.iso;
     if (iso) fd.set('callAtIso', iso);
     fd.set(ELAPSED_FIELD, String(Date.now() - opened.current));
@@ -364,6 +368,7 @@ export function Scheduler({
                   Anything we should know? <span>(optional)</span>
                   <textarea name="note" rows={2} maxLength={500} />
                 </label>
+                <ChatConsent />
                 <input
                   type="text"
                   name={HONEYPOT_FIELD}

@@ -55,6 +55,13 @@ export default function PrivacyPage() {
               the page, the referring site, the campaign source (if any) and the screen width. This
               website does not use advertising or tracking cookies.
             </li>
+            <li>
+              <strong>How you found us:</strong> your browser keeps the first page you visited, the
+              site that referred you and any campaign tags for up to 90 days (local storage, not a
+              cookie), plus the device type and pages viewed in this visit. Nothing is sent until
+              you send an enquiry; it then goes with your enquiry so we know which page or search
+              brought you.
+            </li>
           </ul>
 
           <h2>Why we use it</h2>
@@ -96,10 +103,13 @@ export default function PrivacyPage() {
               chat.
             </li>
             <li>
-              <strong>What we keep:</strong> we do not store chat messages on our servers. Our logs
-              record only which provider answered and whether Lumi offered a call, never the text.
-              Your browser keeps the chat in this tab (session storage) so it survives a page
-              change; closing the tab deletes it, and “New chat” clears it at once.
+              <strong>What we keep:</strong> we do not store chat messages on our servers while you
+              chat. Our logs record only which provider answered and whether Lumi offered a call,
+              never the text. Your browser keeps the chat in this tab (session storage) so it
+              survives a page change; closing the tab deletes it, and “New chat” clears it at once.
+              If you send an enquiry or book a call from the same tab, the form offers to attach the
+              chat (last 30 messages) so you don’t have to repeat yourself; untick the box to leave
+              it out. An attached chat is kept with your enquiry.
             </li>
             <li>
               <strong>Limits:</strong> to prevent abuse, the number of messages per internet address
@@ -127,8 +137,8 @@ export default function PrivacyPage() {
           <p>
             Your enquiry is read by the people at {site.name} who handle enquiries. It is processed
             on our behalf by service providers: Cloudflare (website hosting, cookie-free page
-            statistics and Workers AI), our CRM, which stores enquiries (its database is hosted by
-            Supabase) and runs the cookie-free page-view counter, our email delivery provider, and,
+            statistics, Workers AI and our CRM, which stores enquiries and runs the cookie-free
+            page-view counter), Supabase (the CRM’s backup copy), our email delivery provider, and,
             for Lumi only, Groq and Google. Some of these providers may process data outside India.
           </p>
           <p>
@@ -183,7 +193,7 @@ export default function PrivacyPage() {
 
           <h2>Changes to this notice</h2>
           <p>
-            We will update this page when our practices change. Last updated: 9 December 2026. See
+            We will update this page when our practices change. Last updated: 10 December 2026. See
             also our{' '}
             <Link href={corePages.terms.path} className="link">
               terms of use

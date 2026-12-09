@@ -11,14 +11,17 @@ import {
 } from 'react';
 import { submitEnquiry } from '@/lib/enquiry/client';
 import { ContactLink } from '@/components/ui/ContactLink';
+import { ChatConsent } from './ChatConsent';
 import { ArrowIcon, CheckIcon } from '@/components/ui/Icons';
 import { callHref, emailHref, whatsappHref } from '@/lib/contact';
 import type { Option } from '@/lib/enquiry/options';
 import {
+  BUDGETS,
   CONTACT_PREFS,
   FIELD_ORDER,
   INTAKE_STEPS,
   readEnquiry,
+  TIMEFRAMES,
   validateEnquiry,
   type FieldErrors,
   type FieldName,
@@ -39,6 +42,8 @@ const FIELD_LABELS: Record<FieldName, string> = {
   email: 'Email',
   company: 'Company',
   contactPref: 'How to reach you',
+  budget: 'Budget',
+  location: 'City / state',
 };
 
 const fieldId = (n: FieldName) => `enquiry-${n}`;
@@ -454,9 +459,18 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
 
         <details
           className="intake__more"
-          open={errors.email || errors.contactPref ? true : undefined}
+          open={
+            errors.email ||
+            errors.contactPref ||
+            errors.budget ||
+            errors.location ||
+            errors.message ||
+            errors.company
+              ? true
+              : undefined
+          }
         >
-          <summary>Add an email or the best way to reach you (optional)</summary>
+          <summary>Add more details: email, budget, timing (optional)</summary>
           <div className="field">
             <label className="field__label" htmlFor={fieldId('email')}>
               Email <small>(optional)</small>
@@ -497,7 +511,107 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
             </div>
             <Err name="contactPref" errors={errors} />
           </div>
+          <div className="fields-2">
+            <div className="field">
+              <label className="field__label" htmlFor={fieldId('company')}>
+                Company <small>(optional)</small>
+              </label>
+              <input
+                id={fieldId('company')}
+                name="company"
+                type="text"
+                autoComplete="organization"
+                maxLength={120}
+                defaultValue={values.company}
+                aria-invalid={errors.company ? true : undefined}
+                aria-describedby={describedBy('company')}
+                className="field__control"
+              />
+              <Err name="company" errors={errors} />
+            </div>
+            <div className="field">
+              <label className="field__label" htmlFor={fieldId('location')}>
+                City / state <small>(optional)</small>
+              </label>
+              <input
+                id={fieldId('location')}
+                name="location"
+                type="text"
+                autoComplete="address-level2"
+                maxLength={120}
+                placeholder="e.g. Pune, Maharashtra"
+                defaultValue={values.location}
+                aria-invalid={errors.location ? true : undefined}
+                aria-describedby={describedBy('location')}
+                className="field__control"
+              />
+              <Err name="location" errors={errors} />
+            </div>
+          </div>
+          <div className="fields-2">
+            <div className="field">
+              <label className="field__label" htmlFor={fieldId('budget')}>
+                Budget <small>(optional)</small>
+              </label>
+              <select
+                id={fieldId('budget')}
+                name="budget"
+                defaultValue={values.budget ?? ''}
+                aria-invalid={errors.budget ? true : undefined}
+                aria-describedby={describedBy('budget')}
+                className="field__control"
+              >
+                <option value="">Choose a range</option>
+                {BUDGETS.map((b) => (
+                  <option key={b.value} value={b.value}>
+                    {b.label}
+                  </option>
+                ))}
+              </select>
+              <Err name="budget" errors={errors} />
+            </div>
+            <div className="field">
+              <label className="field__label" htmlFor={fieldId('timeframe')}>
+                When do you want to start? <small>(optional)</small>
+              </label>
+              <select
+                id={fieldId('timeframe')}
+                name="timeframe"
+                defaultValue={values.timeframe}
+                aria-invalid={errors.timeframe ? true : undefined}
+                aria-describedby={describedBy('timeframe')}
+                className="field__control"
+              >
+                <option value="">Choose one</option>
+                {TIMEFRAMES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <Err name="timeframe" errors={errors} />
+            </div>
+          </div>
+          <div className="field">
+            <label className="field__label" htmlFor={fieldId('message')}>
+              About your project <small>(optional)</small>
+            </label>
+            <textarea
+              id={fieldId('message')}
+              name="message"
+              rows={3}
+              maxLength={2000}
+              placeholder="What should it do? Any website or app you like?"
+              defaultValue={values.message}
+              aria-invalid={errors.message ? true : undefined}
+              aria-describedby={describedBy('message')}
+              className="field__control"
+            />
+            <Err name="message" errors={errors} />
+          </div>
         </details>
+
+        <ChatConsent />
 
         <p className="intake__privacy">
           By sending, you agree to our <Link href="/privacy/">privacy notice</Link>. We use your

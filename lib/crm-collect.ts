@@ -1,5 +1,6 @@
-// The Social ScaleX CRM's cookie-free counter (crm.socialscalex.in → Website). No cookie, no personal data.
-export const CRM_COLLECT = 'https://crm.socialscalex.in/api/collect';
+// The cookie-free page-view counter: this site's Worker checks it and counts it in the CodeMindset CRM.
+// No cookie, no personal data.
+export const CRM_COLLECT = '/api/collect';
 
 /** AI and search bots, checked in the proxy. Kept in step with the CRM's list. */
 export const BOT_UA =
