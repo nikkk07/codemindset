@@ -1,5 +1,6 @@
 'use client';
 
+import { onNameInput, onPhoneInput } from '@/lib/enquiry/input';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CalendarIcon, CheckIcon, CloseIcon } from '@/components/ui/Icons';
@@ -326,13 +327,20 @@ export function Scheduler({
               <div className="sched__details">
                 <label>
                   Your name
-                  <input name="name" autoComplete="name" required aria-invalid={!!errors.name} />
+                  <input
+                    name="name"
+                    autoComplete="name"
+                    required
+                    onInput={onNameInput}
+                    aria-invalid={!!errors.name}
+                  />
                   {errors.name ? <em role="alert">{errors.name}</em> : null}
                 </label>
                 <label>
                   Phone (WhatsApp)
                   <input
                     name="phone"
+                    onInput={onPhoneInput}
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"

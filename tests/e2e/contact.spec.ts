@@ -65,7 +65,7 @@ test.describe('project form (2 steps)', () => {
     await page.goto('/contact/');
     await page.waitForTimeout(3100);
     await walkToContact(page);
-    await fillContact(page, 'SIMULATE_FAILURE Test');
+    await fillContact(page, 'SIMULATE-FAILURE Test');
     await page.getByTestId('intake-submit').click();
     const err = page.getByTestId('enquiry-delivery-error');
     await expect(err).toContainText('Your enquiry was not sent');
@@ -112,6 +112,21 @@ test.describe('callback form (home page)', () => {
     const form = page.getByTestId('callback-form');
     await expect(form).toContainText('Enter your name.');
     await expect(form).toContainText('phone or WhatsApp number');
+  });
+
+  test('keeps letters out of the phone and digits out of the name', async ({ page }) => {
+    await page.goto('/');
+    const form = page.getByTestId('callback-form');
+    await form.getByLabel('Your name').pressSequentially('Ravi56 Kumar');
+    await expect(form.getByLabel('Your name')).toHaveValue('Ravi Kumar');
+    await form.getByLabel('Phone or WhatsApp number').pressSequentially('41414jkjj');
+    await expect(form.getByLabel('Phone or WhatsApp number')).toHaveValue('41414');
+    // Five digits is not a usable number, so no green tick.
+    expect(
+      await form
+        .getByLabel('Phone or WhatsApp number')
+        .evaluate((el) => (el as HTMLInputElement).validity.valid),
+    ).toBe(false);
   });
 
   test('sends with three fields', async ({ page }) => {

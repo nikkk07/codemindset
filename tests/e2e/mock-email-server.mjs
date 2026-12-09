@@ -1,5 +1,5 @@
 // Minimal stand-in for the transactional email API used during end-to-end tests.
-// A message containing "SIMULATE_FAILURE" gets a 500 response; anything else is accepted.
+// A message containing "SIMULATE-FAILURE" gets a 500 response; anything else is accepted.
 import http from 'node:http';
 
 const port = Number(process.argv[2] ?? 4010);
@@ -17,7 +17,7 @@ http
         res.writeHead(401, { 'Content-Type': 'application/json' }).end('{"error":"unauthorised"}');
         return;
       }
-      if (body.includes('SIMULATE_FAILURE')) {
+      if (body.includes('SIMULATE-FAILURE')) {
         res.writeHead(500, { 'Content-Type': 'application/json' }).end('{"error":"failure"}');
         return;
       }

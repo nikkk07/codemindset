@@ -24,6 +24,7 @@ import {
   type FieldName,
 } from '@/lib/enquiry/schema';
 import { ELAPSED_FIELD, HONEYPOT_FIELD } from '@/lib/enquiry/spam';
+import { onNameInput, onPhoneInput } from '@/lib/enquiry/input';
 import { initialEnquiryState, type EnquiryValues } from '@/lib/enquiry/state';
 
 const FIELD_LABELS: Record<FieldName, string> = {
@@ -372,6 +373,7 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
               name="name"
               type="text"
               autoComplete="name"
+              onInput={onNameInput}
               defaultValue={values.name}
               aria-invalid={errors.name ? true : undefined}
               aria-describedby={describedBy('name')}
@@ -386,6 +388,7 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
             <input
               id={fieldId('phone')}
               name="phone"
+              onInput={onPhoneInput}
               type="tel"
               inputMode="tel"
               autoComplete="tel"
@@ -436,6 +439,7 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
             <input
               id={fieldId('whatsapp')}
               name="whatsapp"
+              onInput={onPhoneInput}
               type="tel"
               inputMode="tel"
               autoComplete="tel"

@@ -131,6 +131,8 @@ export function validateEnquiry(input: EnquiryInput, ctx: ValidationContext): Fi
     e.service = 'Choose an option from the list.';
 
   if (input.name.length < LIMITS.name.min) e.name = 'Enter your name.';
+  else if (/\d/.test(input.name) || (input.name.match(/\p{L}/gu)?.length ?? 0) < 2)
+    e.name = 'Use letters for your name.';
   else if (input.name.length > LIMITS.name.max)
     e.name = `Keep your name under ${LIMITS.name.max} characters.`;
 

@@ -8,6 +8,7 @@ import { CheckIcon } from '@/components/ui/Icons';
 import { callHref, whatsappHref } from '@/lib/contact';
 import type { Option } from '@/lib/enquiry/options';
 import { ELAPSED_FIELD, HONEYPOT_FIELD } from '@/lib/enquiry/spam';
+import { onNameInput, onPhoneInput } from '@/lib/enquiry/input';
 import { initialEnquiryState } from '@/lib/enquiry/state';
 import { ServiceSelect } from './ServiceSelect';
 
@@ -122,6 +123,8 @@ export function CallbackForm({
           name="name"
           type="text"
           autoComplete="name"
+          inputMode="text"
+          onInput={onNameInput}
           className="field__control"
           placeholder=" "
           required
@@ -155,6 +158,7 @@ export function CallbackForm({
           minLength={8}
           ref={phoneRef}
           defaultValue={values?.phone}
+          onInput={onPhoneInput}
           onChange={(e) => setIntl(e.target.value.trim().startsWith('+'))}
           aria-invalid={errors.phone ? true : undefined}
           aria-describedby={errors.phone ? 'cb-phone-error' : 'cb-phone-hint'}
