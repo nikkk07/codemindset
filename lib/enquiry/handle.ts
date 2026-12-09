@@ -45,6 +45,10 @@ export async function processEnquiry(
     service: input.service ? labelFor(serviceOptions, input.service).replace(/\s*\(.*\)$/, '') : '',
     message: email.text,
     page: input.source,
+    ref: `web-${crypto.randomUUID()}`,
+    whatsapp: input.onWhatsapp === 'no' ? input.whatsapp : '',
+    contactPref: input.contactPref,
+    callAtIso: input.callAtIso,
   };
 
   // Save to the CRM and send the email at the same time; either one reaching us is a success.

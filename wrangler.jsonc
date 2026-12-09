@@ -39,6 +39,9 @@
   ],
   // One job per hour: retry queued enquiries and keep the free CRM database from pausing;
   // at 20:17 UTC it also takes the nightly CRM backup.
+  // CodeMindset CRM: CRM_URL (var, e.g. https://crm.codemindset.in) and CRM_TOKEN (secret, made in
+  // CRM → Settings → Website connection). Once set, leads, Lumi's keys and the IndexNow key come
+  // from that CRM instead of the old Supabase one.
   // Lumi's free fallback model (Cloudflare Workers AI). GROQ_API_KEY, GEMINI_API_KEY and LUMI_DENY are
   // secrets, set in Cloudflare (Settings → Variables and Secrets), never in code.
   "ai": { "binding": "AI" },

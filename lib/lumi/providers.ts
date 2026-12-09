@@ -1,10 +1,14 @@
 /**
- * The models behind Lumi, fastest first. Each call has a hard timeout; any failure (missing key,
- * rate limit, error, slow answer) moves on to the next one. Keys are Cloudflare secrets.
+ * The models behind Lumi. Each call has a hard timeout; any failure (rate limit, bad key, error,
+ * slow answer) moves on to the next key, then the next provider.
  *
- * 1. Groq, openai/gpt-oss-120b (about 500 tokens/s). Secret: GROQ_API_KEY.
- * 2. Google Gemini, gemini-3.5-flash-lite. Secret: GEMINI_API_KEY.
- * 3. Cloudflare Workers AI, Llama 3.3 70B fp8-fast (free daily allowance). Binding: AI.
+ * Keys come from the CodeMindset CRM's Keys Vault (provider order and key order set there). If the
+ * CRM can't be reached, the last keys it sent are used, and failing that, Cloudflare secrets
+ * GROQ_API_KEY / GEMINI_API_KEY (several keys may be given, separated by commas).
+ *
+ * - Groq, openai/gpt-oss-120b (about 500 tokens/s).
+ * - Google Gemini, gemini-3.5-flash-lite.
+ * - Cloudflare Workers AI, Llama 3.3 70B fp8-fast (free daily allowance). Binding: AI. No key.
  */
 export interface ModelInput {
   system: string;
@@ -26,11 +30,34 @@ export interface ProviderEnv {
 
 type Fetch = typeof fetch;
 
-async function groq(env: ProviderEnv, x: ModelInput, f: Fetch): Promise<string> {
-  if (!env.GROQ_API_KEY) throw new Error('no-key');
+/** Which providers to try, in order, and each provider's keys in order. */
+export interface KeySet {
+  order: string[];
+  keys: Record<string, { id?: string; key: string }[]>;
+}
+
+export const DEFAULT_ORDER = ['groq', 'gemini', 'workers-ai'];
+
+/** Keys from Cloudflare secrets: the fallback when the vault isn't available. */
+export function envKeySet(env: ProviderEnv): KeySet {
+  const list = (v?: string) =>
+    (v ?? '')
+      .split(',')
+      .map((k) => k.trim())
+      .filter(Boolean)
+      .map((key) => ({ key }));
+  return {
+    order: DEFAULT_ORDER,
+    keys: { groq: list(env.GROQ_API_KEY), gemini: list(env.GEMINI_API_KEY) },
+  };
+}
+
+export type KeyReport = (r: { id: string; ok: boolean; error?: string }) => void;
+
+async function groq(env: ProviderEnv, key: string, x: ModelInput, f: Fetch): Promise<string> {
   const r = await f('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
-    headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, 'content-type': 'application/json' },
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       model: env.LUMI_GROQ_MODEL || 'openai/gpt-oss-120b',
       messages: [{ role: 'system', content: x.system }, ...x.messages],
@@ -48,14 +75,13 @@ async function groq(env: ProviderEnv, x: ModelInput, f: Fetch): Promise<string> 
   return t;
 }
 
-async function gemini(env: ProviderEnv, x: ModelInput, f: Fetch): Promise<string> {
-  if (!env.GEMINI_API_KEY) throw new Error('no-key');
+async function gemini(env: ProviderEnv, key: string, x: ModelInput, f: Fetch): Promise<string> {
   const model = env.LUMI_GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const r = await f(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: 'POST',
-      headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'content-type': 'application/json' },
+      headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: x.system }] },
         contents: x.messages.map((m) => ({
@@ -98,22 +124,37 @@ async function workersAi(env: ProviderEnv, x: ModelInput): Promise<string> {
   return t;
 }
 
+const CALLERS: Record<string, typeof groq> = { groq, gemini };
+
 export async function complete(
   env: ProviderEnv,
   x: ModelInput,
   f: Fetch = fetch,
+  set: KeySet = envKeySet(env),
+  report?: KeyReport,
 ): Promise<{ text: string; via: string } | null> {
-  const chain: [string, () => Promise<string>][] = [
-    ['groq', () => groq(env, x, f)],
-    ['gemini', () => gemini(env, x, f)],
-    ['workers-ai', () => workersAi(env, x)],
-  ];
-  for (const [via, run] of chain) {
-    try {
-      return { text: await run(), via };
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'error';
-      if (msg !== 'no-key' && msg !== 'no-binding') console.warn(`[lumi] ${via} failed: ${msg}`);
+  for (const provider of set.order.length ? set.order : DEFAULT_ORDER) {
+    if (provider === 'workers-ai') {
+      try {
+        return { text: await workersAi(env, x), via: 'workers-ai' };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'error';
+        if (msg !== 'no-binding') console.warn(`[lumi] workers-ai failed: ${msg}`);
+      }
+      continue;
+    }
+    const call = CALLERS[provider];
+    if (!call) continue;
+    for (const [i, k] of (set.keys[provider] ?? []).entries()) {
+      try {
+        const text = await call(env, k.key, x, f);
+        if (k.id) report?.({ id: k.id, ok: true });
+        return { text, via: `${provider}#${i + 1}` };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'error';
+        if (k.id) report?.({ id: k.id, ok: false, error: msg });
+        console.warn(`[lumi] ${provider} key ${i + 1} failed: ${msg}`);
+      }
     }
   }
   return null;

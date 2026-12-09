@@ -18,7 +18,7 @@ import {
   type Turn,
 } from './engine';
 import type { Knowledge } from './knowledge';
-import { complete, type ProviderEnv } from './providers';
+import { complete, envKeySet, type KeyReport, type KeySet, type ProviderEnv } from './providers';
 
 export interface LumiRequest {
   message?: unknown;
@@ -26,6 +26,10 @@ export interface LumiRequest {
 }
 
 export interface LumiEnv extends ProviderEnv {
+  /** Keys from the CRM vault, when available (see lib/lumi/vault-keys.ts). */
+  keySet?: KeySet | null;
+  /** Tells the CRM how each key did. */
+  onKeyResult?: KeyReport;
   /** Comma-separated names Lumi must never say (kept as a secret, not in the public repo). */
   LUMI_DENY?: string;
 }
@@ -94,6 +98,8 @@ export async function answer(
       ],
     },
     f,
+    env.keySet && Object.keys(env.keySet.keys).length ? env.keySet : envKeySet(env),
+    env.onKeyResult,
   );
   if (!result) return safe('busy', lang, 'none');
 

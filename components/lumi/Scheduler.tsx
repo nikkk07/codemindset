@@ -160,6 +160,8 @@ export function Scheduler({
       `Call request. Preferred time: ${slotSummary(d, slot)}.\n${fd.get('note') ?? ''}`.trim(),
     );
     fd.set('source', `${location.pathname} (call scheduler)`);
+    const iso = d.slots.find((x) => x.minutes === slot)?.iso;
+    if (iso) fd.set('callAtIso', iso);
     fd.set(ELAPSED_FIELD, String(Date.now() - opened.current));
     fd.delete('topic');
     fd.delete('note');

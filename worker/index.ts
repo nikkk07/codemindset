@@ -10,6 +10,7 @@ import { backupCrm, flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../
 import { processEnquiry } from '../lib/enquiry/handle';
 import { answer, type LumiEnv } from '../lib/lumi/handle';
 import type { Knowledge } from '../lib/lumi/knowledge';
+import { reportKeys, vaultKeys } from '../lib/lumi/vault-keys';
 
 interface Env extends LumiEnv {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
@@ -133,20 +134,39 @@ const worker = {
       }
       const k = await loadKnowledge(env, url.origin);
       if (!k) return json({ error: 'unavailable' }, 503);
-      const out = await answer((body ?? {}) as Record<string, unknown>, k, env);
+      const results: { id: string; ok: boolean; error?: string }[] = [];
+      const crm = {
+        CRM_URL: env.CRM_URL as string | undefined,
+        CRM_TOKEN: env.CRM_TOKEN as string | undefined,
+      };
+      const out = await answer((body ?? {}) as Record<string, unknown>, k, {
+        ...env,
+        keySet: await vaultKeys(crm),
+        onKeyResult: (r) => results.push(r),
+      });
+      if (results.length) ctx.waitUntil(reportKeys(crm, results));
       if ('error' in out) return json(out, 400);
       console.log(`[lumi] via=${out.via} escalate=${out.escalate}`);
       return json({ ...out, via: undefined });
     }
 
     if (url.pathname === '/indexnow-key.txt') {
-      // The IndexNow key is kept in the Social ScaleX CRM; cache it at the edge for an hour.
+      // The IndexNow key lives in the CodeMindset CRM (Settings); cached at the edge for an hour.
+      // Until that CRM is connected (CRM_URL + CRM_TOKEN), the old source is used.
       const cache = (caches as unknown as { default: Cache }).default;
       const hit = await cache.match(request);
       if (hit) return hit;
-      const r = await fetch('https://crm.socialscalex.in/api/indexnow-key?domain=codemindset.in', {
-        signal: AbortSignal.timeout(4000),
-      }).catch(() => null);
+      const crmUrl = typeof env.CRM_URL === 'string' ? env.CRM_URL.replace(/\/+$/, '') : '';
+      const r = await (
+        crmUrl && typeof env.CRM_TOKEN === 'string'
+          ? fetch(`${crmUrl}/api/v1/indexnow-key`, {
+              headers: { authorization: `Bearer ${env.CRM_TOKEN}` },
+              signal: AbortSignal.timeout(4000),
+            })
+          : fetch('https://crm.socialscalex.in/api/indexnow-key?domain=codemindset.in', {
+              signal: AbortSignal.timeout(4000),
+            })
+      ).catch(() => null);
       if (!r || !r.ok) return new Response('not configured', { status: 404 });
       const res = new Response((await r.text()).trim(), {
         headers: {

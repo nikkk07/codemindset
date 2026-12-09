@@ -1,11 +1,18 @@
 /**
- * Saves a website enquiry as a lead in the CodeMindset CRM (Supabase), through one locked-down
- * database function that needs a secret token. The browser never talks to the CRM directly.
+ * Saves a website enquiry as a lead in the CRM. The browser never talks to the CRM directly.
+ *
+ * Two routes, chosen by configuration:
+ * - CodeMindset CRM (crm.codemindset.in): CRM_URL + CRM_TOKEN. Preferred whenever set.
+ * - Legacy Supabase CRM: CRM_SUPABASE_URL + CRM_SUPABASE_KEY + CRM_ENQUIRY_TOKEN, used only until
+ *   the CodeMindset CRM is connected.
  */
 export interface CrmConfig {
   url?: string;
   key?: string;
   token?: string;
+  /** CodeMindset CRM base URL and site token. */
+  apiUrl?: string;
+  apiToken?: string;
 }
 
 export interface CrmLead {
@@ -16,6 +23,12 @@ export interface CrmLead {
   service: string;
   message: string;
   page: string;
+  /** Sent once per enquiry, so a retried delivery is stored once. */
+  ref?: string;
+  whatsapp?: string;
+  contactPref?: string;
+  /** A call request's chosen time (ISO, UTC). */
+  callAtIso?: string;
 }
 
 export type CrmResult =
@@ -30,10 +43,41 @@ export function readCrmConfig(env: Env): CrmConfig & { backupToken?: string } {
     key: str(env.CRM_SUPABASE_KEY),
     token: str(env.CRM_ENQUIRY_TOKEN),
     backupToken: str(env.CRM_BACKUP_TOKEN),
+    apiUrl: str(env.CRM_URL)?.replace(/\/+$/, ''),
+    apiToken: str(env.CRM_TOKEN),
   };
 }
 
-export const crmConfigured = (c: CrmConfig) => Boolean(c.url && c.key && c.token);
+export const usesCodeMindsetCrm = (c: CrmConfig) => Boolean(c.apiUrl && c.apiToken);
+export const crmConfigured = (c: CrmConfig) =>
+  usesCodeMindsetCrm(c) || Boolean(c.url && c.key && c.token);
+
+async function saveToCodeMindsetCrm(lead: CrmLead, c: CrmConfig): Promise<CrmResult> {
+  try {
+    const res = await fetch(`${c.apiUrl}/api/v1/leads`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${c.apiToken}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        ref: lead.ref,
+        name: lead.name.slice(0, 120),
+        phone: lead.phone,
+        whatsapp: lead.whatsapp ?? '',
+        email: lead.email,
+        company: lead.company,
+        service: lead.service,
+        message: lead.message.slice(0, 4000),
+        source: lead.page.slice(0, 300),
+        contactPref: lead.contactPref ?? '',
+        callAtIso: lead.callAtIso ?? '',
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (res.ok) return { ok: true };
+    return { ok: false, reason: res.status >= 400 && res.status < 500 ? 'rejected' : 'failed' };
+  } catch {
+    return { ok: false, reason: 'failed' };
+  }
+}
 
 async function rpc(c: CrmConfig, fn: string, body: unknown, timeoutMs = 5000): Promise<Response> {
   return fetch(`${c.url}/rest/v1/rpc/${fn}`, {
@@ -45,6 +89,7 @@ async function rpc(c: CrmConfig, fn: string, body: unknown, timeoutMs = 5000): P
 }
 
 export async function saveLead(lead: CrmLead, c: CrmConfig): Promise<CrmResult> {
+  if (usesCodeMindsetCrm(c)) return saveToCodeMindsetCrm(lead, c);
   if (!crmConfigured(c)) return { ok: false, reason: 'not-configured' };
   try {
     const res = await rpc(c, 'submit_enquiry', {
@@ -68,6 +113,8 @@ export async function saveLead(lead: CrmLead, c: CrmConfig): Promise<CrmResult> 
 
 /** Touches the CRM database so the free project never pauses for inactivity. */
 export async function pingCrm(c: CrmConfig): Promise<boolean> {
+  // The CodeMindset CRM runs on Cloudflare D1, which never pauses: nothing to keep awake.
+  if (usesCodeMindsetCrm(c)) return true;
   if (!c.url || !c.key) return false;
   try {
     return (await rpc(c, 'ping', {}, 8000)).ok;
@@ -132,7 +179,8 @@ export async function backupCrm(
   c: CrmConfig & { backupToken?: string },
   now = new Date(),
 ): Promise<string | null> {
-  if (!kv || !c.url || !c.key || !c.backupToken) return null;
+  // The CodeMindset CRM keeps its own history (Cloudflare D1); this copy is for the legacy route.
+  if (usesCodeMindsetCrm(c) || !kv || !c.url || !c.key || !c.backupToken) return null;
   try {
     const res = await rpc(c, 'export_backup', { p_token: c.backupToken }, 20000);
     if (!res.ok) return null;

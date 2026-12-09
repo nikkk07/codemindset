@@ -68,6 +68,8 @@ export interface EnquiryInput {
   contactPref: string;
   /** Page the form was sent from (for attribution). */
   source: string;
+  /** A call request's chosen time (ISO, UTC), from the call scheduler. */
+  callAtIso?: string;
 }
 
 export type FieldErrors = Partial<Record<FieldName, string>>;
@@ -105,6 +107,10 @@ export function readEnquiry(form: FormData): EnquiryInput {
     company: oneLine(form.get('company')),
     contactPref: oneLine(form.get('contactPref')),
     source: oneLine(form.get('source')).slice(0, 200),
+    callAtIso: (() => {
+      const v = oneLine(form.get('callAtIso')).slice(0, 40);
+      return v && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : '';
+    })(),
   };
 }
 
