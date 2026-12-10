@@ -14,7 +14,6 @@ const config = [
       'test-results/**',
       'reports/**',
       'next-env.d.ts',
-      'crm/**',
     ],
   },
 ];

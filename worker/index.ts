@@ -8,7 +8,7 @@
  */
 import { BOT_UA } from '../lib/crm-collect';
 import { routeCrmThroughBinding } from '../lib/crm-binding';
-import { backupCrm, flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
+import { flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
 import { processEnquiry } from '../lib/enquiry/handle';
 import { flushApplications, processApplication } from '../lib/careers/apply';
 import { answer, type LumiEnv } from '../lib/lumi/handle';
@@ -24,7 +24,6 @@ import {
 interface Env extends LumiEnv {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
   ENQUIRY_QUEUE?: QueueKV;
-  CRM_BACKUPS?: QueueKV;
   [key: string]: unknown;
 }
 
@@ -270,13 +269,6 @@ const worker = {
     if (saved) console.log(`[cron] saved ${saved} queued enquiries`);
     const apps = await flushApplications(env.ENQUIRY_QUEUE, crmEnv(env)).catch(() => 0);
     if (apps) console.log(`[cron] sent ${apps} queued job applications`);
-    const at = new Date(event.scheduledTime ?? Date.now());
-    if (at.getUTCHours() === 20) {
-      const key = await backupCrm(env.CRM_BACKUPS, crm, at);
-      if (key) console.log(`[cron] CRM backup saved: ${key}`);
-      else console.error('[cron] CRM backup failed');
-      return; // the backup itself keeps the database awake
-    }
     if (!(await pingCrm(crm))) console.warn('[cron] CRM ping failed');
   },
 };

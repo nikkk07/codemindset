@@ -1,0 +1,21 @@
+name: Retire old CRM
+
+# One-off: deletes the old Supabase-based CRM Worker (codemindset-crm) from the CodeMindset
+# Cloudflare account. The new CRM is crm-codemindset. Run by hand once, then this file is removed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: e552eb3fec0267daddd26d1a83dc15ac
+      WRANGLER_SEND_METRICS: false
+    steps:
+      - name: Delete the codemindset-crm Worker
+        run: npx --yes wrangler@4 delete --name codemindset-crm --force

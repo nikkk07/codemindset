@@ -32,13 +32,8 @@
   },
   // CRM_ENQUIRY_TOKEN is a secret (set in Cloudflare, never in code).
   // Enquiries the CRM can't take right away wait here; the hourly job retries them.
-  // CRM_BACKUPS keeps a nightly copy of the CRM for 14 days (CRM_BACKUP_TOKEN is a secret).
-  "kv_namespaces": [
-    { "binding": "ENQUIRY_QUEUE", "id": "0472b43f90c34d0bac8bc94f7aca043f" },
-    { "binding": "CRM_BACKUPS", "id": "422b78297f1f43d5ad4b1c622db9e0be" },
-  ],
-  // One job per hour: retry queued enquiries and keep the free CRM database from pausing;
-  // at 20:17 UTC it also takes the nightly CRM backup.
+  "kv_namespaces": [{ "binding": "ENQUIRY_QUEUE", "id": "0472b43f90c34d0bac8bc94f7aca043f" }],
+  // One job per hour: retry queued enquiries and keep the free Supabase database from pausing.
   // CodeMindset CRM: CRM_URL (var, e.g. https://crm.codemindset.in) and CRM_TOKEN (secret, made in
   // CRM → Settings → Website connection). Once set, leads go to that CRM, and Lumi's keys and the
   // IndexNow key are copied from it twice a day (00:17 and 12:17 UTC) into ENQUIRY_QUEUE (key

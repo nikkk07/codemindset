@@ -65,12 +65,11 @@ export type CrmResult =
 type Env = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
-export function readCrmConfig(env: Env): CrmConfig & { backupToken?: string } {
+export function readCrmConfig(env: Env): CrmConfig {
   return {
     url: str(env.CRM_SUPABASE_URL),
     key: str(env.CRM_SUPABASE_KEY),
     token: str(env.CRM_ENQUIRY_TOKEN),
-    backupToken: str(env.CRM_BACKUP_TOKEN),
     apiUrl: str(env.CRM_URL)?.replace(/\/+$/, ''),
     apiToken: str(env.CRM_TOKEN),
   };
@@ -205,30 +204,4 @@ export async function flushQueue(kv: QueueKV | undefined, c: CrmConfig): Promise
     } else break; // CRM still down: stop and try again next hour
   }
   return saved;
-}
-
-const BACKUP_DAYS = 14;
-
-/**
- * Nightly safety copy: the whole CRM as JSON, kept for 14 days in Cloudflare KV (separate from
- * Supabase, so a problem there can't take the copy with it). Returns the key written, or null.
- */
-export async function backupCrm(
-  kv: Pick<QueueKV, 'put'> | undefined,
-  c: CrmConfig & { backupToken?: string },
-  now = new Date(),
-): Promise<string | null> {
-  // The CodeMindset CRM keeps its own history (Cloudflare D1); this copy is for the legacy route.
-  if (usesCodeMindsetCrm(c) || !kv || !c.url || !c.key || !c.backupToken) return null;
-  try {
-    const res = await rpc(c, 'export_backup', { p_token: c.backupToken }, 20000);
-    if (!res.ok) return null;
-    const body = await res.text();
-    if (!body.includes('"codemindset-crm-backup"')) return null;
-    const key = `backup:${now.toISOString().slice(0, 10)}`;
-    await kv.put(key, body, { expirationTtl: 60 * 60 * 24 * BACKUP_DAYS });
-    return key;
-  } catch {
-    return null;
-  }
 }
