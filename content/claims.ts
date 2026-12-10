@@ -100,29 +100,31 @@ export const claims: Claim[] = [
   {
     id: 'published-prices',
     claim:
-      'Package prices from ₹9,999 + GST, add-on prices, care plans (₹2,999 / ₹5,999 / ₹11,999 a year) and domain prices, as listed in content/pricing.ts.',
-    where: 'Pricing, calculator, domain search, cost guide, llms.txt, FAQ',
+      'Website prices in the Price Maker (landing ₹3,499; business by pages to ₹19,999; service ₹21,999–₹29,999; e-commerce ₹24,999–₹49,999), final with no GST; domain renewal at registrar price; care plans ₹4,999 / ₹9,999.',
+    where: 'Pricing (Price Maker), FAQ, llms.txt',
     type: 'practice',
     evidence:
-      'Owner asked 2026-12-10 to publish pricing, based on the owner’s market research. Owner to confirm the exact numbers, and that domain prices cover registrar renewal cost.',
-    status: 'pending',
+      'Owner gave the price ranges and confirmed the Price Maker in chat, 2026-12-10/11; owner instructed “make it Live” on 2026-12-11.',
+    status: 'approved',
   },
   {
     id: 'one-year-guarantees',
     claim:
-      '1 year of support, 1 year of changes to built pages/features, a no-problem fix guarantee against the written quote, and SEO/AEO/GEO/LLMO work on every site (no ranking guarantee).',
-    where: 'Pricing, promises, llms.txt, FAQ',
+      '1 year of free support and changes, revisions until the client is happy (within agreed scope), 30/70 payment, full ownership, refund before design starts.',
+    where: 'Pricing, promises, FAQ, llms.txt',
     type: 'practice',
     evidence:
-      'Owner statement 2026-12-10 (chat). Owner to confirm the written limits on /pricing/.',
-    status: 'pending',
+      'Owner statements in chat 2026-12-10/11; owner instructed “make it Live” on 2026-12-11.',
+    status: 'approved',
   },
   {
-    id: 'first-year-included',
-    claim: 'First-year .in or .com domain, hosting and SSL included in every package.',
-    where: 'Pricing, calculator, domain search',
+    id: 'offers',
+    claim:
+      'Genuine 10% off for entrepreneurs, students and NGOs; 20% off upgrades of existing websites; 20% off the next service within 12 months; first-year domain and hosting free.',
+    where: 'Price Maker, FAQ, llms.txt',
     type: 'practice',
-    evidence: 'Owner research doc 2026-12-10. Owner to confirm.',
-    status: 'pending',
+    evidence:
+      'Owner statements in chat 2026-12-10/11; owner instructed “make it Live” on 2026-12-11.',
+    status: 'approved',
   },
 ];

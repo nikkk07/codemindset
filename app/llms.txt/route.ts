@@ -58,6 +58,15 @@ export function GET() {
         `- [${i.name}](${absoluteUrl(`/industries/${i.slug}/`)}): ${i.intro.split('. ')[0]}.`,
       );
   }
+  lines.push(
+    '',
+    `## Website pricing (${absoluteUrl(corePages.pricing.path)})`,
+    '- Website types: landing page website, business website, blog website, service business website (bookings and payments), e-commerce website (online store).',
+    '- The exact price is shown by the Price Maker after six quick questions; prices are final, with no GST added.',
+    '- Included: design for the brand, first-year domain, hosting and SSL, Google Search Console and GA4, UPI QR and order button, 1 year of free support and changes, and every login in the client’s name.',
+    '- From year two, custom-built websites cost only the domain renewal at the registrar’s price; no hosting or maintenance fee. WordPress hosting and Shopify subscriptions are paid directly to those providers.',
+    '- Payment: 30% to start, 70% on completion. Entrepreneurs, students and NGOs get 10% off; upgrades of existing websites cost 20% less.',
+  );
   const long = getVisibleLongGuides();
   if (long.length > 0) {
     lines.push('', '## In-depth guides');
@@ -82,6 +91,7 @@ export function GET() {
     '',
     '## Company',
     `- [About](${absoluteUrl(corePages.about.path)})`,
+    `- [Pricing](${absoluteUrl(corePages.pricing.path)})`,
     `- [How we work](${absoluteUrl(corePages.process.path)})`,
     `- [Our work](${absoluteUrl(corePages.work.path)})`,
     `- [Across India](${absoluteUrl(corePages.india.path)})`,

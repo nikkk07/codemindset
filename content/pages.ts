@@ -102,7 +102,7 @@ export const corePages: Record<CorePageKey, CorePage> = {
     title: 'Website Price Calculator India — Website Development Cost',
     description:
       'Find your website development cost in India in 60 seconds: landing page, business, service or e-commerce website. Domain, hosting and 1 year of support included.',
-    review: 'draft',
+    review: 'approved',
   },
   careers: {
     path: '/careers/',
