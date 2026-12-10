@@ -59,18 +59,26 @@ export async function processEnquiry(
     email: input.email,
     company: input.company,
     service: input.service ? labelFor(serviceOptions, input.service).replace(/\s*\(.*\)$/, '') : '',
-    message: input.kind === 'callback' ? '' : input.message,
+    message:
+      input.form === 'estimate'
+        ? input.message.slice(0, 2000)
+        : input.kind === 'callback'
+          ? ''
+          : input.message,
     page: input.source,
     ref: `web-${crypto.randomUUID()}`,
     whatsapp: input.onWhatsapp === 'no' ? input.whatsapp : '',
     contactPref: input.contactPref,
     callAtIso: input.callAtIso,
-    form: input.form === 'call' ? 'call' : input.kind,
+    form: input.form === 'call' || input.form === 'estimate' ? input.form : input.kind,
     details: {
       timeframe: timeframeLabel(input.timeframe),
       budget: budgetLabel(input.budget ?? ''),
       location: input.location ?? '',
       existing: existingLabels(input.existing),
+      ...(input.form === 'estimate' && input.estimate
+        ? { estimate: parseJson(input.estimate) }
+        : {}),
     },
     attribution: parseJson(input.ctx),
     lumiChat: parseJson(input.lumiChat),

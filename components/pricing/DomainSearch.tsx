@@ -80,8 +80,14 @@ export function DomainSearch() {
                 {LABEL[r.status]}
               </span>
               <span className="dsearch__price">
-                ₹{inr(r.price)}
-                <small>/year + GST</small>
+                {r.price ? (
+                  <>
+                    ₹{inr(r.price)}
+                    <small>/year</small>
+                  </>
+                ) : (
+                  <small>At cost</small>
+                )}
               </span>
               {r.status !== 'taken' ? (
                 <a
@@ -104,14 +110,14 @@ export function DomainSearch() {
         <p className="dsearch__tlds">
           {domainPrices.map((d) => (
             <span key={d.tld}>
-              .{d.tld} <b>₹{inr(d.price)}</b>
+              .{d.tld} {d.price ? <b>₹{inr(d.price)}/yr</b> : null}
             </span>
           ))}
         </p>
       )}
       <p className="dsearch__note">
-        Same price at renewal, registered in your name. Free for the first year with any website
-        package (.in or .com).
+        Free for the first year with your website. From year two, the registrar’s own price, no
+        markup. Always registered in your name.
       </p>
     </div>
   );

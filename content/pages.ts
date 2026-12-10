@@ -99,9 +99,9 @@ export const corePages: Record<CorePageKey, CorePage> = {
   },
   pricing: {
     path: '/pricing/',
-    title: 'Website Development Cost in India — Clear Prices from ₹9,999',
+    title: 'Website Price Calculator India — Website Development Cost',
     description:
-      'Website packages from ₹9,999 + GST with first-year domain, hosting and SSL, 1 year of support and changes, upfront renewals, a cost calculator and domain search.',
+      'Find your website development cost in India in 60 seconds: landing page, business, service or e-commerce website. Domain, hosting and 1 year of support included.',
     review: 'draft',
   },
   careers: {

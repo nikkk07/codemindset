@@ -121,6 +121,17 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
       );
       if (radio && !form.querySelector('input[name="service"]:checked')) radio.checked = true;
     }
+    // Coming from the Price Maker: start the project description with the chosen plan.
+    if (form && params.get('plan')) {
+      let plan = '';
+      try {
+        plan = localStorage.getItem('cm-plan-summary') ?? '';
+      } catch {
+        plan = '';
+      }
+      const box = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+      if (box && plan && !box.value) box.value = plan.slice(0, 1900);
+    }
   }, [serviceOptions]);
 
   useEffect(() => {

@@ -1,399 +1,593 @@
 import type { FAQ } from './types';
 
 /**
- * Public pricing (owner instruction 2026-12-10: publish prices, guarantees and renewals upfront).
- * Positioning: affordable-premium. Every package includes what other agencies sell as extras,
- * year-two costs are shown before purchase, and every guarantee has its exact limits written down.
- *
- * All prices are in rupees, exclude 18% GST, and are starting prices for the scope listed.
- * Change a number here and every page, the calculator and llms.txt update together.
+ * Pricing for the Price Maker (owner-confirmed structure, 2026-12-10). Prices are final amounts:
+ * CodeMindset is not GST-registered, so no GST is added. Third-party platforms (Hostinger, Shopify)
+ * charge their own GST, shown on their lines. Every number lives here; the calculator, the reveal
+ * card and the CRM all read from this file.
  */
 
-export const GST_RATE = 0.18;
 export const PRICES_UPDATED = '2026-12-10';
 
-export interface Package {
+/* ---------------- Step 1: business type ---------------- */
+
+export interface Category {
   id: string;
-  name: string;
-  /** Who it is for, in one line. */
-  forWho: string;
-  price: number;
-  /** "+" when the price is a starting point for scope-based work. */
-  from?: boolean;
-  pages: string;
-  delivery: string;
-  includes: string[];
-  popular?: boolean;
-  /** Pages included before the per-page add-on applies (calculator). */
-  includedPages: number;
-  /** Year-two care plan this package needs (id from carePlans). */
-  care: string;
+  label: string;
+  hi?: string;
+  icon: string;
+  /** Words people type, for the search box. */
+  keywords: string;
+  /** What leaders in this field do online: shown after they pick it. */
+  insight: string;
+  /** Pages we would suggest. */
+  pages: number;
+  /** Which goals to pre-select in step 2. */
+  goals: GoalId[];
 }
 
-export const packages: Package[] = [
+const c = (
+  id: string,
+  label: string,
+  icon: string,
+  keywords: string,
+  insight: string,
+  pages: number,
+  goals: GoalId[],
+  hi?: string,
+): Category => ({ id, label, icon, keywords, insight, pages, goals, hi });
+
+export const categories: Category[] = [
+  /* The eight most common, shown as tiles. */
+  c(
+    'shop',
+    'Shop or retail store',
+    '🛍️',
+    'shop store retail kirana mobile electronics clothes boutique dukan',
+    'Stores that lead online let customers see products and order on WhatsApp in one tap.',
+    6,
+    ['calls', 'showcase'],
+    'दुकान / रिटेल स्टोर',
+  ),
+  c(
+    'restaurant',
+    'Restaurant or café',
+    '🍽️',
+    'restaurant cafe food cloud kitchen bakery sweets dhaba catering',
+    'Top restaurants put the menu, photos and a one-tap order or table booking on the first screen.',
+    5,
+    ['calls', 'showcase', 'bookings'],
+    'रेस्टोरेंट / कैफ़े',
+  ),
+  c(
+    'clinic',
+    'Clinic or doctor',
+    '🩺',
+    'clinic doctor hospital dentist physio diagnostic lab health',
+    'Leading clinics make booking an appointment effortless and answer common questions before the visit.',
+    7,
+    ['calls', 'bookings', 'showcase'],
+    'क्लिनिक / डॉक्टर',
+  ),
+  c(
+    'education',
+    'School or coaching',
+    '🎓',
+    'school coaching tuition institute academy college classes training education',
+    'Top institutes show results, courses and fees clearly, and take admission enquiries 24×7.',
+    10,
+    ['calls', 'showcase', 'blog'],
+    'स्कूल / कोचिंग',
+  ),
+  c(
+    'salon',
+    'Salon, spa or gym',
+    '💇',
+    'salon spa gym fitness yoga beauty parlour makeup studio',
+    'The busiest studios let clients pick a service and book a slot in seconds.',
+    6,
+    ['calls', 'bookings', 'showcase'],
+    'सैलून / स्पा / जिम',
+  ),
+  c(
+    'realestate',
+    'Real estate',
+    '🏢',
+    'real estate property builder broker developer flats plots',
+    'Top developers show every project with photos, floor plans and a quick site-visit request.',
+    10,
+    ['calls', 'showcase'],
+    'रियल एस्टेट',
+  ),
+  c(
+    'professional',
+    'Consultant, CA or lawyer',
+    '💼',
+    'consultant ca chartered accountant lawyer advocate tax finance insurance',
+    'Trusted firms explain each service in plain words and make the first call easy to book.',
+    8,
+    ['calls', 'showcase', 'bookings'],
+    'कंसल्टेंट / CA / वकील',
+  ),
+  c(
+    'ngo',
+    'NGO or trust',
+    '🤝',
+    'ngo trust foundation charity society nonprofit donation',
+    'Respected NGOs show their impact with real stories and make donating simple and safe.',
+    8,
+    ['showcase', 'payments', 'blog'],
+    'NGO / ट्रस्ट',
+  ),
+  /* More, found by searching. */
+  c(
+    'manufacturer',
+    'Manufacturer or exporter',
+    '🏭',
+    'manufacturer factory exporter industrial machinery b2b supplier wholesale',
+    'Leading manufacturers present products with specs and take bulk enquiries from buyers anywhere.',
+    12,
+    ['calls', 'showcase'],
+  ),
+  c(
+    'travel',
+    'Travel or tour agency',
+    '✈️',
+    'travel tour agency holiday packages taxi cab trekking',
+    'Top agencies show packages and itineraries, and take bookings on WhatsApp.',
+    10,
+    ['calls', 'showcase', 'bookings'],
+  ),
+  c(
+    'hotel',
+    'Hotel or homestay',
+    '🏨',
+    'hotel homestay resort guest house hostel',
+    'Hotels that book direct show rooms, prices and reviews, and skip the commission apps.',
+    7,
+    ['calls', 'showcase', 'bookings'],
+  ),
+  c(
+    'events',
+    'Wedding or event planner',
+    '💐',
+    'wedding event planner decorator caterer banquet',
+    'Top planners let their best work do the talking, with a gallery and a quick enquiry form.',
+    6,
+    ['calls', 'showcase'],
+  ),
+  c(
+    'photographer',
+    'Photographer or creative studio',
+    '📸',
+    'photographer studio designer artist portfolio creative video',
+    'Leading creatives show a fast, beautiful portfolio and make enquiring effortless.',
+    5,
+    ['showcase', 'calls'],
+  ),
+  c(
+    'automobile',
+    'Car or bike dealer, garage',
+    '🚗',
+    'car bike showroom dealer garage workshop service automobile',
+    'Top dealers list vehicles with prices and take test-drive and service bookings online.',
+    8,
+    ['calls', 'showcase', 'bookings'],
+  ),
+  c(
+    'startup',
+    'Startup or tech company',
+    '🚀',
+    'startup saas tech software app company it',
+    'Leading startups explain the product in one line, show proof, and capture demo requests.',
+    8,
+    ['showcase', 'calls', 'blog'],
+  ),
+  c(
+    'agency',
+    'Marketing or digital agency',
+    '📣',
+    'marketing agency digital seo social media advertising branding',
+    'Top agencies lead with results and case studies, and turn visitors into booked calls.',
+    10,
+    ['showcase', 'calls', 'blog'],
+  ),
+  c(
+    'fashion',
+    'Fashion or jewellery brand',
+    '💎',
+    'fashion clothing jewellery jewelry saree ethnic brand accessories',
+    'Leading brands sell with beautiful product pages and checkout in a few taps.',
+    8,
+    ['showcase', 'sell'],
+  ),
+  c(
+    'food-brand',
+    'Food or FMCG brand',
+    '🥫',
+    'food brand fmcg snacks spices organic dairy beverages pickles',
+    'Growing food brands sell direct online and build trust with ingredients and reviews.',
+    8,
+    ['showcase', 'sell'],
+  ),
+  c(
+    'home-services',
+    'Home services',
+    '🛠️',
+    'plumber electrician carpenter cleaning pest control ac repair packers movers',
+    'The most-called local services show areas served, prices and a big call button.',
+    5,
+    ['calls', 'bookings'],
+  ),
+  c(
+    'logistics',
+    'Logistics or transport',
+    '🚚',
+    'logistics transport courier cargo freight trucking warehouse',
+    'Top logistics firms show routes and coverage, and take quote requests in a minute.',
+    8,
+    ['calls', 'showcase'],
+  ),
+  c(
+    'religious',
+    'Temple or religious trust',
+    '🛕',
+    'temple mandir gurudwara church mosque religious ashram',
+    'Well-run trusts share timings and events, and accept donations online safely.',
+    6,
+    ['showcase', 'payments'],
+  ),
+  c(
+    'personal',
+    'Personal brand or portfolio',
+    '✨',
+    'personal brand portfolio influencer coach speaker author freelancer resume',
+    'Strong personal brands tell one clear story and make it easy to work with them.',
+    4,
+    ['showcase', 'calls'],
+  ),
+  c(
+    'news',
+    'News, blog or magazine',
+    '📰',
+    'news blog magazine media publication articles content',
+    'Leading publications load fast, read well on mobile, and rank on Google and AI.',
+    15,
+    ['blog', 'showcase'],
+  ),
+  c(
+    'pharmacy',
+    'Pharmacy or medical store',
+    '💊',
+    'pharmacy chemist medical store medicines',
+    'Trusted pharmacies make ordering on WhatsApp simple and show timings and delivery areas.',
+    5,
+    ['calls', 'showcase'],
+  ),
+  c(
+    'agri',
+    'Agriculture or dairy',
+    '🌾',
+    'agriculture farm dairy seeds fertilizer nursery organic',
+    'Leading agri businesses show products and prices clearly and take orders by phone or WhatsApp.',
+    6,
+    ['calls', 'showcase'],
+  ),
+  c(
+    'construction',
+    'Construction or architecture',
+    '🏗️',
+    'construction contractor architect interior design civil',
+    'Top firms let finished projects speak for them, with a quick quote request.',
+    8,
+    ['calls', 'showcase'],
+  ),
+  c(
+    'other',
+    'Something else',
+    '🌟',
+    'other business',
+    'Every market has a leader online. Let’s make it you.',
+    6,
+    ['calls', 'showcase'],
+    'कुछ और',
+  ),
+];
+
+export const TOP_CATEGORIES = 8;
+
+/* ---------------- Step 2: what the website should do ---------------- */
+
+export type GoalId = 'calls' | 'showcase' | 'bookings' | 'sell' | 'payments' | 'blog';
+
+export const goals: { id: GoalId; label: string; hi: string; icon: string }[] = [
   {
-    id: 'starter',
-    name: 'Starter Website',
-    forWho: 'A professional first website that brings enquiries.',
-    price: 9999,
-    pages: 'Up to 5 pages',
-    delivery: '5–7 working days',
-    includedPages: 5,
-    care: 'essential',
-    includes: [
-      'Design made for your brand, not a template',
-      'Call, WhatsApp and enquiry form on every page',
-      'Google Search Console, sitemap and structured data',
-      'First-year .in or .com domain, hosting and SSL',
-    ],
+    id: 'calls',
+    label: 'Bring calls & WhatsApp enquiries',
+    hi: 'कॉल और WhatsApp पूछताछ लाए',
+    icon: '📞',
+  },
+  { id: 'showcase', label: 'Show my work & reviews', hi: 'मेरा काम और रिव्यू दिखाए', icon: '⭐' },
+  { id: 'bookings', label: 'Take bookings & appointments', hi: 'बुकिंग और अपॉइंटमेंट ले', icon: '📅' },
+  { id: 'sell', label: 'Sell products online', hi: 'ऑनलाइन प्रोडक्ट बेचे', icon: '🛒' },
+  { id: 'payments', label: 'Accept payments (UPI & cards)', hi: 'पेमेंट ले (UPI और कार्ड)', icon: '💳' },
+  { id: 'blog', label: 'Publish articles & news', hi: 'आर्टिकल और न्यूज़ पब्लिश करे', icon: '📝' },
+];
+
+/* ---------------- Step 3: where the customers are ---------------- */
+
+export type Reach = 'city' | 'india' | 'world';
+export const reaches: {
+  id: Reach;
+  label: string;
+  hi: string;
+  icon: string;
+  note: string;
+  noteHi: string;
+}[] = [
+  {
+    id: 'city',
+    label: 'In my city',
+    hi: 'मेरे शहर में',
+    icon: '📍',
+    note: 'Google Maps and “near me” searches.',
+    noteHi: 'Google Maps और “near me” सर्च।',
   },
   {
-    id: 'business',
-    name: 'Business Website',
-    forWho: 'For businesses that want to rank and convert.',
-    price: 19999,
-    pages: 'Up to 10 pages',
-    delivery: '7–12 working days',
-    includedPages: 10,
-    care: 'business',
-    popular: true,
-    includes: [
-      'Everything in Starter',
-      'One page per service, written to answer customer questions',
-      'SEO, AEO and GEO setup for Google and AI assistants',
-      'Enquiries tracked by source, so you know what works',
-      'Edit text, photos and offers yourself',
-    ],
+    id: 'india',
+    label: 'All over India',
+    hi: 'पूरे भारत में',
+    icon: '🇮🇳',
+    note: 'Ranking in searches across India.',
+    noteHi: 'पूरे भारत में, हिंदी और अंग्रेज़ी में।',
   },
   {
-    id: 'premium',
-    name: 'Premium Business',
-    forWho: 'A flagship site with content, motion and AI.',
-    price: 34999,
-    pages: 'Up to 20 pages',
-    delivery: '12–18 working days',
-    includedPages: 20,
-    care: 'premium',
-    includes: [
-      'Everything in Business',
-      'Premium design with motion and custom illustrations',
-      'Content management for pages, blog and team',
-      'AI chat assistant trained on your business',
-      'Four expert articles to start your blog',
-    ],
+    id: 'world',
+    label: 'Worldwide',
+    hi: 'दुनिया भर में',
+    icon: '🌍',
+    note: 'A .com address and international search.',
+    noteHi: '.com पता और दुनिया भर की सर्च।',
+  },
+];
+
+/* ---------------- Step 5: free power-ups (₹0 to build, ₹0 a year) ---------------- */
+
+export const powerUps: { id: string; label: string; hi: string; icon: string; info: string }[] = [
+  {
+    id: 'ai',
+    label: 'AI assistant that answers 24×7',
+    hi: '24×7 जवाब देने वाला AI असिस्टेंट',
+    icon: '🤖',
+    info: 'Answers customer questions on your website day and night, using your own business details.',
   },
   {
-    id: 'ecommerce',
-    name: 'E-commerce Store',
-    forWho: 'Sell online with payments, orders and stock.',
-    price: 39999,
-    pages: 'Up to 100 products',
-    delivery: '15–21 working days',
-    includedPages: 10,
-    care: 'premium',
-    includes: [
-      'Product catalogue, cart and checkout',
-      'UPI, card and netbanking payments (gateway fees separate)',
-      'Order, stock and customer management',
-      'Shipping, invoices and WhatsApp order updates',
-      'Product SEO with rich results',
-    ],
+    id: 'content',
+    label: 'Ranking content, written for you',
+    hi: 'रैंक करने वाला कंटेंट',
+    icon: '✍️',
+    info: 'Pages written by our team to answer what your customers search on Google and AI assistants.',
   },
+  {
+    id: 'languages',
+    label: 'Hindi + English',
+    hi: 'हिंदी + अंग्रेज़ी',
+    icon: '🗣️',
+    info: 'Your website in two languages, so every customer reads it the way they prefer.',
+  },
+  {
+    id: 'email',
+    label: 'Business email (you@yourbrand.in)',
+    hi: 'बिज़नेस ईमेल',
+    icon: '✉️',
+    info: 'Up to 5 mailboxes on your own domain (Zoho Mail free plan; works in the browser and the Zoho app).',
+  },
+  {
+    id: 'logo',
+    label: 'Logo & brand colours',
+    hi: 'लोगो और ब्रांड रंग',
+    icon: '🎨',
+    info: 'A clean logo and colour set that make your brand look established everywhere.',
+  },
+  {
+    id: 'visibility',
+    label: 'Google & AI visibility pack',
+    hi: 'Google और AI विज़िबिलिटी',
+    icon: '🔎',
+    info: 'SEO, AEO, GEO and LLMO: the setup that helps Google, ChatGPT, Gemini and Perplexity understand and recommend you.',
+  },
+];
+
+/* ---------------- Step 6: platform ---------------- */
+
+export type PlatformId = 'custom' | 'wordpress' | 'shopify';
+
+export interface Platform {
+  id: PlatformId;
+  label: string;
+  tag: string;
+  why: string;
+  /** What the customer pays the provider directly (shown as its own line). */
+  fee: string;
+  yearly: string;
+}
+
+export const platforms: Platform[] = [
   {
     id: 'custom',
-    name: 'Custom Web App',
-    forWho: 'Portals, bookings and tools built around your process.',
-    price: 59999,
-    from: true,
-    pages: 'Scope-based',
-    delivery: 'Fixed in your quote',
-    includedPages: 10,
-    care: 'premium',
-    includes: [
-      'Logins, dashboards and roles',
-      'Bookings, payments and integrations',
-      'Built in stages with a working preview each week',
-      'Source code and documentation handed over',
-    ],
+    label: 'Custom-built',
+    tag: 'Recommended',
+    why: 'Fastest loading and fully yours, hosted free on your own Cloudflare account.',
+    fee: '₹0 hosting',
+    yearly: '₹0 hosting',
   },
   {
-    id: 'software',
-    name: 'CRM, ERP & SaaS',
-    forWho: 'Software that runs a part of your business.',
-    price: 149999,
-    from: true,
-    pages: 'Scope-based',
-    delivery: 'Fixed in your quote',
-    includedPages: 0,
-    care: 'premium',
-    includes: [
-      'Leads, sales, stock, billing or HR modules',
-      'WhatsApp, email and payment integrations',
-      'AI automation where it saves real time',
-      'Cloud setup with backups and monitoring',
-    ],
+    id: 'wordpress',
+    label: 'WordPress',
+    tag: 'Easy to edit',
+    why: 'The world’s most-used website platform. Needs paid hosting, in your name.',
+    fee: 'Hostinger hosting ₹3,312 + 18% GST for 4 years, paid to Hostinger',
+    yearly: 'Hostinger hosting ₹289/month + GST after the first 4 years',
+  },
+  {
+    id: 'shopify',
+    label: 'Shopify',
+    tag: 'Store platform',
+    why: 'A popular managed store platform. Monthly subscription, in your name.',
+    fee: 'Shopify Basic about ₹1,499/month + 18% GST, plus about 2% per sale',
+    yearly: 'Shopify Basic about ₹1,499/month + GST',
   },
 ];
 
-/** Included in every package, at no extra charge. Other agencies often sell these separately. */
-export const alwaysIncluded: string[] = [
-  'Mobile-first, responsive design',
-  'Speed tuned to Google’s Core Web Vitals',
-  'SSL, security headers and spam protection',
-  'Technical SEO, schema and sitemap',
-  'llms.txt and AI-crawler access (GEO, AEO, LLMO)',
-  'Google Search Console and Bing setup',
-  'Analytics with enquiry tracking',
-  'WhatsApp and call buttons',
-  'First-year domain, hosting and SSL',
-  'Two design revision rounds',
-  'Handover of every login in your name',
-  'Training for your team',
-];
+/* ---------------- Domains (at cost, no markup) ---------------- */
 
 /**
- * The guarantees. Each one says exactly what is covered and what is not, so nobody has to
- * argue about it later.
+ * Yearly renewal including 18% GST, at registrar list price (Hostinger India, 2026-12-04:
+ * .in ₹899, .com ₹1,499 before GST). 0 = price confirmed on request. First year is free with a website.
  */
-export interface Guarantee {
-  id: string;
-  title: string;
-  short: string;
-  covers: string[];
-  limits: string;
-}
-
-export const guarantees: Guarantee[] = [
-  {
-    id: 'support',
-    title: '1 year of support',
-    short: 'Free help for 12 months after launch.',
-    covers: [
-      'Bug fixes and anything that stops working',
-      'Domain, hosting, SSL and email-setup problems',
-      'Security and software updates',
-      'Help using your website, whenever you ask',
-    ],
-    limits:
-      'Counts from your launch date. Problems caused by changes someone else makes to the site, or by third-party services you add later, are quoted separately.',
-  },
-  {
-    id: 'changes',
-    title: '1 year of changes',
-    short: 'Update anything we built, free for 12 months.',
-    covers: [
-      'Text, photos, prices, offers and banners',
-      'Phone numbers, timings and team details',
-      'Rearranging or restyling existing sections',
-      'Festival and seasonal updates',
-    ],
-    limits:
-      'Covers changes to pages and features that are already built. New pages, new features or a full redesign are quoted separately, and only after you agree.',
-  },
-  {
-    id: 'no-problem',
-    title: 'No-problem guarantee',
-    short: 'If it doesn’t work as quoted, we fix it free.',
-    covers: [
-      'Anything in your written quote that doesn’t work as described',
-      'Fixed at our cost, with no “that’s extra” replies',
-      'Your price is fixed: it won’t change mid-project',
-      'Nothing goes live until you approve it',
-    ],
-    limits:
-      'Measured against your written quote, so the scope is clear to both sides before work starts.',
-  },
-  {
-    id: 'discovery',
-    title: 'SEO, AEO, GEO and LLMO, done',
-    short: 'Built to be found on Google and AI assistants.',
-    covers: [
-      'Technical SEO, schema and sitemaps on every page',
-      'Answer-first content that AI assistants can quote',
-      'llms.txt and access for AI crawlers',
-      'Search Console and Bing Webmaster set up and verified',
-    ],
-    limits:
-      'This is work we do and you can check. Nobody can honestly promise a ranking or an AI mention, so we don’t.',
-  },
+export const domainPrices: { tld: string; price: number }[] = [
+  { tld: 'in', price: 1061 },
+  { tld: 'com', price: 1769 },
+  { tld: 'co.in', price: 0 },
+  { tld: 'net', price: 0 },
+  { tld: 'org', price: 0 },
+  { tld: 'app', price: 0 },
+  { tld: 'online', price: 0 },
+  { tld: 'store', price: 0 },
 ];
 
-/** Year two onwards: one clear yearly fee. Shown before purchase, same price every year. */
-export interface CarePlan {
-  id: string;
-  name: string;
-  price: number;
-  includes: string[];
-}
+/* ---------------- Optional care plans (from year two) ---------------- */
 
-export const carePlans: CarePlan[] = [
+export const carePlans = [
   {
-    id: 'essential',
-    name: 'Essential',
-    price: 2999,
-    includes: ['.in or .com domain renewal', 'Hosting and SSL', 'Uptime monitoring'],
+    id: 'care',
+    name: 'Care',
+    price: 4999,
+    includes: ['Changes whenever you need them', 'Fixes and security updates', 'Weekly backups'],
   },
   {
-    id: 'business',
-    name: 'Business Care',
-    price: 5999,
+    id: 'priority',
+    name: 'Priority Care',
+    price: 9999,
     includes: [
-      'Everything in Essential',
-      'Weekly backups',
-      'Security updates',
-      'Fixes for anything that breaks',
-    ],
-  },
-  {
-    id: 'premium',
-    name: 'Premium Care',
-    price: 11999,
-    includes: [
-      'Everything in Business Care',
-      'Content updates every month',
-      'Priority replies',
-      'Speed and SEO health report',
+      'Everything in Care',
+      'Fresh content every month',
+      'Speed & SEO report',
+      'Same-day replies',
     ],
   },
 ];
 
-export interface AddOn {
-  id: string;
-  name: string;
-  price: number;
-  unit?: string;
-  note?: string;
+/* ---------------- The six "included" chips (each with an ⓘ) ---------------- */
+
+export const included: { label: string; info: string }[] = [
+  {
+    label: 'Fast on every phone',
+    info: 'Built to pass Google’s Core Web Vitals, the speed checks Google uses in ranking.',
+  },
+  {
+    label: 'Secure (HTTPS)',
+    info: 'SSL, security headers and spam protection, so visitors and forms stay safe.',
+  },
+  {
+    label: 'Found on Google & AI',
+    info: 'Google Search Console, GA4 analytics, schema, sitemap and llms.txt, set up and verified.',
+  },
+  {
+    label: 'UPI QR & order button',
+    info: 'Customers can pay or order on WhatsApp straight from your website, even on the first plan.',
+  },
+  {
+    label: '100% yours',
+    info: 'Domain, code, hosting and every login are in your name. You can move anytime.',
+  },
+  {
+    label: '1 year of care',
+    info: '12 months of free support and changes after launch. We don’t stop until you love it.',
+  },
+];
+
+/* ---------------- Price rules ---------------- */
+
+/** Rounds to a price ending in 499 or 999. */
+export const charm = (n: number) => Math.max(499, Math.round(n / 500) * 500 - 1);
+
+/** Business & blog websites, by number of pages. */
+export function pagesPrice(pages: number): number {
+  const p = Math.max(1, Math.round(pages));
+  if (p === 1) return 3499;
+  if (p <= 5) return 4999 + 500 * (p - 2);
+  if (p <= 9) return 7499 + 500 * (p - 6);
+  if (p <= 15) return 9999;
+  if (p <= 30) return 12999;
+  if (p < 50) return charm(12999 + 350 * (p - 30));
+  if (p === 50) return 19999;
+  return 19999 + 3500 * Math.ceil((p - 50) / 10);
 }
 
-/** Optional extras: the calculator uses these numbers. */
-export const addOns: AddOn[] = [
-  { id: 'page', name: 'Extra page', price: 999, unit: 'per page' },
-  { id: 'content', name: 'Professional content writing', price: 799, unit: 'per page' },
-  { id: 'logo', name: 'Logo and brand colours', price: 2999 },
-  { id: 'chatbot', name: 'AI chat assistant', price: 4999 },
-  { id: 'whatsapp-bot', name: 'WhatsApp chatbot', price: 9999 },
-  { id: 'multilingual', name: 'Hindi or regional language version', price: 3999 },
-  { id: 'payments', name: 'Online payments (non-store sites)', price: 2499 },
-  { id: 'booking', name: 'Booking and appointments', price: 4999 },
-  { id: 'crm', name: 'CRM integration', price: 9999 },
-  { id: 'seo-pro', name: 'Advanced SEO setup (local + content plan)', price: 4999 },
-  { id: 'email', name: 'Business email setup', price: 999, note: 'mailbox fees separate' },
-];
-
-/** Domain extensions offered in the domain search. Flat yearly price, same at renewal. */
-export interface DomainPrice {
-  tld: string;
-  price: number;
-  note?: string;
+/** Service business websites (bookings or payments), by pages: up to 10, then to a ₹29,999 cap. */
+export function servicePrice(pages: number): number {
+  const p = Math.max(1, Math.round(pages));
+  if (p <= 10) return 21999;
+  return Math.min(29999, charm(21999 + 400 * (p - 10)));
 }
 
-export const domainPrices: DomainPrice[] = [
-  { tld: 'in', price: 799, note: 'Best for India' },
-  { tld: 'com', price: 1299, note: 'Most trusted worldwide' },
-  { tld: 'co.in', price: 599 },
-  { tld: 'net', price: 1499 },
-  { tld: 'org', price: 1299 },
-  { tld: 'app', price: 1799 },
-  { tld: 'online', price: 2999 },
-  { tld: 'store', price: 3999 },
-];
+/** E-commerce websites, by number of products (above 1,000: a written quote). */
+export function storePrice(products: number): number {
+  const n = Math.max(1, Math.round(products));
+  if (n <= 50) return 24999;
+  if (n <= 250) return charm(24999 + 50 * (n - 50));
+  return Math.min(49999, charm(34999 + 20 * (n - 250)));
+}
 
-/**
- * Where the market leaves customers unhappy, and what CodeMindset does instead.
- * Built from consumer complaint records and published agency price lists (sources on /pricing/).
- */
-export const marketGaps: { problem: string; usual: string; ours: string }[] = [
-  {
-    problem: 'Hidden charges',
-    usual: 'A low headline price, then SSL, forms, SEO and revisions billed as extras.',
-    ours: 'Fixed written quote. Everything listed above is included.',
-  },
-  {
-    problem: 'Renewal shock',
-    usual: 'A cheap first year, then domain or hosting renewals at many times the price.',
-    ours: 'Year-two price shown before you buy. Same price every year.',
-  },
-  {
-    problem: 'Who owns the website',
-    usual: 'Domain and hosting registered in the developer’s name.',
-    ours: 'Domain, code, hosting and every login in your name.',
-  },
-  {
-    problem: 'Support after launch',
-    usual: 'Two to four weeks of bug fixes, then paid support.',
-    ours: '12 months of support and 12 months of changes, free.',
-  },
-  {
-    problem: 'Template designs',
-    usual: 'The same theme with your logo swapped in.',
-    ours: 'Designed for your brand and your customers.',
-  },
-  {
-    problem: 'SEO promises',
-    usual: '“Guaranteed page one” claims that never arrive.',
-    ours: 'SEO, AEO, GEO and LLMO work you can check, with no fake guarantees.',
-  },
-  {
-    problem: 'Slow websites',
-    usual: 'Heavy themes and plugins that load slowly on mobile.',
-    ours: 'Built to pass Google’s Core Web Vitals on mobile.',
-  },
-  {
-    problem: 'Silence and delays',
-    usual: 'No updates until you chase them.',
-    ours: 'Working previews as we build, and a delivery date in writing.',
-  },
-];
+export const REDESIGN_OFF = 0.2;
+export const SUPPORT_OFF = 0.1;
+export const NEXT_SERVICE_OFF = 0.2;
 
-export const paymentPlan = [
-  { pct: 40, when: 'to start' },
-  { pct: 40, when: 'when you approve the design' },
-  { pct: 20, when: 'at launch' },
-];
+export const pagePicks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100];
+export const productPicks = [10, 25, 50, 100, 150, 200, 250, 400, 600, 800, 1000];
 
 export const pricingFaqs: FAQ[] = [
   {
-    question: 'Are these prices final?',
+    question: 'How much does a website cost in India with CodeMindset?',
     answer:
-      'They are starting prices for the scope written on each package, excluding 18% GST. After a short call you get a fixed written quote. That price won’t change during the project; new requests are quoted separately, and only if you agree.',
+      'It depends on what your website must do and how big it is: a landing page, a business website, a service business website with bookings, or an e-commerce website. Answer six quick questions in the Price Maker to see your exact price, with the first-year domain, hosting and SSL included and nothing hidden.',
+  },
+  {
+    question: 'Is GST added to the price?',
+    answer:
+      'No. The price you see is the final amount you pay us, with a simple UPI receipt. Only third-party platforms such as Hostinger or Shopify add their own GST, and those lines are shown separately.',
   },
   {
     question: 'What will I pay from the second year?',
     answer:
-      'Only your care plan: Essential at ₹2,999, Business Care at ₹5,999 or Premium Care at ₹11,999 a year, plus GST. Each covers your domain renewal, hosting and SSL. The price is shown before you buy and stays the same every year.',
+      'For a custom-built website, only the domain renewal at cost: about ₹1,061 a year for .in or ₹1,769 for .com. No hosting fee and no maintenance fee. Care plans are optional. WordPress hosting and Shopify subscriptions are paid directly to them, in your name.',
   },
   {
-    question: 'Who owns the domain and the website?',
+    question: 'How many revisions do I get?',
     answer:
-      'You do. The domain is registered in your or your business’s name, and the code, hosting and every login are handed over at launch. If you ever move to another developer, you take everything with you.',
+      'As many as you need. We share a live preview and keep refining it until you love it, within the scope we agree at the start.',
   },
   {
-    question: 'What does “1 year of changes” include?',
+    question: 'How do I pay?',
     answer:
-      'For 12 months after launch, we update anything already built for free: text, photos, prices, offers, banners, timings and the layout of existing sections. New pages, new features or a full redesign are quoted separately.',
+      '30% to start and 70% when your website is complete and you have approved the live preview. We handle everything from the first idea to launch day.',
   },
   {
-    question: 'Do you guarantee a first-page ranking on Google?',
+    question: 'Do you offer any discounts?',
     answer:
-      'No, and be careful of anyone who does: Google and AI assistants decide rankings and mentions. We guarantee the work: technical SEO, schema, answer-first content, llms.txt, AI-crawler access and Search Console setup, all of which you can check.',
+      'Entrepreneurs, students and NGOs get a genuine 10% off the build price (platform fees excluded). Every customer gets 20% off the next service they take from us within 12 months. Upgrading an existing website costs 20% less, because your content and brand already exist.',
   },
   {
-    question: 'Can I pay in parts?',
+    question: 'Who owns the website and the domain?',
     answer:
-      'Yes. Most projects are paid 40% to start, 40% when you approve the design and 20% at launch. Larger projects can be split into more stages.',
+      'You do. The domain, hosting account, code and every login are in your name, and you can move anytime.',
   },
   {
-    question: 'Why not choose a ₹3,000–₹5,000 website?',
+    question: 'Can I cancel?',
     answer:
-      'Very cheap websites usually reuse a template, skip SEO and speed work, end support after a few weeks and charge more at renewal. Over three years, they often cost more than a properly built site. Our guide to website costs shows the full comparison.',
-  },
-  {
-    question: 'Is the domain search showing live availability?',
-    answer:
-      'Yes. It checks the official registry records (RDAP) for each extension at the moment you search. A name can still be taken by someone else before it is registered, so we confirm availability again before booking it in your name.',
+      'Yes. Before design work starts, you get a full refund. After the first design is shared, the 30% advance covers the work already done.',
   },
 ];
 
-/** Price in Indian format: 149999 → "1,49,999". */
 export const inr = (n: number) => n.toLocaleString('en-IN');
-export const withGst = (n: number) => Math.round(n * (1 + GST_RATE));

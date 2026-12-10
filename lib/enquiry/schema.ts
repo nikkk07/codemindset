@@ -87,6 +87,8 @@ export interface EnquiryInput {
   location?: string;
   /** 'call' when sent by Lumi's call scheduler. */
   form?: string;
+  /** A Price Maker plan (JSON), sent with form 'estimate'. */
+  estimate?: string;
   /** Visit context from the browser (JSON): first and latest visit source, device, pages seen. */
   ctx?: string;
   /** The visitor's Lumi chat (JSON), only when they left "attach my chat" ticked. */
@@ -130,7 +132,8 @@ export function readEnquiry(form: FormData): EnquiryInput {
     source: oneLine(form.get('source')).slice(0, 200),
     budget: oneLine(form.get('budget')),
     location: oneLine(form.get('location')).slice(0, 160),
-    form: form.get('form') === 'call' ? 'call' : '',
+    form: form.get('form') === 'call' ? 'call' : form.get('form') === 'estimate' ? 'estimate' : '',
+    estimate: clean(form.get('estimate')).slice(0, 6000),
     ctx: clean(form.get('ctx')).slice(0, 4000),
     lumiChat: form.get('attachChat') === 'yes' ? clean(form.get('lumiChat')).slice(0, 20000) : '',
     callAtIso: (() => {
