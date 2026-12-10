@@ -97,4 +97,32 @@ export const claims: Claim[] = [
     evidence: 'https://web.dev/articles/vitals',
     status: 'approved',
   },
+  {
+    id: 'published-prices',
+    claim:
+      'Package prices from ₹9,999 + GST, add-on prices, care plans (₹2,999 / ₹5,999 / ₹11,999 a year) and domain prices, as listed in content/pricing.ts.',
+    where: 'Pricing, calculator, domain search, cost guide, llms.txt, FAQ',
+    type: 'practice',
+    evidence:
+      'Owner asked 2026-12-10 to publish pricing, based on the owner’s market research. Owner to confirm the exact numbers, and that domain prices cover registrar renewal cost.',
+    status: 'pending',
+  },
+  {
+    id: 'one-year-guarantees',
+    claim:
+      '1 year of support, 1 year of changes to built pages/features, a no-problem fix guarantee against the written quote, and SEO/AEO/GEO/LLMO work on every site (no ranking guarantee).',
+    where: 'Pricing, promises, llms.txt, FAQ',
+    type: 'practice',
+    evidence:
+      'Owner statement 2026-12-10 (chat). Owner to confirm the written limits on /pricing/.',
+    status: 'pending',
+  },
+  {
+    id: 'first-year-included',
+    claim: 'First-year .in or .com domain, hosting and SSL included in every package.',
+    where: 'Pricing, calculator, domain search',
+    type: 'practice',
+    evidence: 'Owner research doc 2026-12-10. Owner to confirm.',
+    status: 'pending',
+  },
 ];

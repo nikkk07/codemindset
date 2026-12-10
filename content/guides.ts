@@ -1,10 +1,11 @@
 import type { FAQ, ReviewStatus } from './types';
+import { costGuide, hiddenChargesGuide, ownershipGuide } from './guides-cost';
 
 /**
  * In-depth guides (Knowledge → Guides). Written to teach, not to sell: every fact is checked against
  * the source listed at the end of the guide (checked 2026-10-20/21). Prices from third parties are
- * described as models, not rupee figures, because they change. CodeMindset's own prices are never
- * shown (owner decision).
+ * described as models, not rupee figures, because they change. CodeMindset's own prices are
+ * published on /pricing/ (owner decision 2026-12-10).
  *
  * Block types render as: paragraphs, bullet or numbered lists, a visual step-by-step ("steps"),
  * comparison tables, callouts, checklists, and "hook" cards that offer to do the work for the reader.
@@ -1413,6 +1414,9 @@ const crmGuide: LongGuide = {
 };
 
 export const longGuides: LongGuide[] = [
+  costGuide,
+  hiddenChargesGuide,
+  ownershipGuide,
   websiteGuide,
   whatsappGuide,
   searchGuide,

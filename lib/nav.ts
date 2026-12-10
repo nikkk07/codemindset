@@ -76,6 +76,7 @@ export function getKnowledgeNav(env?: NodeJS.ProcessEnv): NavLink[] {
 export function getTopLinks(env?: NodeJS.ProcessEnv): NavLink[] {
   const links: NavLink[] = [];
   if (isWorkEnabled(env)) links.push({ href: corePages.work.path, label: 'Our work' });
+  links.push({ href: corePages.pricing.path, label: 'Pricing' });
   links.push({ href: corePages.process.path, label: 'How we work' });
   if (
     getVisibleLongGuides(env).length > 0 ||

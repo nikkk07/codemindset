@@ -12,6 +12,7 @@ export type CorePageKey =
   | 'about'
   | 'work'
   | 'process'
+  | 'pricing'
   | 'careers'
   | 'contact'
   | 'privacy'
@@ -94,6 +95,13 @@ export const corePages: Record<CorePageKey, CorePage> = {
     title: 'How We Work — From First Call to Launch',
     description:
       'How a CodeMindset project works: a short call, a fixed written quote, reviews while we build, launch with full handover, and support after.',
+    review: 'approved',
+  },
+  pricing: {
+    path: '/pricing/',
+    title: 'Website Development Cost in India — Clear Prices from ₹9,999',
+    description:
+      'Website packages from ₹9,999 + GST with first-year domain, hosting and SSL, 1 year of support and changes, upfront renewals, a cost calculator and domain search.',
     review: 'approved',
   },
   careers: {

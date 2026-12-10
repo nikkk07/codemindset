@@ -24,8 +24,9 @@ export const promises: { title: string; proof: string }[] = [
       'We test every build on real phones and check it for common security weaknesses before launch.',
   },
   {
-    title: 'We’re still here after launch.',
-    proof: 'Fixes, updates and improvements continue after launch, on terms agreed in your quote.',
+    title: 'A full year of support and changes.',
+    proof:
+      'For 12 months after launch, we fix anything that breaks and update anything we built, free. The year-two price is shown before you pay.',
   },
   {
     title: 'Honest advice, even when it costs us.',

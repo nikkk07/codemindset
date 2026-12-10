@@ -11,6 +11,7 @@ import { routeCrmThroughBinding } from '../lib/crm-binding';
 import { flushQueue, pingCrm, readCrmConfig, type QueueKV } from '../lib/enquiry/crm';
 import { processEnquiry } from '../lib/enquiry/handle';
 import { flushApplications, processApplication } from '../lib/careers/apply';
+import { searchDomains } from '../lib/domains';
 import { answer, type LumiEnv } from '../lib/lumi/handle';
 import type { Knowledge } from '../lib/lumi/knowledge';
 import {
@@ -82,7 +83,7 @@ async function loadKnowledge(env: Env, origin: string): Promise<Knowledge | null
  * A small per-visitor limit, kept in Cloudflare's free edge cache: 10 messages a minute and 80 a
  * day per IP address. Approximate by design; it stops scripts, not real conversations.
  */
-async function overLimit(ip: string): Promise<boolean> {
+async function overLimit(ip: string, scope = 'lumi'): Promise<boolean> {
   const cache = (caches as unknown as { default: Cache }).default;
   const now = Date.now();
   const windows: [string, number, number][] = [
@@ -90,7 +91,7 @@ async function overLimit(ip: string): Promise<boolean> {
     [`d/${new Date(now).toISOString().slice(0, 10)}`, 80, 86400],
   ];
   for (const [w, max, ttl] of windows) {
-    const key = new Request(`https://lumi-limit.internal/${encodeURIComponent(ip)}/${w}`);
+    const key = new Request(`https://${scope}-limit.internal/${encodeURIComponent(ip)}/${w}`);
     const hit = await cache.match(key);
     const count = hit ? Number(await hit.text()) || 0 : 0;
     if (count >= max) return true;
@@ -175,6 +176,33 @@ const worker = {
       );
       if ((request.headers.get('accept') ?? '').includes('application/json')) return json(state);
       return noScriptReply(state);
+    }
+
+    // Domain search on /pricing/: live registry (RDAP) checks, cached for 30 minutes per name.
+    if (url.pathname === '/api/domain' || url.pathname === '/api/domain/') {
+      if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+      const q = (url.searchParams.get('q') ?? '').slice(0, 100);
+      if (!q) return json({ error: 'missing name' }, 400);
+      const cache = (caches as unknown as { default: Cache }).default;
+      const key = new Request(
+        `https://domain-cache.internal/${encodeURIComponent(q.toLowerCase())}`,
+      );
+      const hit = await cache.match(key);
+      if (hit) return json(await hit.json());
+      const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+      if (await overLimit(ip, 'domain').catch(() => false))
+        return json({ error: 'slow down' }, 429);
+      const out = await searchDomains(q);
+      if (!out) return json({ error: 'invalid name' }, 400);
+      const known = out.results.every((r) => r.status !== 'unknown');
+      if (known)
+        ctx.waitUntil(
+          cache.put(
+            key,
+            new Response(JSON.stringify(out), { headers: { 'cache-control': 'max-age=1800' } }),
+          ),
+        );
+      return json(out);
     }
 
     if (url.pathname === '/api/lumi' || url.pathname === '/api/lumi/') {
