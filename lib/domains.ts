@@ -24,7 +24,10 @@ export const TLDS = domainPrices.map((d) => d.tld);
  */
 export function parseDomain(input: string): { label: string; tld: string | null } | null {
   let s = input.trim().toLowerCase();
-  s = s.replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').replace(/\s+/g, '');
+  s = s
+    .replace(/^[a-z]+:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\s+/g, '');
   s = s.split(/[/?#\s]/)[0] ?? '';
   let tld: string | null = null;
   for (const t of [...TLDS].sort((a, b) => b.length - a.length)) {
