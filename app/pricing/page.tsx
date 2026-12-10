@@ -16,18 +16,22 @@ export const metadata = buildMetadata(page);
 
 const promises = [
   {
+    icon: '💜',
     title: 'We don’t stop until you love it',
     text: 'Revisions are welcome at every step, on a live preview, until you’re fully happy.',
   },
   {
+    icon: '🚀',
     title: 'We handle everything',
     text: 'Research, design, content, launch, Google and AI setup. From the first idea to launch day.',
   },
   {
+    icon: '🤝',
     title: '30% to start, 70% at the end',
     text: 'You pay the rest only when your website is complete and you’ve approved it.',
   },
   {
+    icon: '👑',
     title: 'Everything in your name',
     text: 'Domain, code, hosting and every login belong to you. You can move anytime.',
   },
@@ -71,7 +75,7 @@ export default function PricingPage() {
             </div>
           ) : null}
           <div className="proof__item">
-            <b>12 mo</b>
+            <b>1 Year</b>
             <span>of free support and changes after launch, on every website.</span>
           </div>
           <div className="proof__item">
@@ -109,7 +113,7 @@ export default function PricingPage() {
               </p>
               <ul>
                 <li>
-                  <CheckIcon /> Domain renewal at cost (about ₹1,061/yr for .in)
+                  <CheckIcon /> Domain renewal at the registrar’s price, no markup
                 </li>
                 <li>
                   <CheckIcon /> Fast, secure hosting in your name
@@ -141,13 +145,21 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="section section--alt" aria-labelledby="promise">
+      <section className="promise-live" aria-labelledby="promise">
         <div className="container">
-          <SectionHead id="promise" eyebrow="Our promise" title="You lead. We handle the rest." />
-          <div className="promises4">
+          <p className="promise-live__pulse">
+            <i aria-hidden="true" /> Live on every project
+          </p>
+          <h2 id="promise">
+            Built with obsession.
+            <span> Backed by four promises.</span>
+          </h2>
+          <div className="promise-live__grid">
             {promises.map((p, i) => (
-              <article key={p.title}>
-                <span>0{i + 1}</span>
+              <article key={p.title} style={{ animationDelay: `${i * 120}ms` }}>
+                <span className="promise-live__icon" aria-hidden="true">
+                  {p.icon}
+                </span>
                 <h3>{p.title}</h3>
                 <p>{p.text}</p>
               </article>

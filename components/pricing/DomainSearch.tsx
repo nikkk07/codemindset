@@ -1,49 +1,62 @@
 'use client';
 
-import { useState } from 'react';
-import { domainPrices, inr } from '@/content/pricing';
+import { useEffect, useRef, useState } from 'react';
+import { domainPrices } from '@/content/pricing';
 import { whatsappHref } from '@/lib/contact';
 
 interface Result {
   domain: string;
   tld: string;
-  price: number;
   status: 'available' | 'taken' | 'unknown';
 }
 
 const LABEL = { available: 'Available', taken: 'Taken', unknown: 'Couldn’t check' } as const;
 
-/** Live domain availability (registry RDAP, via /api/domain) with CodeMindset's flat yearly price. */
+/** Live domain availability (registry RDAP, via /api/domain), checked as the visitor types. */
 export function DomainSearch() {
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [results, setResults] = useState<Result[] | null>(null);
+  const cache = useRef(new Map<string, Result[]>());
+  const latest = useRef('');
 
-  async function search(e: React.FormEvent) {
-    e.preventDefault();
-    const name = q.trim();
-    if (name.length < 2) return setError('Type the name you want, for example sharmasweets.');
-    setBusy(true);
-    setError('');
-    try {
-      const res = await fetch(`/api/domain?q=${encodeURIComponent(name)}`, {
-        headers: { accept: 'application/json' },
-      });
-      const data = (await res.json()) as { results?: Result[]; error?: string };
-      if (res.status === 429) setError('Too many searches. Please wait a minute and try again.');
-      else if (!res.ok || !data.results) setError('Use letters, numbers and hyphens only.');
-      else setResults(data.results);
-    } catch {
-      setError('The search isn’t reachable right now. Message us and we’ll check for you.');
-    } finally {
-      setBusy(false);
-    }
-  }
+  useEffect(() => {
+    const name = q.trim().toLowerCase();
+    latest.current = name;
+    if (name.replace(/\.[a-z.]+$/, '').replace(/[^a-z0-9-]/g, '').length < 2) return;
+    const hit = cache.current.get(name);
+    const t = setTimeout(
+      async () => {
+        if (hit) return setResults(hit);
+        setBusy(true);
+        try {
+          const res = await fetch(`/api/domain?q=${encodeURIComponent(name)}`, {
+            headers: { accept: 'application/json' },
+          });
+          const data = (await res.json()) as { results?: Result[] };
+          if (latest.current !== name) return;
+          if (res.status === 429) setError('Searching a lot? Give it a minute and try again.');
+          else if (!res.ok || !data.results) setError('Use letters, numbers and hyphens only.');
+          else {
+            setError('');
+            cache.current.set(name, data.results);
+            setResults(data.results);
+          }
+        } catch {
+          setError('The search isn’t reachable right now. Message us and we’ll check for you.');
+        } finally {
+          if (latest.current === name) setBusy(false);
+        }
+      },
+      hit ? 0 : 550,
+    );
+    return () => clearTimeout(t);
+  }, [q]);
 
   return (
     <div className="dsearch" id="domain-search">
-      <form className="dsearch__form" onSubmit={search} role="search">
+      <form className="dsearch__form" onSubmit={(e) => e.preventDefault()} role="search">
         <label htmlFor="dsearch-q" className="sr-only">
           Domain name
         </label>
@@ -54,16 +67,16 @@ export function DomainSearch() {
           id="dsearch-q"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="yourbusiness"
+          placeholder="Type your business name"
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
           inputMode="url"
           maxLength={80}
         />
-        <button className="btn btn--primary" disabled={busy}>
-          {busy ? 'Checking…' : 'Search'}
-        </button>
+        <span className={`dsearch__live${busy ? ' is-busy' : ''}`} aria-hidden="true">
+          {busy ? 'Checking' : 'Live'}
+        </span>
       </form>
       {error ? (
         <p className="dsearch__error" role="alert">
@@ -71,7 +84,7 @@ export function DomainSearch() {
         </p>
       ) : null}
 
-      {results ? (
+      {results && q.trim() ? (
         <ul className="dsearch__list" aria-live="polite">
           {results.map((r) => (
             <li key={r.domain} className={`is-${r.status}`}>
@@ -79,29 +92,19 @@ export function DomainSearch() {
               <span className={`dsearch__status dsearch__status--${r.status}`}>
                 {LABEL[r.status]}
               </span>
-              <span className="dsearch__price">
-                {r.price ? (
-                  <>
-                    ₹{inr(r.price)}
-                    <small>/year</small>
-                  </>
-                ) : (
-                  <small>At cost</small>
-                )}
-              </span>
               {r.status !== 'taken' ? (
                 <a
-                  className="btn btn--sm btn--outline"
+                  className="btn btn--sm btn--primary"
                   href={whatsappHref(
                     `Hi CodeMindset, I'd like to book ${r.domain} in my name with a website.`,
                   )}
                   target="_blank"
                   rel="noopener"
                 >
-                  Book it
+                  Book it free
                 </a>
               ) : (
-                <span className="dsearch__alt">Try another extension</span>
+                <span className="dsearch__alt">Try another ending</span>
               )}
             </li>
           ))}
@@ -109,14 +112,12 @@ export function DomainSearch() {
       ) : (
         <p className="dsearch__tlds">
           {domainPrices.map((d) => (
-            <span key={d.tld}>
-              .{d.tld} {d.price ? <b>₹{inr(d.price)}/yr</b> : null}
-            </span>
+            <span key={d.tld}>.{d.tld}</span>
           ))}
         </p>
       )}
       <p className="dsearch__note">
-        Free for the first year with your website. From year two, the registrar’s own price, no
+        <b>Free for the first year</b> with your website. After that, the registrar’s own price, no
         markup. Always registered in your name.
       </p>
     </div>

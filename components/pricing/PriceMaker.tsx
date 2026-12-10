@@ -34,7 +34,7 @@ import { SitePreview } from './SitePreview';
 
 type Lang = 'en' | 'hi';
 const STORE_KEY = 'cm-price-maker';
-const STEPS = 6;
+const STEPS = 5;
 
 /** Interface words, in two languages. Business names stay as written. */
 const T = {
@@ -55,12 +55,10 @@ const T = {
     q4pr: 'How many products will you show?',
     q4s: 'An estimate is fine. You can add more anytime.',
     suggested: 'Suggested for you',
-    redesign: 'I already have a website and want it upgraded',
-    redesignNote: '20% less, as your content and brand already exist',
+    redesign: 'Upgrading your current website?',
+    redesignNote: 'Tap to unlock 20% OFF',
     q5: 'Your free power-ups',
-    q5s: '₹0 to build · ₹0 a year. Keep the ones you like.',
-    q6: 'Choose your platform',
-    q6s: 'We recommend what fits you best. You can switch.',
+    q5s: 'All free. ₹0 to build, ₹0 a year. Add any you like.',
     reveal: 'Show my plan',
     building: 'Designing your plan…',
   },
@@ -81,12 +79,10 @@ const T = {
     q4pr: 'आप कितने प्रोडक्ट दिखाएंगे?',
     q4s: 'अंदाज़ा काफ़ी है। बाद में कभी भी बढ़ा सकते हैं।',
     suggested: 'आपके लिए सुझाव',
-    redesign: 'मेरी पहले से वेबसाइट है, उसे अपग्रेड करना है',
-    redesignNote: '20% कम, क्योंकि कंटेंट और ब्रांड पहले से है',
+    redesign: 'अपनी मौजूदा वेबसाइट अपग्रेड कर रहे हैं?',
+    redesignNote: '20% OFF पाने के लिए टैप करें',
     q5: 'आपके फ्री पावर-अप्स',
-    q5s: 'बनाने में ₹0 · हर साल ₹0। जो पसंद हों रखें।',
-    q6: 'अपना प्लेटफ़ॉर्म चुनें',
-    q6s: 'जो आपके लिए सबसे सही है, वही सुझाते हैं। बदल भी सकते हैं।',
+    q5s: 'सब फ्री। बनाने में ₹0, हर साल ₹0। जो चाहें जोड़ें।',
     reveal: 'मेरा प्लान दिखाएं',
     building: 'आपका प्लान तैयार हो रहा है…',
   },
@@ -180,6 +176,11 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
     }));
   }
 
+  /** Single-choice steps move on by themselves, after a short beat to show the choice. */
+  function advance(to: number) {
+    setTimeout(() => go(to), 320);
+  }
+
   function toggleGoal(g: GoalId) {
     setA((v) => {
       const goals = v.goals.includes(g) ? v.goals.filter((x) => x !== g) : [...v.goals, g];
@@ -187,8 +188,7 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
       const nowStore = goals.includes('sell');
       // Switching between pages and products resets the size to a sensible default.
       const size = wasStore === nowStore ? v.size : nowStore ? 50 : (cat?.pages ?? 6);
-      const platform = !nowStore && v.platform === 'shopify' ? 'custom' : v.platform;
-      return { ...v, goals, size, platform };
+      return { ...v, goals, size };
     });
   }
 
@@ -272,6 +272,7 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
                             onClick={() => {
                               pickCategory(c.id);
                               setQuery('');
+                              advance(2);
                             }}
                           />
                         ))}
@@ -287,7 +288,10 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
                           on={a.cat === c.id}
                           icon={c.icon}
                           label={lang === 'hi' && c.hi ? c.hi : c.label}
-                          onClick={() => pickCategory(c.id)}
+                          onClick={() => {
+                            pickCategory(c.id);
+                            advance(2);
+                          }}
                         />
                       ))}
                       {cat && categories.indexOf(cat) >= TOP_CATEGORIES ? (
@@ -297,7 +301,10 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
                         on={a.cat === 'other'}
                         icon="🌟"
                         label={lang === 'hi' ? 'कुछ और' : 'Something else'}
-                        onClick={() => pickCategory('other')}
+                        onClick={() => {
+                          pickCategory('other');
+                          advance(2);
+                        }}
                       />
                     </div>
                   )}
@@ -336,7 +343,10 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
                         icon={r.icon}
                         label={lang === 'hi' ? r.hi : r.label}
                         note={lang === 'hi' ? r.noteHi : r.note}
-                        onClick={() => setA((v) => ({ ...v, reach: r.id as Reach }))}
+                        onClick={() => {
+                          setA((v) => ({ ...v, reach: r.id as Reach }));
+                          advance(4);
+                        }}
                       />
                     ))}
                   </div>
@@ -355,16 +365,20 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
                     suggestedLabel={t.suggested}
                     onChange={(n) => setA((v) => ({ ...v, size: n }))}
                   />
-                  <label className="pm__switch">
+                  <label className={`pm__promo${a.redesign ? ' is-on' : ''}`}>
                     <input
                       type="checkbox"
                       checked={a.redesign}
                       onChange={(e) => setA((v) => ({ ...v, redesign: e.target.checked }))}
                     />
-                    <span>
+                    <span className="pm__promo-text">
                       <b>{t.redesign}</b>
-                      <small>{t.redesignNote}</small>
+                      <small>{a.redesign ? '✓ 20% OFF applied' : t.redesignNote}</small>
                     </span>
+                    <span className="pm__promo-pill" aria-hidden="true">
+                      20% OFF
+                    </span>
+                    <span className="pm__toggle" aria-hidden="true" />
                   </label>
                 </>
               ) : null}
@@ -397,37 +411,10 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
                             {lang === 'hi' ? p.hi : p.label}
                             <Info text={p.info} />
                           </span>
-                          <em>₹0</em>
+                          <em>FREE</em>
                         </label>
                       );
                     })}
-                  </div>
-                </>
-              ) : null}
-
-              {step === 6 ? (
-                <>
-                  <h3>{t.q6}</h3>
-                  <p className="pm__sub">{t.q6s}</p>
-                  <div className="pm__platforms">
-                    {platforms
-                      .filter((p) => p.id !== 'shopify' || isStore)
-                      .map((p) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          className={`pm__platform${est.platform === p.id ? ' is-on' : ''}`}
-                          aria-pressed={est.platform === p.id}
-                          onClick={() => setA((v) => ({ ...v, platform: p.id as PlatformId }))}
-                        >
-                          <span className="pm__platform-top">
-                            <b>{p.label}</b>
-                            <i className={p.id === 'custom' ? 'is-rec' : undefined}>{p.tag}</i>
-                          </span>
-                          <span>{p.why}</span>
-                          <small>{p.fee}</small>
-                        </button>
-                      ))}
                   </div>
                 </>
               ) : null}
@@ -625,6 +612,38 @@ function PlanCard({
         <span className="plan__amount">₹{inr(shown)}</span>
         {est.quote ? <span className="plan__quote">+ quote for 1,000+ products</span> : null}
         <span className="plan__final">Final price · no GST added · everything below included</span>
+      </div>
+
+      <div className="plan__platforms" role="radiogroup" aria-label="Choose your platform">
+        {platforms.map((p) => {
+          const on = est.platform === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              className={`plan__platform${on ? ' is-on' : ''}${p.id === 'custom' ? ' is-best' : ''}`}
+              onClick={() => setA((v) => ({ ...v, platform: p.id as PlatformId }))}
+            >
+              <span className="plan__platform-tag">{p.tag}</span>
+              <b>{p.label}</b>
+              <span className="plan__platform-year">
+                <small>Year one total</small>
+                <strong>₹{inr(est.total + p.firstYearCost)}</strong>
+              </span>
+              <span className="plan__platform-note">
+                ₹{inr(est.total)} to us
+                {p.firstYearCost
+                  ? ` + about ₹${inr(p.firstYearCost)} to ${p.label === 'WordPress' ? 'Hostinger' : 'Shopify'}`
+                  : ''}
+              </span>
+              <span className={`plan__platform-cost${p.firstYearCost ? '' : ' is-zero'}`}>
+                {p.costNote}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <label className="plan__support">

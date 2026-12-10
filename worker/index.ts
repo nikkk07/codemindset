@@ -86,9 +86,11 @@ async function loadKnowledge(env: Env, origin: string): Promise<Knowledge | null
 async function overLimit(ip: string, scope = 'lumi'): Promise<boolean> {
   const cache = (caches as unknown as { default: Cache }).default;
   const now = Date.now();
+  // Domain search runs as people type, so it gets a roomier allowance than Lumi.
+  const [perMin, perDay] = scope === 'domain' ? [40, 400] : [10, 80];
   const windows: [string, number, number][] = [
-    [`m/${Math.floor(now / 60000)}`, 10, 70],
-    [`d/${new Date(now).toISOString().slice(0, 10)}`, 80, 86400],
+    [`m/${Math.floor(now / 60000)}`, perMin, 70],
+    [`d/${new Date(now).toISOString().slice(0, 10)}`, perDay, 86400],
   ];
   for (const [w, max, ttl] of windows) {
     const key = new Request(`https://${scope}-limit.internal/${encodeURIComponent(ip)}/${w}`);

@@ -410,6 +410,10 @@ export interface Platform {
   /** What the customer pays the provider directly (shown as its own line). */
   fee: string;
   yearly: string;
+  /** Paid to the provider in year one, including their GST (approximate). */
+  firstYearCost: number;
+  /** Short label for that cost. */
+  costNote: string;
 }
 
 export const platforms: Platform[] = [
@@ -420,6 +424,8 @@ export const platforms: Platform[] = [
     why: 'Fastest loading and fully yours, hosted free on your own Cloudflare account.',
     fee: '₹0 hosting',
     yearly: '₹0 hosting',
+    firstYearCost: 0,
+    costNote: '₹0 hosting, forever',
   },
   {
     id: 'wordpress',
@@ -428,6 +434,8 @@ export const platforms: Platform[] = [
     why: 'The world’s most-used website platform. Needs paid hosting, in your name.',
     fee: 'Hostinger hosting ₹3,312 + 18% GST for 4 years, paid to Hostinger',
     yearly: 'Hostinger hosting ₹289/month + GST after the first 4 years',
+    firstYearCost: 3908,
+    costNote: 'Hostinger hosting, 4 years paid upfront',
   },
   {
     id: 'shopify',
@@ -436,6 +444,8 @@ export const platforms: Platform[] = [
     why: 'A popular managed store platform. Monthly subscription, in your name.',
     fee: 'Shopify Basic about ₹1,499/month + 18% GST, plus about 2% per sale',
     yearly: 'Shopify Basic about ₹1,499/month + GST',
+    firstYearCost: 21226,
+    costNote: 'Shopify Basic, 12 months + GST, plus ~2% per sale',
   },
 ];
 
@@ -561,7 +571,7 @@ export const pricingFaqs: FAQ[] = [
   {
     question: 'What will I pay from the second year?',
     answer:
-      'For a custom-built website, only the domain renewal at cost: about ₹1,061 a year for .in or ₹1,769 for .com. No hosting fee and no maintenance fee. Care plans are optional. WordPress hosting and Shopify subscriptions are paid directly to them, in your name.',
+      'For a custom-built website, only the domain renewal, at the registrar’s own price with no markup. No hosting fee and no maintenance fee. Care plans are optional. WordPress hosting and Shopify subscriptions are paid directly to them, in your name.',
   },
   {
     question: 'How many revisions do I get?',

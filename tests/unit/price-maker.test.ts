@@ -64,10 +64,9 @@ describe('estimates', () => {
     expect(e.total).toBe(Math.round((24999 - Math.round(24999 * 0.2)) * 0.9));
     expect(e.platformFee).toMatch(/Shopify/);
   });
-  it('keeps Shopify for stores only, and year two is the domain for custom sites', () => {
-    const e = buildEstimate({ ...base, platform: 'shopify' });
-    expect(e.platform).toBe('custom');
-    expect(e.yearTwo).toMatch(/\.in domain/);
+  it('shows platform costs separately, and year two is the domain for custom sites', () => {
+    expect(buildEstimate({ ...base, platform: 'shopify' }).platformFee).toMatch(/Shopify/);
+    expect(buildEstimate(base).yearTwo).toMatch(/\.in domain/);
     expect(buildEstimate({ ...base, reach: 'world' }).domainTld).toBe('com');
   });
   it('shares plans through a safe link and a CRM-ready summary', () => {

@@ -61,7 +61,7 @@ export const DEFAULT_ANSWERS: Answers = {
   reach: 'city',
   size: 6,
   redesign: false,
-  powerUps: powerUps.map((p) => p.id),
+  powerUps: ['content', 'logo', 'visibility'],
   platform: 'custom',
   support: false,
 };
@@ -119,16 +119,14 @@ export function buildEstimate(a: Answers): Estimate {
   }
   lines.push({ label: '1 year of support & changes', amount: 0, free: true });
 
-  // Shopify only makes sense for a store; anything else falls back to custom.
-  const platformId: PlatformId =
-    a.platform === 'shopify' && family !== 'store' ? 'custom' : a.platform;
+  const platformId: PlatformId = a.platform;
   const platform = platforms.find((p) => p.id === platformId) ?? platforms[0]!;
   const domainTld = a.reach === 'world' ? 'com' : 'in';
   const domainYearly = domainPrices.find((d) => d.tld === domainTld)?.price ?? 0;
   const yearTwo =
     platformId === 'custom'
-      ? `Only your .${domainTld} domain, about ₹${domainYearly.toLocaleString('en-IN')} a year. No hosting or maintenance fee.`
-      : `Your .${domainTld} domain (about ₹${domainYearly.toLocaleString('en-IN')} a year) + ${platform.yearly}, paid directly to the provider.`;
+      ? `Only your .${domainTld} domain renewal, at the registrar’s price (no markup). No hosting or maintenance fee.`
+      : `Your .${domainTld} domain renewal (registrar’s price) + ${platform.yearly}, paid directly to the provider.`;
 
   return {
     family,
