@@ -71,6 +71,49 @@ describe('Lumi keys from the CRM vault', () => {
     expect(r).toEqual({ text: 'from groq', via: 'groq#1' });
   });
 
+  it('recovers when Groq rejects its own JSON, and retries Gemini once when it is busy', async () => {
+    const bodies: string[] = [];
+    let geminiCalls = 0;
+    const f = (async (url: string, init?: RequestInit) => {
+      if (url.includes('groq')) {
+        bodies.push(String(init?.body));
+        return new Response(
+          JSON.stringify({
+            error: { code: 'json_validate_failed', failed_generation: '{"reply":"from groq"}' },
+          }),
+          { status: 400 },
+        );
+      }
+      geminiCalls++;
+      return geminiCalls === 1
+        ? new Response('{}', { status: 503 })
+        : new Response(
+            JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"reply":"g"}' }] } }] }),
+          );
+    }) as unknown as typeof fetch;
+    const a = await complete({}, input, f, { order: ['groq'], keys: { groq: [{ key: 'k' }] } });
+    expect(a?.text).toBe('{"reply":"from groq"}');
+    const b = await complete({}, input, f, { order: ['gemini'], keys: { gemini: [{ key: 'k' }] } });
+    expect(b?.text).toBe('{"reply":"g"}');
+    expect(geminiCalls).toBe(2);
+  });
+
+  it('retries Groq without JSON mode when the check fails with nothing to recover', async () => {
+    const formats: unknown[] = [];
+    const f = (async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { response_format?: unknown };
+      formats.push(body.response_format ?? null);
+      return body.response_format
+        ? new Response(JSON.stringify({ error: { code: 'json_validate_failed' } }), { status: 400 })
+        : new Response(
+            JSON.stringify({ choices: [{ message: { content: '{"reply":"plain"}' } }] }),
+          );
+    }) as unknown as typeof fetch;
+    const r = await complete({}, input, f, { order: ['groq'], keys: { groq: [{ key: 'k' }] } });
+    expect(r?.text).toBe('{"reply":"plain"}');
+    expect(formats).toEqual([{ type: 'json_object' }, null]);
+  });
+
   it('reads keys from the twice-daily copy in KV, not from the CRM on every message', async () => {
     const store = new Map<string, string>();
     const kv = {

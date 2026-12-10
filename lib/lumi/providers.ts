@@ -55,19 +55,36 @@ export function envKeySet(env: ProviderEnv): KeySet {
 export type KeyReport = (r: { id: string; ok: boolean; error?: string }) => void;
 
 async function groq(env: ProviderEnv, key: string, x: ModelInput, f: Fetch): Promise<string> {
-  const r = await f('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model: env.LUMI_GROQ_MODEL || 'openai/gpt-oss-120b',
-      messages: [{ role: 'system', content: x.system }, ...x.messages],
-      temperature: 0.3,
-      max_completion_tokens: x.maxTokens + 400,
-      reasoning_effort: 'low',
-      response_format: { type: 'json_object' },
-    }),
-    signal: AbortSignal.timeout(9000),
-  });
+  const call = (json: boolean) =>
+    f('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: env.LUMI_GROQ_MODEL || 'openai/gpt-oss-120b',
+        messages: [{ role: 'system', content: x.system }, ...x.messages],
+        temperature: 0.3,
+        max_completion_tokens: x.maxTokens + 400,
+        reasoning_effort: 'low',
+        ...(json ? { response_format: { type: 'json_object' } } : {}),
+      }),
+      signal: AbortSignal.timeout(9000),
+    });
+  let r = await call(true);
+  if (r.status === 400) {
+    // gpt-oss in JSON mode sometimes fails Groq's JSON check ("json_validate_failed"). Groq returns
+    // what the model wrote as failed_generation; parseModel can usually read it. Otherwise retry
+    // once without JSON mode (the prompt still asks for JSON).
+    const e = (await r.json().catch(() => null)) as {
+      error?: { code?: string; failed_generation?: string; message?: string };
+    } | null;
+    if (e?.error?.code === 'json_validate_failed' && e.error.failed_generation?.trim())
+      return e.error.failed_generation;
+    if (e?.error?.code !== 'json_validate_failed')
+      throw new Error(
+        `groq 400 ${(e?.error?.code || e?.error?.message || '').slice(0, 60)}`.trim(),
+      );
+    r = await call(false);
+  }
   if (!r.ok) throw new Error(`groq ${r.status}`);
   const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
   const t = j.choices?.[0]?.message?.content;
@@ -77,9 +94,8 @@ async function groq(env: ProviderEnv, key: string, x: ModelInput, f: Fetch): Pro
 
 async function gemini(env: ProviderEnv, key: string, x: ModelInput, f: Fetch): Promise<string> {
   const model = env.LUMI_GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  const r = await f(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
+  const send = () =>
+    f(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -95,8 +111,13 @@ async function gemini(env: ProviderEnv, key: string, x: ModelInput, f: Fetch): P
         },
       }),
       signal: AbortSignal.timeout(10000),
-    },
-  );
+    });
+  let r = await send();
+  // 503 means Google's model is busy for a moment: one short retry usually gets through.
+  if (r.status === 503) {
+    await new Promise((ok) => setTimeout(ok, 700));
+    r = await send();
+  }
   if (!r.ok) throw new Error(`gemini ${r.status}`);
   const j = (await r.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
