@@ -1,3 +1,4 @@
+import { decodePrefill } from '@/lib/price-maker';
 import { describe, expect, it } from 'vitest';
 import {
   allowLinks,
@@ -126,10 +127,31 @@ describe('Lumi answers', () => {
     expect('escalate' in r && r.escalate).toBe(true);
   });
 
-  it('replaces a leaked price with the fixed-quote answer', async () => {
+  it('replaces a leaked price with the Price Maker answer and link', async () => {
     const { f } = fakeFetch([groqSays({ reply: 'It costs ₹15,000 per month.', links: [] })]);
     const r = await answer({ message: 'price?' }, k, keys, f);
-    expect('reply' in r && r.reply).toMatch(/fixed written quote/);
+    expect('reply' in r && r.reply).toMatch(/Price Maker/);
+    expect('plan' in r && r.plan).toMatch(/^\/pricing\//);
+  });
+
+  it('turns what the visitor said into a prefilled Price Maker link', async () => {
+    const { f } = fakeFetch([
+      groqSays({
+        reply: 'A clinic website with online booking fits you best.',
+        links: [],
+        plan: { business: 'dental clinic', does: ['bookings', 'hack'], customers: 'city', size: 7 },
+      }),
+    ]);
+    const r = await answer({ message: 'I run a dental clinic' }, k, keys, f);
+    const plan = 'plan' in r ? r.plan : null;
+    expect(plan).toMatch(/^\/pricing\/\?prefill=/);
+    const encoded = new URL(`https://x${plan}`).searchParams.get('prefill') ?? '';
+    expect(decodePrefill(encoded)).toEqual({
+      cat: 'clinic',
+      goals: ['bookings'],
+      reach: 'city',
+      size: 7,
+    });
   });
 
   it('falls back to Gemini when Groq is rate-limited', async () => {

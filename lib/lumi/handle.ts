@@ -18,6 +18,7 @@ import {
   type Turn,
 } from './engine';
 import type { Knowledge } from './knowledge';
+import { cleanPrefill, matchCategory, priceMakerHref } from '../price-maker';
 import { complete, envKeySet, type KeyReport, type KeySet, type ProviderEnv } from './providers';
 
 export interface LumiRequest {
@@ -40,6 +41,7 @@ const safe = (kind: keyof typeof SAFE, lang: Lang, via: string, escalate = true)
   service: null,
   caseStudy: null,
   escalate,
+  plan: null,
   via,
 });
 
@@ -112,7 +114,13 @@ export async function answer(
     .map((s) => s.trim().toLowerCase())
     .filter((s) => s.length > 2);
   const verdict = checkReply(parsed.reply, corpus, deny);
-  if (verdict === 'price') return safe('price', lang, `${result.via}:price`);
+  const plan = planLink(parsed.plan);
+  if (verdict === 'price')
+    return {
+      ...safe('price', lang, `${result.via}:price`, false),
+      links: allowLinks(k, ['/pricing/']),
+      plan: plan ?? priceMakerHref(),
+    };
   if (verdict !== 'ok') return safe('unsure', lang, `${result.via}:${verdict}`);
 
   const service = k.services.some((s) => s.slug === parsed.service) ? parsed.service : null;
@@ -128,6 +136,21 @@ export async function answer(
     service,
     caseStudy,
     escalate: parsed.escalate,
+    plan,
     via: result.via,
   };
+}
+
+/** Turns what the visitor told Lumi into a prefilled Price Maker link (only checked values). */
+export function planLink(raw: Record<string, unknown> | null): string | null {
+  if (!raw) return null;
+  const business = typeof raw.business === 'string' ? raw.business.slice(0, 200) : '';
+  const prefill = cleanPrefill({
+    cat: matchCategory(business),
+    goals: raw.does,
+    reach: raw.customers,
+    size: raw.size,
+    redesign: raw.upgrade === true,
+  });
+  return prefill.cat || prefill.goals?.length ? priceMakerHref({ prefill }) : null;
 }

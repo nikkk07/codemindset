@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { QuoteOrPrice } from './QuoteOrPrice';
 import { ContactLink } from '@/components/ui/ContactLink';
 import { ChatIcon, PhoneIcon } from '@/components/ui/Icons';
 import { callHref, whatsappHref } from '@/lib/contact';
@@ -24,9 +24,7 @@ export function ActionBar() {
           <span className="lumi__orb" aria-hidden="true" />
           Ask Lumi
         </LumiButton>
-        <Link href="/contact/" className="action-bar__quote">
-          Get a quote
-        </Link>
+        <QuoteOrPrice />
       </nav>
     </>
   );

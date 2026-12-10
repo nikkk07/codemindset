@@ -23,6 +23,8 @@ export interface ChatMsg {
   service?: string | null;
   caseStudy?: string | null;
   escalate?: boolean;
+  /** Prefilled Price Maker link from the chat. */
+  plan?: string | null;
 }
 
 export type SendResult =
@@ -56,6 +58,7 @@ export async function askLumi(message: string, history: ChatMsg[]): Promise<Send
         service: j.service ?? null,
         caseStudy: j.caseStudy ?? null,
         escalate: !!j.escalate,
+        plan: typeof j.plan === 'string' && j.plan.startsWith('/pricing/') ? j.plan : null,
       },
     };
   } catch {

@@ -1,4 +1,16 @@
 import Link from 'next/link';
+import { PriceBand } from '@/components/pricing/PriceBand';
+
+/** Industry page → the matching business type in the Price Maker. */
+const INDUSTRY_CAT: Record<string, string> = {
+  education: 'education',
+  'b2b-services': 'professional',
+  'retail-ecommerce': 'shop',
+  healthcare: 'clinic',
+  'finance-insurance': 'professional',
+  logistics: 'logistics',
+  'real-estate': 'realestate',
+};
 import { notFound } from 'next/navigation';
 import { CTABand, ContactBand, FAQSection, SectionHead } from '@/components/ui/Blocks';
 import { PageHero } from '@/components/ui/PageHero';
@@ -71,6 +83,11 @@ export default async function IndustryPage({ params }: Params) {
         items={i.faqs}
         where={i.slug}
         whatsapp={whatsapp}
+      />
+      <PriceBand
+        where={`industry-${i.slug}`}
+        prefill={INDUSTRY_CAT[i.slug] ? { cat: INDUSTRY_CAT[i.slug] } : undefined}
+        title={`What will your ${i.name.toLowerCase()} website cost?`}
       />
       <CTABand where={`industry-${i.slug}-end`} whatsapp={whatsapp} />
     </>

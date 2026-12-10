@@ -31,6 +31,8 @@ export interface LumiReply {
   caseStudy: string | null;
   /** Show the Call / Schedule buttons prominently. */
   escalate: boolean;
+  /** A Price Maker link prefilled with what the visitor told Lumi (or null). */
+  plan: string | null;
   /** Which path produced the answer (for logs only). */
   via: string;
 }
@@ -258,7 +260,8 @@ export function systemPrompt(k: Knowledge, lang: Lang): string {
     '- Be brief: 1 to 3 short sentences, or up to 4 short bullet points. Go longer only if the visitor asks you to explain more.',
     '- Be direct and useful, like a senior consultant: give the real key points, honest trade-offs and a practical suggestion. Do not flatter, do not pad, do not repeat the question.',
     '- Use only facts from ABOUT CODEMINDSET and SITE CONTENT. If the answer is not there, say you are not sure and suggest asking the team.',
-    '- Never give prices, cost ranges, discounts, timelines in exact days, or any number that is not in SITE CONTENT. For cost, explain what affects it and that the team sends a fixed written quote.',
+    '- Never give prices, cost ranges, discounts, timelines in exact days, or any number that is not in SITE CONTENT. For cost, explain in a line what affects it, then invite them to see their exact price in 60 seconds with the Price Maker (put /pricing/ in links). No phone number is needed there.',
+    '- When a visitor wants a website, help them decide like a friendly consultant: ask one short question at a time (what the business does, what the site should do, where customers are, roughly how many pages or products, whether they already have a site) and suggest what fits. Fill "plan" with what they have told you so far, so they can see their price with their answers already filled in.',
     '- Never create a quotation, contract, code or a document. You can give hints and suggestions.',
     '- Never name clients or guess who a project was for. Never confirm, deny or react to a guessed name: describe only what was built and its results. Never mention people by name.',
     '- Stay on CodeMindset services, projects and how to work with us. For anything else, politely say it is outside what you can help with.',
@@ -267,7 +270,7 @@ export function systemPrompt(k: Knowledge, lang: Lang): string {
     `- ${LANG_RULE[lang]}`,
     'OUTPUT: only a JSON object, no markdown fences: {"reply": string (you may use **bold** and "- " bullets), "links": [up to 2 URLs taken from SITE CONTENT], "service": one of [' +
       k.services.map((s) => `"${s.slug}"`).join(', ') +
-      '] or null, "case": a case-study slug from SITE CONTENT or null, "escalate": true only if the visitor is upset, asks for a person, or asks something you must not answer}',
+      '] or null, "case": a case-study slug from SITE CONTENT or null, "escalate": true only if the visitor is upset, asks for a person, or asks something you must not answer, "plan": null, or when they want a website {"business": their business in a few words, "does": any of ["calls","showcase","bookings","sell","payments","blog"], "customers": "city" | "india" | "world" | null, "size": number of pages (or products for a store) or null, "upgrade": true if they already have a website}}',
   ].join('\n');
 }
 
@@ -285,12 +288,15 @@ export function parseModel(raw: string): {
   service: string | null;
   caseStudy: string | null;
   escalate: boolean;
+  plan: Record<string, unknown> | null;
 } | null {
   const start = raw.indexOf('{');
   const end = raw.lastIndexOf('}');
   if (start < 0 || end <= start) {
     const t = raw.trim();
-    return t ? { reply: t, links: [], service: null, caseStudy: null, escalate: false } : null;
+    return t
+      ? { reply: t, links: [], service: null, caseStudy: null, escalate: false, plan: null }
+      : null;
   }
   try {
     const o = JSON.parse(raw.slice(start, end + 1)) as Record<string, unknown>;
@@ -304,6 +310,7 @@ export function parseModel(raw: string): {
       service: typeof o.service === 'string' ? o.service : null,
       caseStudy: typeof o.case === 'string' ? o.case : null,
       escalate: o.escalate === true,
+      plan: o.plan && typeof o.plan === 'object' ? (o.plan as Record<string, unknown>) : null,
     };
   } catch {
     return null;
@@ -351,10 +358,10 @@ export const SAFE: Record<
       'Hum har client project **confidential** rakhte hain, isliye main naam na batati hoon, na confirm karti hoon. Main bata sakti hoon humne kya banaya aur kya result aaya: **Our work** par koi project dekhiye, ya kisi type ke business ke baare mein poochiye.',
   },
   price: {
-    en: 'I can’t share figures here. Every project gets a **fixed written quote** after a short chat about what you need. The team can walk you through it on a call.',
-    hi: 'यहाँ मैं कीमत नहीं बता सकती। आपकी ज़रूरत समझकर टीम एक **फिक्स्ड लिखित कोट** भेजती है। कॉल पर टीम पूरी जानकारी दे सकती है।',
+    en: 'I can’t quote figures in chat, but you can see your **exact price in 60 seconds** with our Price Maker, including the free extras you unlock. No phone number needed.',
+    hi: 'चैट में मैं कीमत नहीं बता सकती, पर हमारे Price Maker से आप **60 सेकंड में अपनी सटीक कीमत** देख सकते हैं, फ्री एक्स्ट्रा के साथ। फ़ोन नंबर की ज़रूरत नहीं।',
     hinglish:
-      'Yahan main exact figures share nahi kar sakti. Aapki need samajhkar team ek **fixed written quote** bhejti hai. Call par team sab clear kar degi.',
+      'Chat mein main figures nahi bata sakti, par Price Maker se aap **60 seconds mein apna exact price** dekh sakte hain, free extras ke saath. Phone number ki zaroorat nahi.',
   },
   blocked: {
     en: 'I’m here to help with your website, app or AI project. For anything else, our team is happy to talk directly.',

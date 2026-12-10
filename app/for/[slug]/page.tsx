@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PriceBand } from '@/components/pricing/PriceBand';
 import { notFound } from 'next/navigation';
 import {
   CTABand,
@@ -137,6 +138,7 @@ export default async function AudiencePage({ params }: Params) {
         </section>
       ) : null}
 
+      <PriceBand where={`for-${a.slug}`} />
       <CTABand where={`for-${a.slug}-end`} whatsapp={whatsapp} />
     </>
   );

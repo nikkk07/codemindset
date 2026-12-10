@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DomainBand, PriceBand } from '@/components/pricing/PriceBand';
 import { notFound } from 'next/navigation';
 import { CTABand, SectionHead } from '@/components/ui/Blocks';
 import { JsonLd } from '@/components/ui/JsonLd';
@@ -91,6 +92,8 @@ export default async function TermPage({ params }: Params) {
           </div>
         </section>
       ) : null}
+      {/domain|dns|hosting|ssl/.test(t.slug) ? <DomainBand /> : null}
+      <PriceBand where={`term-${t.slug}`} />
       <CTABand title="Rather we handle the tech? We can." where={`term-${t.slug}`} />
       <JsonLd data={graph(definedTermJsonLd(t, path))} />
     </>

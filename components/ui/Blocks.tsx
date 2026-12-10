@@ -227,12 +227,15 @@ export function CTABand({
   service,
   whatsapp,
   quoteLabel = 'Get a quote',
+  href,
 }: {
   title?: string;
   where: string;
   service?: string;
   whatsapp?: string;
   quoteLabel?: string;
+  /** Where the main button goes (default: the quote form). */
+  href?: string;
 }) {
   return (
     <section className="section section--flush-top">
@@ -243,7 +246,7 @@ export function CTABand({
             <p>Quick reply. Clear quote. Fast delivery.</p>
           </div>
           <div className="btn-row">
-            <Link href={quoteHref(service)} className="btn btn--white btn--lg">
+            <Link href={href ?? quoteHref(service)} className="btn btn--white btn--lg">
               {quoteLabel} <ArrowIcon />
             </Link>
             <ContactLink

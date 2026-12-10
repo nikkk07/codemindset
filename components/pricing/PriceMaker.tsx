@@ -23,8 +23,12 @@ import {
   crmEstimate,
   decodeAnswers,
   DEFAULT_ANSWERS,
+  decodePrefill,
   encodeAnswers,
   familyOf,
+  firstOpenStep,
+  PRESETS,
+  type Prefill,
   summarize,
   type Answers,
 } from '@/lib/price-maker';
@@ -100,6 +104,7 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
   const [id, setId] = useState('');
   const t = T[lang];
   const top = useRef<HTMLDivElement>(null);
+  const preset = useRef<Prefill | null>(null);
 
   // Restore a shared plan (?plan=) or the visitor's own progress (after hydration).
   useEffect(() => {
@@ -111,6 +116,23 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
         setId(newId());
         setStep(STEPS);
         setPhase('done');
+        return;
+      }
+      // Smart start: a page preset (?for=) and/or what Lumi learned in chat (?prefill=).
+      const q = new URLSearchParams(location.search);
+      const pre: Prefill = {
+        ...(PRESETS[q.get('for') ?? ''] ?? {}),
+        ...decodePrefill(q.get('prefill') ?? ''),
+      };
+      if (Object.keys(pre).length) {
+        preset.current = pre;
+        const c = categories.find((x) => x.id === pre.cat);
+        setA({
+          ...DEFAULT_ANSWERS,
+          ...(c ? { goals: c.goals, size: c.goals.includes('sell') ? 50 : c.pages } : {}),
+          ...pre,
+        });
+        setStep(firstOpenStep(pre));
         return;
       }
       try {
@@ -167,12 +189,13 @@ export function PriceMaker({ track = false }: { track?: boolean }) {
   function pickCategory(id: string) {
     const c = categories.find((x) => x.id === id);
     if (!c) return;
+    const p = preset.current;
     setA((v) => ({
       ...v,
       cat: id,
-      goals: v.cat === id && v.goals.length ? v.goals : c.goals,
-      size: c.goals.includes('sell') ? 50 : c.pages,
-      platform: 'custom',
+      goals: p?.goals ?? (v.cat === id && v.goals.length ? v.goals : c.goals),
+      size: p?.size ?? (c.goals.includes('sell') || p?.goals?.includes('sell') ? 50 : c.pages),
+      platform: p?.platform ?? 'custom',
     }));
   }
 

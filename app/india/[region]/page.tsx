@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PriceBand } from '@/components/pricing/PriceBand';
 import { notFound } from 'next/navigation';
 import { CTABand, SectionHead } from '@/components/ui/Blocks';
 import { PageHero } from '@/components/ui/PageHero';
@@ -68,6 +69,11 @@ export default async function RegionPage({ params }: Params) {
           </div>
         </div>
       </section>
+      <PriceBand
+        where={`region-${r.slug}`}
+        prefill={{ reach: 'city' }}
+        title={`What will your website in ${r.name} cost?`}
+      />
       <CTABand title={`Start your project in ${r.name}.`} where={`region-${r.slug}`} />
     </>
   );

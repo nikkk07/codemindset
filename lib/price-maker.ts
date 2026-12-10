@@ -266,3 +266,92 @@ export function decodeAnswers(s: string): Answers | null {
     return null;
   }
 }
+
+/* ---------------- Smart start: page presets and Lumi prefills ---------------- */
+
+export type Prefill = Partial<
+  Pick<Answers, 'cat' | 'goals' | 'reach' | 'size' | 'redesign' | 'platform'>
+>;
+
+/** Each website page opens the Price Maker already set up for it (?for=). */
+export const PRESETS: Record<string, Prefill> = {
+  'business-websites': { goals: ['calls', 'showcase'] },
+  'ecommerce-websites': { goals: ['sell', 'showcase'], size: 50 },
+  'landing-pages': { goals: ['calls'], size: 1 },
+  'website-redesign': { redesign: true },
+  wordpress: { platform: 'wordpress' },
+  shopify: { goals: ['sell', 'showcase'], size: 50, platform: 'shopify' },
+  blog: { cat: 'news', goals: ['blog', 'showcase'], size: 15 },
+};
+
+const GOAL_IDS: GoalId[] = ['calls', 'showcase', 'bookings', 'sell', 'payments', 'blog'];
+
+/** Keeps only valid values from an untrusted prefill (URL or AI). */
+export function cleanPrefill(raw: unknown): Prefill {
+  const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const out: Prefill = {};
+  if (typeof o.cat === 'string' && categories.some((c) => c.id === o.cat)) out.cat = o.cat;
+  if (Array.isArray(o.goals)) {
+    const g = o.goals.filter((x): x is GoalId => GOAL_IDS.includes(x as GoalId));
+    if (g.length) out.goals = [...new Set(g)];
+  }
+  if (o.reach === 'city' || o.reach === 'india' || o.reach === 'world') out.reach = o.reach;
+  const n = Number(o.size);
+  if (Number.isFinite(n) && n >= 1 && n <= 1000) out.size = Math.round(n);
+  if (o.redesign === true) out.redesign = true;
+  if (o.platform === 'custom' || o.platform === 'wordpress' || o.platform === 'shopify')
+    out.platform = o.platform;
+  return out;
+}
+
+/** Finds the business type from free words ("I run a dental clinic in Pune"). */
+export function matchCategory(words: string): string | undefined {
+  const w = words.toLowerCase();
+  if (!w.trim()) return undefined;
+  let best: { id: string; score: number } | undefined;
+  for (const c of categories) {
+    if (c.id === 'other') continue;
+    const score = `${c.label} ${c.keywords}`
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .filter((k) => k.length > 2 && w.includes(k)).length;
+    if (score > 0 && (!best || score > best.score)) best = { id: c.id, score };
+  }
+  return best?.id;
+}
+
+export function encodePrefill(p: Prefill): string {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(p))))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+export function decodePrefill(s: string): Prefill {
+  try {
+    return cleanPrefill(
+      JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** The first step still to answer after a prefill (5 = only the free extras left). */
+export function firstOpenStep(p: Prefill): number {
+  if (!p.cat) return 1;
+  if (!p.goals?.length) return 2;
+  if (!p.reach) return 3;
+  if (!p.size) return 4;
+  return 5;
+}
+
+/** Price Maker link for a page preset or a prefill. */
+export const priceMakerHref = (opts: { for?: string; prefill?: Prefill } = {}) => {
+  const q = new URLSearchParams();
+  if (opts.for) q.set('for', opts.for);
+  if (opts.prefill && Object.keys(opts.prefill).length)
+    q.set('prefill', encodePrefill(opts.prefill));
+  const s = q.toString();
+  return `/pricing/${s ? `?${s}` : ''}#price-maker`;
+};

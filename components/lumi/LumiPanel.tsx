@@ -307,7 +307,7 @@ export function LumiPanel({
 /** Links, a case-study card and, when needed, the team's direct buttons under an answer. */
 function Extras({ m, data, close }: { m: ChatMsg; data: LumiData; close: () => Promise<void> }) {
   const kase = data.cases.find((c) => c.slug === m.caseStudy);
-  if (!m.links?.length && !kase && !m.escalate) return null;
+  if (!m.links?.length && !kase && !m.escalate && !m.plan) return null;
   return (
     <div className="lumi__extras">
       {kase ? (
@@ -324,6 +324,16 @@ function Extras({ m, data, close }: { m: ChatMsg; data: LumiData; close: () => P
             <small>Case study · {kase.industry}</small>
             <b>{kase.name}</b>
           </span>
+        </Link>
+      ) : null}
+      {m.plan ? (
+        <Link href={m.plan} className="lumi__plan" onClick={() => void close()}>
+          <span aria-hidden="true">✨</span>
+          <span>
+            <b>See my price & plan</b>
+            <small>Your answers are already filled in</small>
+          </span>
+          <span aria-hidden="true">→</span>
         </Link>
       ) : null}
       {m.links?.map((l) => (

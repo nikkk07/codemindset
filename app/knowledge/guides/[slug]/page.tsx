@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DomainBand, PriceBand } from '@/components/pricing/PriceBand';
 import { notFound } from 'next/navigation';
 import { GuideBody } from '@/components/guides/GuideBody';
 import { GuideCard } from '@/components/guides/GuideCard';
@@ -187,6 +188,8 @@ export default async function LongGuidePage({ params }: Params) {
         </section>
       ) : null}
 
+      {/domain|website/.test(g.slug) ? <DomainBand /> : null}
+      <PriceBand where={`guide-${g.slug}`} />
       <CTABand
         where={`guide-${g.slug}-end`}
         service={g.service}

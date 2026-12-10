@@ -5,6 +5,9 @@ import { GuideCard } from '@/components/guides/GuideCard';
 import { FinalCta } from '@/components/contact/FinalCta';
 import { notIncluded } from '@/content/not-included';
 import { FAQSection, SectionHead } from '@/components/ui/Blocks';
+import { DomainBand, PriceBand } from '@/components/pricing/PriceBand';
+import { TrackLink } from '@/components/pricing/TrackLink';
+import { priceMakerHref } from '@/lib/price-maker';
 import { HubDemo } from '@/components/services/HubDemo';
 import { SkipHook } from '@/components/ui/SkipHook';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -84,6 +87,7 @@ function Offer({ hub, s, i }: { hub: string; s: SubService; i: number }) {
 export default async function HubPage({ params }: { params: Promise<{ hub: string }> }) {
   const hub = getHub((await params).hub);
   if (!hub) notFound();
+  const web = hub.slug === 'website-development';
 
   const subs = getVisibleSubs(hub);
   const types = subs.filter((s) => s.kind === 'type');
@@ -131,9 +135,19 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
                 </p>
               </div>
               <div className="ap-pills">
-                <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill ap-pill--lg">
-                  {hub.cta}
-                </Link>
+                {web ? (
+                  <TrackLink
+                    where="hub-hero"
+                    href={priceMakerHref()}
+                    className="ap-pill ap-pill--fill ap-pill--lg"
+                  >
+                    See your price in 60 seconds →
+                  </TrackLink>
+                ) : (
+                  <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill ap-pill--lg">
+                    {hub.cta}
+                  </Link>
+                )}
                 <ContactLink
                   kind="whatsapp"
                   where={`hub-${hub.slug}`}
@@ -162,8 +176,11 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
               </li>
             ))}
           </ul>
-          <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill sv-nav__cta">
-            Get a quote
+          <Link
+            href={web ? priceMakerHref() : quoteHref(hub.slug)}
+            className="ap-pill ap-pill--fill sv-nav__cta"
+          >
+            {web ? 'My price' : 'Get a quote'}
           </Link>
         </div>
       </nav>
@@ -373,6 +390,13 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
             </div>
           </div>
         </section>
+      ) : null}
+
+      {web ? (
+        <>
+          <PriceBand where="hub" />
+          <DomainBand />
+        </>
       ) : null}
 
       <div id="faq">

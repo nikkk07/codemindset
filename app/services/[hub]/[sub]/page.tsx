@@ -5,6 +5,9 @@ import { GuideCard } from '@/components/guides/GuideCard';
 import { ProcessMap } from '@/components/guides/ProcessMap';
 import { FinalCta } from '@/components/contact/FinalCta';
 import { CTABand, FAQSection, SectionHead, gridStyle } from '@/components/ui/Blocks';
+import { DomainBand, PriceBand } from '@/components/pricing/PriceBand';
+import { TrackLink } from '@/components/pricing/TrackLink';
+import { priceMakerHref } from '@/lib/price-maker';
 import { SkipHook } from '@/components/ui/SkipHook';
 import { ContactLink } from '@/components/ui/ContactLink';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -95,6 +98,7 @@ export default async function SubPage({ params }: Params) {
 }
 
 function SubServicePage({ hub, s }: { hub: ServiceHub; s: SubService }) {
+  const web = hub.slug === 'website-development';
   const path = subHref(hub.slug, s.slug);
   const more = getVisibleSubs(hub).filter((o) => o.slug !== s.slug && o.page);
   const work = getVisibleProjects()
@@ -139,9 +143,19 @@ function SubServicePage({ hub, s }: { hub: ServiceHub; s: SubService }) {
                 </p>
               </div>
               <div className="ap-pills">
-                <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill ap-pill--lg">
-                  Get a free quote
-                </Link>
+                {web ? (
+                  <TrackLink
+                    where={`sub-hero-${s.slug}`}
+                    href={priceMakerHref({ for: s.slug })}
+                    className="ap-pill ap-pill--fill ap-pill--lg"
+                  >
+                    See your price in 60 seconds →
+                  </TrackLink>
+                ) : (
+                  <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill ap-pill--lg">
+                    Get a free quote
+                  </Link>
+                )}
                 <ContactLink
                   kind="whatsapp"
                   where={`sub-${s.slug}`}
@@ -301,6 +315,12 @@ function SubServicePage({ hub, s }: { hub: ServiceHub; s: SubService }) {
         </section>
       ) : null}
 
+      {web ? (
+        <>
+          <PriceBand where={`sub-${s.slug}`} preset={s.slug} />
+          <DomainBand />
+        </>
+      ) : null}
       <FAQSection title={`${s.title}: FAQs`} items={faqs} where={s.slug} whatsapp={whatsapp} />
 
       <section className="section section--flush-top" aria-labelledby="more-title">
@@ -389,6 +409,7 @@ function GuidePage({ hub }: { hub: ServiceHub }) {
           </p>
         </div>
       </section>
+      {hub.slug === 'website-development' ? <PriceBand where="hub-guide" /> : null}
       <CTABand
         title="Still unsure? Tell us and we’ll choose."
         where={`guide-${hub.slug}`}

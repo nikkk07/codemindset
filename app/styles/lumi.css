@@ -1120,3 +1120,33 @@ html.lumi-lock body {
 .flip:not([data-flipped]) .flip__back {
   pointer-events: none;
 }
+
+/* Lumi → Price Maker, with the visitor's answers filled in */
+.lumi__plan {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: var(--amber-ink);
+  text-decoration: none;
+  box-shadow: 0 12px 24px -14px rgb(245 158 11 / 0.9);
+  transition: transform var(--t-fast) var(--ease);
+}
+.lumi__plan:hover {
+  transform: translateY(-1px);
+  color: var(--amber-ink);
+}
+.lumi__plan span:nth-child(2) {
+  display: grid;
+  gap: 1px;
+}
+.lumi__plan b {
+  font-size: 14px;
+}
+.lumi__plan small {
+  font-size: 11.5px;
+  font-weight: 600;
+}

@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { PriceBand } from '@/components/pricing/PriceBand';
 import { CTABand } from '@/components/ui/Blocks';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { PageHero } from '@/components/ui/PageHero';
@@ -70,6 +71,7 @@ export default async function ArticlePage({ params }: Params) {
           </p>
         </div>
       </article>
+      <PriceBand where={`article-${a.slug}`} />
       <CTABand where={`article-${a.slug}`} />
       <JsonLd data={graph(articleJsonLd(a, path))} />
     </>
