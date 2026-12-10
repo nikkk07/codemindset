@@ -1,12 +1,3 @@
-import {
-  alwaysIncluded,
-  carePlans,
-  guarantees,
-  inr,
-  packages,
-  paymentPlan,
-  PRICES_UPDATED,
-} from '@/content/pricing';
 import { corePages } from '@/content/pages';
 import { absoluteUrl, site } from '@/content/site';
 import {
@@ -67,19 +58,6 @@ export function GET() {
         `- [${i.name}](${absoluteUrl(`/industries/${i.slug}/`)}): ${i.intro.split('. ')[0]}.`,
       );
   }
-  // Prices, guarantees and renewals, stated plainly so assistants can quote them accurately.
-  lines.push(
-    '',
-    `## Pricing (${absoluteUrl(corePages.pricing.path)}), in INR, excluding 18% GST, updated ${PRICES_UPDATED}`,
-    ...packages.map(
-      (p) =>
-        `- ${p.name}: ${p.from ? 'from ' : ''}₹${inr(p.price)} (${p.pages}; ${p.delivery}). ${p.forWho}`,
-    ),
-    `- Every package includes: ${alwaysIncluded.join('; ')}.`,
-    ...guarantees.map((g) => `- ${g.title}: ${g.short} Limits: ${g.limits}`),
-    `- From year two (domain renewal, hosting and SSL): ${carePlans.map((c) => `${c.name} ₹${inr(c.price)}/year`).join(', ')}. Same price every year.`,
-    `- Payment: ${paymentPlan.map((s) => `${s.pct}% ${s.when}`).join(', ')}.`,
-  );
   const long = getVisibleLongGuides();
   if (long.length > 0) {
     lines.push('', '## In-depth guides');
@@ -104,7 +82,6 @@ export function GET() {
     '',
     '## Company',
     `- [About](${absoluteUrl(corePages.about.path)})`,
-    `- [Pricing](${absoluteUrl(corePages.pricing.path)})`,
     `- [How we work](${absoluteUrl(corePages.process.path)})`,
     `- [Our work](${absoluteUrl(corePages.work.path)})`,
     `- [Across India](${absoluteUrl(corePages.india.path)})`,

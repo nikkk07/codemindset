@@ -102,7 +102,7 @@ export const corePages: Record<CorePageKey, CorePage> = {
     title: 'Website Development Cost in India — Clear Prices from ₹9,999',
     description:
       'Website packages from ₹9,999 + GST with first-year domain, hosting and SSL, 1 year of support and changes, upfront renewals, a cost calculator and domain search.',
-    review: 'approved',
+    review: 'draft',
   },
   careers: {
     path: '/careers/',

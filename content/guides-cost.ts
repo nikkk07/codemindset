@@ -248,7 +248,7 @@ export const costGuide: LongGuide = {
     },
   ],
   related: ['website-development', 'seo-services'],
-  review: 'approved',
+  review: 'draft',
 };
 
 export const hiddenChargesGuide: LongGuide = {
