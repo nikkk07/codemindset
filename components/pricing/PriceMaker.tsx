@@ -504,6 +504,15 @@ export function Info({ text }: { text: string }) {
 
 /* ------------------------------------------------------------------ */
 
+const WHY = [
+  { icon: '🎨', title: 'Made for your brand', text: 'Designed after studying your market' },
+  { icon: '💜', title: 'Until you love it', text: 'Revisions at every step' },
+  { icon: '🛡️', title: '1 Year free care', text: 'Support & changes included' },
+  { icon: '🚀', title: 'Google & AI ready', text: 'Built to be found and chosen' },
+  { icon: '👑', title: '100% yours', text: 'Domain, code & logins in your name' },
+  { icon: '🔒', title: 'No surprises', text: 'Year-two cost shown today' },
+];
+
 function PlanCard({
   a,
   setA,
@@ -518,11 +527,9 @@ function PlanCard({
   onEdit: () => void;
 }) {
   const [shown, setShown] = useState(0);
-  const [sending, setSending] = useState(false);
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [err, setErr] = useState('');
   const [copied, setCopied] = useState(false);
+  const [sent, setSent] = useState(false);
   const cat = categories.find((c) => c.id === a.cat);
   const [validTill] = useState(() =>
     new Date(Date.now() + 7 * 86_400_000).toLocaleDateString('en-IN', {
@@ -532,7 +539,7 @@ function PlanCard({
     }),
   );
 
-  // Count up to the price, once.
+  // Count up to the price.
   useEffect(() => {
     const target = est.total;
     let raf = 0;
@@ -550,31 +557,36 @@ function PlanCard({
     return () => cancelAnimationFrame(raf);
   }, [est.total]);
 
-  const summary = summarize(a, est, id);
   const shareUrl = () => `${location.origin}/pricing/?plan=${encodeAnswers(a)}`;
+  const priced = est.lines.filter((l) => !l.free);
+  const free = est.lines.filter((l) => l.free);
+  const start = Math.round(est.total * 0.3);
 
-  function remember() {
+  /** Keeps the plan for the contact form (and in this browser), so nothing is lost. */
+  function keep() {
     try {
-      localStorage.setItem('cm-plan-summary', summary);
+      localStorage.setItem(
+        'cm-plan',
+        JSON.stringify({
+          id,
+          title: `${est.plan} · ₹${inr(est.total)}`,
+          summary: summarize(a, est, id, '', false),
+          estimate: crmEstimate(a, est, id),
+        }),
+      );
     } catch {
       /* storage unavailable */
     }
   }
 
-  function send(e: React.FormEvent) {
-    e.preventDefault();
-    const digits = phone.replace(/\D/g, '');
-    if (name.trim().length < 2) return setErr('Please enter your name.');
-    if (digits.length < 10 || digits.length > 13)
-      return setErr('Please enter a valid WhatsApp number.');
-    setErr('');
+  function sendWhatsApp() {
+    const who = name.trim().slice(0, 80);
     const fd = new FormData();
     fd.set('kind', 'callback');
     fd.set('form', 'estimate');
-    fd.set('name', name.trim());
-    fd.set('phone', phone.trim());
+    fd.set('name', who);
     fd.set('service', 'website-development');
-    fd.set('message', summary);
+    fd.set('plan', summarize(a, est, id, who, false));
     fd.set('estimate', JSON.stringify(crmEstimate(a, est, id)));
     fd.set('source', `/pricing/ (${id})`);
     fd.set('ctx', visitContext());
@@ -585,33 +597,35 @@ function PlanCard({
       headers: { accept: 'application/json' },
       keepalive: true,
     }).catch(() => undefined);
-    window.open(whatsappHref(summary), '_blank', 'noopener');
-    setSending(false);
+    keep();
+    window.open(whatsappHref(summarize(a, est, id, who, true)), '_blank', 'noopener');
+    setSent(true);
   }
 
   return (
     <article className="plan" aria-labelledby="plan-title">
-      <header className="plan__head">
-        <div>
-          <p className="plan__for">
-            {cat?.icon} Designed for your {cat?.label.toLowerCase() ?? 'business'}
-          </p>
-          <h3 id="plan-title">{est.plan}</h3>
-          <p className="plan__meta">
-            {a.size} {est.unit} · {platforms.find((p) => p.id === est.platform)?.label} · Ready in{' '}
-            {est.delivery}
-          </p>
+      <div className="plan__hero">
+        <div className="plan__hero-top">
+          <span className="plan__chip">
+            {cat?.icon} {cat?.label ?? 'Your business'}
+          </span>
+          <span className="plan__chip plan__chip--id">
+            {id} · valid till {validTill}
+          </span>
         </div>
-        <div className="plan__id">
-          <span>{id}</span>
-          <small>Valid till {validTill}</small>
+        <h3 id="plan-title">{est.plan}</h3>
+        <p className="plan__meta">
+          {a.size} {est.unit} · Ready in {est.delivery}
+        </p>
+        <div className="plan__amount-row">
+          <span className="plan__amount">₹{inr(shown)}</span>
+          {est.quote ? <span className="plan__quote">+ quote for 1,000+ products</span> : null}
         </div>
-      </header>
-
-      <div className="plan__price">
-        <span className="plan__amount">₹{inr(shown)}</span>
-        {est.quote ? <span className="plan__quote">+ quote for 1,000+ products</span> : null}
-        <span className="plan__final">Final price · no GST added · everything below included</span>
+        <div className="plan__badges">
+          <span>✓ Final price</span>
+          <span>✓ No GST added</span>
+          <span>✓ No hidden charges</span>
+        </div>
       </div>
 
       <div className="plan__platforms" role="radiogroup" aria-label="Choose your platform">
@@ -632,141 +646,140 @@ function PlanCard({
                 <small>Year one total</small>
                 <strong>₹{inr(est.total + p.firstYearCost)}</strong>
               </span>
-              <span className="plan__platform-note">
-                ₹{inr(est.total)} to us
-                {p.firstYearCost
-                  ? ` + about ₹${inr(p.firstYearCost)} to ${p.label === 'WordPress' ? 'Hostinger' : 'Shopify'}`
-                  : ''}
-              </span>
               <span className={`plan__platform-cost${p.firstYearCost ? '' : ' is-zero'}`}>
-                {p.costNote}
+                {p.firstYearCost
+                  ? `incl. about ₹${inr(p.firstYearCost)} to ${p.id === 'wordpress' ? 'Hostinger' : 'Shopify'}`
+                  : p.costNote}
               </span>
             </button>
           );
         })}
       </div>
 
-      <label className="plan__support">
+      <label className={`plan__support${a.support ? ' is-on' : ''}`}>
         <input
           type="checkbox"
           checked={a.support}
           onChange={(e) => setA((v) => ({ ...v, support: e.target.checked }))}
         />
+        <span className="plan__support-icon" aria-hidden="true">
+          🎓
+        </span>
         <span>
-          <b>Entrepreneur, student or NGO?</b> Get a genuine 10% off this project.
+          <b>Entrepreneur, student or NGO?</b>
+          <small>{a.support ? '✓ 10% OFF applied' : 'Tap for a genuine 10% OFF'}</small>
+        </span>
+        <span className="plan__support-pill" aria-hidden="true">
+          10% OFF
         </span>
       </label>
 
-      <ul className="plan__lines">
-        {est.lines.map((l) => (
-          <li key={l.label} className={l.free ? 'is-free' : l.amount < 0 ? 'is-off' : undefined}>
-            <span>{l.label}</span>
-            <b>{l.free ? 'Included' : `${l.amount < 0 ? '− ' : ''}₹${inr(Math.abs(l.amount))}`}</b>
-          </li>
-        ))}
-        {est.platformFee ? (
-          <li className="is-platform">
-            <span>Paid directly to the platform, in your name</span>
-            <b>{est.platformFee}</b>
-          </li>
-        ) : null}
-      </ul>
+      {priced.length > 1 ? (
+        <ul className="plan__lines">
+          {priced.map((l) => (
+            <li key={l.label} className={l.amount < 0 ? 'is-off' : undefined}>
+              <span>{l.label}</span>
+              <b>
+                {l.amount < 0 ? '− ' : ''}₹{inr(Math.abs(l.amount))}
+              </b>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
-      <div className="plan__grid">
-        <div>
-          <h4>From year two</h4>
-          <p>{est.yearTwo}</p>
+      <div className="plan__block">
+        <h4 className="plan__h">Everything included</h4>
+        <ul className="plan__free">
+          {free.map((l) => (
+            <li key={l.label}>
+              <span>{l.label}</span>
+              <em>FREE</em>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="plan__duo">
+        <div className="plan__tile plan__tile--year">
+          <span className="plan__tile-k">From year two</span>
+          <strong>{est.platform === 'custom' ? '₹0' : 'Platform fee'}</strong>
+          <span>
+            {est.platform === 'custom'
+              ? 'hosting & maintenance. Only your domain renewal, at the registrar’s price.'
+              : est.yearTwo}
+          </span>
         </div>
-        <div>
-          <h4>How you pay</h4>
-          <div className="plan__split">
-            <span style={{ flexBasis: '30%' }}>
-              <b>₹{inr(Math.round(est.total * 0.3))}</b> 30% to start
-            </span>
-            <span style={{ flexBasis: '70%' }}>
-              <b>₹{inr(est.total - Math.round(est.total * 0.3))}</b> 70% when it’s complete
-            </span>
+        <div className="plan__tile">
+          <span className="plan__tile-k">How you pay</span>
+          <div className="plan__pay">
+            <div className="plan__pay-bar" aria-hidden="true">
+              <i style={{ width: '30%' }} />
+            </div>
+            <div className="plan__pay-row">
+              <span>
+                <b>₹{inr(start)}</b> to start
+              </span>
+              <span>
+                <b>₹{inr(est.total - start)}</b> when it’s live
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="plan__compare">
-        <h4>Your website vs a typical website</h4>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">
-                <span className="sr-only">Feature</span>
-              </th>
-              <th scope="col">Yours</th>
-              <th scope="col">Typical</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              ['Designed for your brand', 'Often a ready theme'],
-              ['Revisions until you love it', 'Often 1–2 rounds'],
-              ['1 year of support & changes', 'Often 15–30 days'],
-              ['Google & AI visibility setup', 'Often extra'],
-              ['Domain & logins in your name', 'Not always'],
-              ['Year-two price shown today', 'Often at renewal'],
-            ].map(([yours, typical]) => (
-              <tr key={yours}>
-                <th scope="row">{yours}</th>
-                <td className="yes">✓</td>
-                <td className="maybe">{typical}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="plan__block">
+        <h4 className="plan__h">Why CodeMindset</h4>
+        <div className="why">
+          {WHY.map((w) => (
+            <div key={w.title} className="why__item">
+              <span className="why__icon" aria-hidden="true">
+                {w.icon}
+              </span>
+              <b>{w.title}</b>
+              <small>{w.text}</small>
+            </div>
+          ))}
+        </div>
       </div>
 
       <p className="plan__bonus">
-        🎁 Plus {Math.round(NEXT_SERVICE_OFF * 100)}% off your next service with us, within 12
-        months.
+        <span aria-hidden="true">🎁</span> Plus {Math.round(NEXT_SERVICE_OFF * 100)}% OFF your next
+        service with us, within 12 months.
       </p>
 
-      {sending ? (
-        <form className="plan__send" onSubmit={send}>
-          <p>We’ll save your plan and open WhatsApp with every detail filled in.</p>
-          <div className="plan__fields">
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              autoComplete="name"
-              aria-label="Your name"
-            />
-            <input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="WhatsApp number"
-              inputMode="tel"
-              autoComplete="tel"
-              aria-label="WhatsApp number"
-            />
-          </div>
-          {err ? <p className="plan__err">{err}</p> : null}
-          <button className="btn btn--primary btn--lg">Send my plan on WhatsApp</button>
-        </form>
-      ) : (
-        <div className="plan__actions">
-          <button
-            type="button"
-            className="btn btn--primary btn--lg"
-            onClick={() => setSending(true)}
-          >
-            Send this plan on WhatsApp
+      <div className="plan__cta">
+        <div className="plan__cta-row">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name (optional)"
+            autoComplete="name"
+            aria-label="Your name (optional)"
+            maxLength={80}
+          />
+          <button type="button" className="plan__wa" onClick={sendWhatsApp}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"
+              />
+            </svg>
+            {sent ? 'Open WhatsApp again' : 'Send my plan on WhatsApp'}
           </button>
-          <a
-            className="btn btn--outline btn--lg"
-            href={`/contact/?service=website-development&plan=${id}`}
-            onClick={remember}
-          >
-            Fill the contact form
-          </a>
         </div>
-      )}
+        <p className="plan__cta-note">
+          {sent
+            ? '✓ Plan saved. WhatsApp opens with your full plan, just tap send.'
+            : 'Opens WhatsApp with your full plan, ready to send. No forms.'}
+        </p>
+        <a
+          className="plan__form-link"
+          href={`/contact/?service=website-development&plan=${id}`}
+          onClick={keep}
+        >
+          Prefer a form? Send this plan with the contact form →
+        </a>
+      </div>
 
       <div className="plan__tools">
         <button type="button" onClick={() => window.print()}>

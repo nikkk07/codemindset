@@ -89,6 +89,8 @@ export interface EnquiryInput {
   form?: string;
   /** A Price Maker plan (JSON), sent with form 'estimate'. */
   estimate?: string;
+  /** The same plan as readable text. */
+  plan?: string;
   /** Visit context from the browser (JSON): first and latest visit source, device, pages seen. */
   ctx?: string;
   /** The visitor's Lumi chat (JSON), only when they left "attach my chat" ticked. */
@@ -134,6 +136,7 @@ export function readEnquiry(form: FormData): EnquiryInput {
     location: oneLine(form.get('location')).slice(0, 160),
     form: form.get('form') === 'call' ? 'call' : form.get('form') === 'estimate' ? 'estimate' : '',
     estimate: clean(form.get('estimate')).slice(0, 6000),
+    plan: clean(form.get('plan')).slice(0, 2000),
     ctx: clean(form.get('ctx')).slice(0, 4000),
     lumiChat: form.get('attachChat') === 'yes' ? clean(form.get('lumiChat')).slice(0, 20000) : '',
     callAtIso: (() => {
@@ -159,6 +162,12 @@ export function validateEnquiry(input: EnquiryInput, ctx: ValidationContext): Fi
   if (input.service && !ctx.serviceOptions.includes(input.service))
     e.service = 'Choose an option from the list.';
 
+  // A Price Maker plan sent straight to WhatsApp needs no name or phone: the plan ID links it.
+  if (input.form === 'estimate' && input.kind === 'callback' && !input.phone) {
+    if (input.name.length > LIMITS.name.max)
+      e.name = `Keep your name under ${LIMITS.name.max} characters.`;
+    return e;
+  }
   if (input.name.length < LIMITS.name.min) e.name = 'Enter your name.';
   else if (/\d/.test(input.name) || (input.name.match(/\p{L}/gu)?.length ?? 0) < 2)
     e.name = 'Use letters for your name.';

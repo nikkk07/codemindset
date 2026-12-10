@@ -4,6 +4,7 @@ import {
   buildEstimate,
   crmEstimate,
   decodeAnswers,
+  summarize,
   DEFAULT_ANSWERS,
   encodeAnswers,
   familyOf,
@@ -76,5 +77,13 @@ describe('estimates', () => {
     const crm = crmEstimate(a, buildEstimate(a), 'CM-1234A');
     expect(crm).toMatchObject({ id: 'CM-1234A', total: 7999 });
     expect(crm.lines.every((l) => l.label && l.value)).toBe(true);
+  });
+  it('writes a structured WhatsApp plan, and a plain one for the CRM', () => {
+    const e = buildEstimate(base);
+    const wa = summarize(base, e, 'CM-1234A', 'Asha', true);
+    expect(wa).toContain('*Price:* ₹7,999');
+    expect(wa).toContain('Plan ID: *CM-1234A*');
+    expect(wa).toContain("Hi, I'm Asha.");
+    expect(summarize(base, e, 'CM-1234A', '', false)).not.toContain('*');
   });
 });

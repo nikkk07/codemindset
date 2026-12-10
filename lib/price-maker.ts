@@ -145,21 +145,59 @@ export function buildEstimate(a: Answers): Estimate {
   };
 }
 
-/** A short, readable summary for WhatsApp, the contact form and the CRM. */
-export function summarize(a: Answers, e: Estimate, id: string): string {
+/**
+ * The plan as a structured message. With `wa`, WhatsApp formatting (*bold*) and emoji markers are
+ * used, so the chat shows a tidy card; without it, plain lines for the CRM and the contact form.
+ */
+export function summarize(a: Answers, e: Estimate, id: string, name = '', wa = true): string {
+  const b = (s: string) => (wa ? `*${s}*` : s);
+  const inr = (n: number) => `₹${Math.abs(n).toLocaleString('en-IN')}`;
   const cat = categories.find((x) => x.id === a.cat)?.label ?? 'My business';
-  const plat = platforms.find((p) => p.id === e.platform)?.label ?? 'Custom-built';
+  const plat = platforms.find((p) => p.id === e.platform);
+  const does = a.goals
+    .map((g) => goalLabels[g])
+    .filter(Boolean)
+    .join(', ');
+  const extras = a.powerUps
+    .map((id) => powerUps.find((p) => p.id === id)?.label)
+    .filter(Boolean)
+    .join(', ');
+  const reach = { city: 'In my city', india: 'All over India', world: 'Worldwide' }[a.reach];
+  const offs = e.lines.filter((l) => l.amount < 0);
+  const start = Math.round(e.total * 0.3);
+  const rule = wa ? '━━━━━━━━━━━━━━' : '—';
   return [
-    `Hi CodeMindset, here is my website plan (${id}):`,
-    `• Business: ${cat}`,
-    `• Plan: ${e.plan}, ${a.size} ${e.unit}${a.redesign ? ' (upgrade of my current site)' : ''}`,
-    `• Platform: ${plat}`,
-    `• Free extras: ${a.powerUps.length} of ${powerUps.length}`,
-    `• Price: ₹${e.total.toLocaleString('en-IN')}${e.quote ? ' + quote for extra products' : ''}`,
-    `• Year two: ${e.yearTwo}`,
-    'Please confirm and share the next steps.',
-  ].join('\n');
+    `${wa ? '✨ ' : ''}${b('My CodeMindset Website Plan')}`,
+    `${wa ? '🆔 ' : ''}Plan ID: ${b(id)}`,
+    rule,
+    `${wa ? '🏢 ' : ''}${b('Business:')} ${cat}`,
+    `${wa ? '🌐 ' : ''}${b('Website:')} ${e.plan}`,
+    `${wa ? '📄 ' : ''}${b('Size:')} ${a.size} ${e.unit}${a.redesign ? ' (upgrading my current site)' : ''}`,
+    does ? `${wa ? '🎯 ' : ''}${b('It should:')} ${does}` : '',
+    `${wa ? '📍 ' : ''}${b('Customers:')} ${reach}`,
+    `${wa ? '🧩 ' : ''}${b('Platform:')} ${plat?.label ?? 'Custom-built'} (${plat?.costNote ?? '₹0 hosting'})`,
+    extras ? `${wa ? '🎁 ' : ''}${b('Free extras:')} ${extras}` : '',
+    rule,
+    `${wa ? '💰 ' : ''}${b('Price:')} ${inr(e.total)} (final, no GST)${e.quote ? ' + quote for 1,000+ products' : ''}`,
+    ...offs.map((l) => `${wa ? '🏷️ ' : ''}${l.label}: −${inr(l.amount)}`),
+    `${wa ? '💳 ' : ''}${b('Payment:')} ${inr(start)} to start · ${inr(e.total - start)} on completion`,
+    `${wa ? '📅 ' : ''}${b('Year two:')} ${e.yearTwo}`,
+    `${wa ? '⏱️ ' : ''}${b('Ready in:')} ${e.delivery}`,
+    rule,
+    `${name ? `Hi, I'm ${name}. ` : 'Hi! '}Please confirm my plan and the next steps.`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
+
+const goalLabels: Record<string, string> = {
+  calls: 'Calls & WhatsApp',
+  showcase: 'Show work & reviews',
+  bookings: 'Bookings',
+  sell: 'Sell online',
+  payments: 'Payments',
+  blog: 'Articles & news',
+};
 
 /** The plan as stored in the CRM (matches the CRM's readEstimate). */
 export function crmEstimate(a: Answers, e: Estimate, id: string) {

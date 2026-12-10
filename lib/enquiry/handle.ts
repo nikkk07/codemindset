@@ -54,14 +54,14 @@ export async function processEnquiry(
   const mailer = readMailerConfig(env);
   const crm = readCrmConfig(env as unknown as Record<string, unknown>);
   const lead = {
-    name: input.name,
+    name: input.name || (input.form === 'estimate' ? 'Price Maker visitor' : ''),
     phone: input.phone || input.whatsapp,
     email: input.email,
     company: input.company,
     service: input.service ? labelFor(serviceOptions, input.service).replace(/\s*\(.*\)$/, '') : '',
     message:
       input.form === 'estimate'
-        ? input.message.slice(0, 2000)
+        ? [input.plan, input.message].filter(Boolean).join('\n\n').slice(0, 2000)
         : input.kind === 'callback'
           ? ''
           : input.message,

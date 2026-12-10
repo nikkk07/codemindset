@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { submitEnquiry } from '@/lib/enquiry/client';
 import { ContactLink } from '@/components/ui/ContactLink';
+import { PlanAttachment } from './PlanAttachment';
 import { ChatConsent } from './ChatConsent';
 import { ArrowIcon, CheckIcon } from '@/components/ui/Icons';
 import { callHref, emailHref, whatsappHref } from '@/lib/contact';
@@ -120,17 +121,6 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
         `input[name="service"][value="${CSS.escape(wanted)}"]`,
       );
       if (radio && !form.querySelector('input[name="service"]:checked')) radio.checked = true;
-    }
-    // Coming from the Price Maker: start the project description with the chosen plan.
-    if (form && params.get('plan')) {
-      let plan = '';
-      try {
-        plan = localStorage.getItem('cm-plan-summary') ?? '';
-      } catch {
-        plan = '';
-      }
-      const box = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
-      if (box && plan && !box.value) box.value = plan.slice(0, 1900);
     }
   }, [serviceOptions]);
 
@@ -251,6 +241,7 @@ export function IntakeForm({ serviceOptions }: { serviceOptions: Option[] }) {
       <input type="hidden" name="kind" value="project" />
       <input type="hidden" name="source" ref={sourceRef} defaultValue="/contact/" />
       <input type="hidden" name={ELAPSED_FIELD} ref={elapsedRef} defaultValue="" />
+      <PlanAttachment />
       <div className="hp" aria-hidden="true">
         <label>
           Fax number
