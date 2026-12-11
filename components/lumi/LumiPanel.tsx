@@ -89,16 +89,53 @@ export function LumiPanel({
   // follows the on-screen keyboard.
   useEffect(() => {
     const phone = window.matchMedia('(max-width: 599px)').matches;
+    if (!phone) return;
     const vv = window.visualViewport;
+    const root = document.documentElement;
+    const body = document.body;
+    // iOS ignores overflow:hidden for touch scrolling, so pin the page itself in place and put it
+    // back exactly where it was on close.
+    const y = window.scrollY;
+    root.classList.add('lumi-lock');
+    body.style.top = `-${y}px`;
+    // Follow the visible area: when the keyboard opens, Safari shrinks it and may shift it down,
+    // so the window takes both its height and its offset from the visual viewport.
+    let raf = 0;
     const fit = () => {
-      if (panel.current && vv) panel.current.style.setProperty('--lumi-vh', `${vv.height}px`);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = panel.current;
+        if (!el || !vv) return;
+        el.style.setProperty('--lumi-vh', `${Math.round(vv.height)}px`);
+        el.style.setProperty('--lumi-top', `${Math.max(0, Math.round(vv.offsetTop))}px`);
+        if (window.scrollY !== 0 && root.classList.contains('lumi-lock'))
+          window.scrollTo({ top: 0, behavior: 'instant' });
+      });
     };
-    if (phone) document.documentElement.classList.add('lumi-lock');
+    // Safari sometimes reports the keyboard closing late, so check again once it has settled.
+    let late = 0;
+    const settle = () => {
+      fit();
+      clearTimeout(late);
+      late = window.setTimeout(fit, 350);
+    };
     fit();
     vv?.addEventListener('resize', fit);
+    vv?.addEventListener('scroll', fit);
+    window.addEventListener('focusin', settle);
+    window.addEventListener('focusout', settle);
+    window.addEventListener('orientationchange', settle);
     return () => {
-      document.documentElement.classList.remove('lumi-lock');
+      cancelAnimationFrame(raf);
+      clearTimeout(late);
+      window.removeEventListener('focusin', settle);
+      window.removeEventListener('focusout', settle);
+      window.removeEventListener('orientationchange', settle);
       vv?.removeEventListener('resize', fit);
+      vv?.removeEventListener('scroll', fit);
+      root.classList.remove('lumi-lock');
+      body.style.top = '';
+      window.scrollTo({ top: y, behavior: 'instant' });
     };
   }, []);
 

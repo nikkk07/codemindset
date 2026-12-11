@@ -3,11 +3,13 @@ import { DomainSearch } from '@/components/pricing/DomainSearch';
 import { Info, PriceMaker } from '@/components/pricing/PriceMaker';
 import { SpeedProof } from '@/components/pricing/SpeedProof';
 import { CTABand, FAQSection, SectionHead } from '@/components/ui/Blocks';
+import { ContactLink } from '@/components/ui/ContactLink';
 import { CheckIcon } from '@/components/ui/Icons';
 import { PageHero } from '@/components/ui/PageHero';
 import { corePages } from '@/content/pages';
 import { carePlans, included, inr, pricingFaqs } from '@/content/pricing';
 import { projects } from '@/content/work';
+import { whatsappHref } from '@/lib/contact';
 import { isProduction } from '@/lib/env';
 import { buildMetadata } from '@/lib/seo';
 
@@ -122,6 +124,16 @@ export default function PricingPage() {
                   <CheckIcon /> Your website keeps working, always
                 </li>
               </ul>
+              <ContactLink
+                kind="whatsapp"
+                where="pricing-care"
+                href={whatsappHref(
+                  'Hi CodeMindset, I have a question about the yearly costs after year one.',
+                )}
+                className="care__ask"
+              >
+                Ask about this <span aria-hidden="true">→</span>
+              </ContactLink>
             </article>
             {carePlans.map((c) => (
               <article key={c.id} className="care__plan">
@@ -139,6 +151,17 @@ export default function PricingPage() {
                     </li>
                   ))}
                 </ul>
+                <ContactLink
+                  kind="whatsapp"
+                  where="pricing-care"
+                  href={whatsappHref(
+                    `Hi CodeMindset, I'd like to know more about the ${c.name} plan (₹${inr(c.price)}/year).`,
+                  )}
+                  className="care__ask"
+                  ariaLabel={`Ask about the ${c.name} plan on WhatsApp`}
+                >
+                  Ask about this plan <span aria-hidden="true">→</span>
+                </ContactLink>
               </article>
             ))}
           </div>

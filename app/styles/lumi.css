@@ -149,12 +149,23 @@
 }
 /* Phones: full screen, following the keyboard */
 .lumi {
-  inset: 0;
+  top: var(--lumi-top, 0px);
+  right: 0;
+  bottom: auto;
+  left: 0;
   height: var(--lumi-vh, 100dvh);
   padding-top: env(safe-area-inset-top);
 }
-html.lumi-lock,
+html.lumi-lock {
+  overflow: hidden;
+  scroll-behavior: auto;
+}
+/* The page behind stays put: iOS scrolls an overflow:hidden body on touch, a fixed one it can't. */
 html.lumi-lock body {
+  position: fixed;
+  right: 0;
+  left: 0;
+  width: 100%;
   overflow: hidden;
 }
 @media (min-width: 600px) {

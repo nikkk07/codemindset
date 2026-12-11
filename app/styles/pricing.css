@@ -50,6 +50,7 @@
   vertical-align: 1px;
 }
 .info__tip {
+  --tip-shift: 0px;
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
@@ -63,7 +64,7 @@
   font-style: normal;
   text-align: left;
   box-shadow: var(--shadow-pop);
-  transform: translateX(-50%) translateY(4px);
+  transform: translateX(calc(-50% + var(--tip-shift, 0px))) translateY(4px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -72,21 +73,26 @@
     transform var(--t-fast) var(--ease);
 }
 .info:hover .info__tip,
-.info:focus .info__tip,
-.info:focus-within .info__tip {
+.info:focus-visible .info__tip,
+.info[data-open] .info__tip {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--tip-shift, 0px)));
 }
-@media (max-width: 600px) {
-  .info__tip {
-    left: auto;
-    right: -12px;
-    transform: translateY(4px);
+/* A finger-sized target around the small "i" */
+.info::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+}
+@media (hover: none) {
+  .info:hover .info__tip {
+    opacity: 0;
+    visibility: hidden;
   }
-  .info:hover .info__tip,
-  .info:focus .info__tip {
-    transform: none;
+  .info[data-open] .info__tip {
+    opacity: 1;
+    visibility: visible;
   }
 }
 
@@ -1169,13 +1175,37 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
 .care__plan {
+  display: flex;
+  flex-direction: column;
   padding: var(--s-6);
   border-radius: var(--r-lg);
   border: 1px solid var(--line-strong);
   background: var(--white);
 }
+/* A tinted price list, not a selected option */
 .care__plan--base {
-  border: 2px solid var(--purple-600);
+  border-color: var(--purple-100);
+  background: var(--purple-50);
+}
+.care__plan ul {
+  flex: 1;
+}
+.care__ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: var(--s-3);
+  color: var(--purple-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(109 40 217 / 0.35);
+  text-underline-offset: 4px;
+}
+.care__ask:hover,
+.care__ask:focus-visible {
+  text-decoration-color: currentColor;
 }
 .care__plan h3 {
   display: flex;

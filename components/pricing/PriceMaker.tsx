@@ -513,10 +513,50 @@ function Tile({
   );
 }
 
-/** The "i" next to a term: tap or hover to see why it matters. */
+/** The "i" next to a term: tap or hover to see why it matters. The tip stays on screen. */
 export function Info({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  const place = () => {
+    const tip = ref.current?.querySelector<HTMLElement>('.info__tip');
+    if (!tip) return;
+    tip.style.setProperty('--tip-shift', '0px');
+    const r = tip.getBoundingClientRect();
+    const pad = 12;
+    const shift =
+      r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
+    tip.style.setProperty('--tip-shift', `${Math.round(shift)}px`);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
   return (
-    <span className="info" tabIndex={0} role="button" aria-label={text}>
+    <span
+      ref={ref}
+      className="info"
+      tabIndex={0}
+      role="button"
+      aria-label={text}
+      aria-expanded={open}
+      data-open={open || undefined}
+      onPointerEnter={place}
+      onFocus={place}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        place();
+        setOpen((v) => !v);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setOpen(false);
+      }}
+      onBlur={() => setOpen(false)}
+    >
       i
       <span className="info__tip" role="tooltip">
         {text}
