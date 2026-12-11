@@ -27,25 +27,60 @@ function readPositions(): Record<string, number> {
 }
 
 /**
- * Back/Forward: return to the saved spot. The page may still be growing (images, lazy sections),
- * so keep trying for up to about a second, and stop at once if the visitor starts scrolling.
+ * Keep jumping to a position until it holds. The page may still be growing (images, lazy sections
+ * whose real height replaces an estimate), so keep trying for up to about a second, and stop at
+ * once if the visitor starts scrolling.
  */
-function restore(y: number) {
+function settle(target: () => number | null) {
   let frames = 0;
+  let steady = 0;
   let cancelled = false;
   const stop = () => {
     cancelled = true;
   };
   const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
   events.forEach((e) => window.addEventListener(e, stop, { once: true, passive: true }));
+  const done = () => events.forEach((e) => window.removeEventListener(e, stop));
   const tick = () => {
     if (cancelled) return;
-    jumpTo(y);
-    if (Math.abs(window.scrollY - y) > 2 && ++frames < 60) requestAnimationFrame(tick);
-    else events.forEach((e) => window.removeEventListener(e, stop));
+    const y = target();
+    if (y !== null) {
+      jumpTo(y);
+      steady = Math.abs(window.scrollY - Math.min(y, maxY())) <= 2 ? steady + 1 : 0;
+    }
+    if (steady < 8 && ++frames < 60) requestAnimationFrame(tick);
+    else done();
   };
   requestAnimationFrame(tick);
 }
+
+const maxY = () => document.documentElement.scrollHeight - window.innerHeight;
+
+/** Back/Forward: return to the saved spot. */
+const restore = (y: number) => settle(() => y);
+
+/**
+ * A link to a #section on another page: go to that section ourselves. Safari does not always do it
+ * after a client-side page change and leaves the old scroll position (often the footer).
+ */
+export function hashTarget(hash: string): number | null {
+  let id = hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    /* use it as written */
+  }
+  const el = id ? document.getElementById(id) : null;
+  if (!el) return null;
+  // Same offset the browser would use: the page's scroll-padding (fixed header) plus the
+  // section's own scroll-margin.
+  const margin =
+    (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
+    (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+  return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - margin));
+}
+
+const goToHash = (hash: string) => settle(() => hashTarget(hash));
 
 /**
  * Predictable scrolling between pages, like a native app:
@@ -93,6 +128,8 @@ export function ScrollManager() {
     if (first.current) {
       first.current = false;
       current.current = pathname;
+      // Opened straight on a #section: lazy sections above it can shift it once drawn.
+      if (location.hash) goToHash(location.hash);
       return;
     }
     const prev = current.current;
@@ -103,7 +140,13 @@ export function ScrollManager() {
       restore(readPositions()[pathname] ?? 0);
       return;
     }
-    if (location.hash) return;
+    if (location.hash) {
+      const hash = location.hash;
+      // Start at the top so a missing section never leaves the visitor at the old position.
+      if (hashTarget(hash) === null) jumpTo(0);
+      goToHash(hash);
+      return;
+    }
     jumpTo(0);
     // Once more after the next paint, in case anything (a late image, momentum from a trackpad
     // flick) moved the page while the new content was being drawn.

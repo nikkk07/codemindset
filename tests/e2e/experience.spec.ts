@@ -42,3 +42,30 @@ test('Back returns to the same place on the previous page', async ({ page }) => 
   await page.waitForURL('**/services/website-development/');
   await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThan(y - 5);
 });
+
+test('a link to a section on another page lands on that section, even if the browser does not jump', async ({
+  page,
+}) => {
+  await page.goto('/services/website-development/');
+  // Safari sometimes skips the framework's own jump and keeps the old position (the footer).
+  await page.evaluate(() => {
+    Element.prototype.scrollIntoView = () => {};
+    window.scrollTo(0, document.body.scrollHeight);
+  });
+  await page
+    .locator('a[href="/pricing/#domain-search"]')
+    .first()
+    .evaluate((a) => (a as HTMLAnchorElement).click());
+  await page.waitForURL('**/pricing/#domain-search');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Math.round(document.getElementById('domain-search')!.getBoundingClientRect().top),
+      ),
+    )
+    .toBeGreaterThanOrEqual(0);
+  const top = await page.evaluate(() =>
+    Math.round(document.getElementById('domain-search')!.getBoundingClientRect().top),
+  );
+  expect(top).toBeLessThan(200);
+});
