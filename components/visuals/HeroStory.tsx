@@ -1,3 +1,5 @@
+import { HomeBar, StatusBar } from './PhoneChrome';
+
 /**
  * The home hero's "video": what CodeMindset does, told in one 10-second loop.
  * Website → WhatsApp enquiry → instant AI reply → lead in the CRM → booking confirmed.
@@ -47,6 +49,7 @@ export function HeroStory() {
         <div className="hs__chat dev dev--iphone">
           <i className="dev__keys" aria-hidden="true" />
           <div className="hs__chat-screen dev__screen">
+            <StatusBar />
             <div className="hs__chat-top">
               <span className="hs__avatar">Y</span>
               <span>
@@ -68,6 +71,10 @@ export function HeroStory() {
               </span>
               <span className="hs__msg hs__msg--in hs-a5">7 pm please</span>
             </div>
+            <div className="hs__compose">
+              <span>Message</span>
+            </div>
+            <HomeBar />
           </div>
         </div>
 

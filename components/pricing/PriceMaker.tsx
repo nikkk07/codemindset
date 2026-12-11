@@ -29,6 +29,7 @@ import {
   firstOpenStep,
   PRESETS,
   type Prefill,
+  savingsBreakdown,
   summarize,
   type Answers,
 } from '@/lib/price-maker';
@@ -589,7 +590,8 @@ function PlanCard({
   id: string;
   onEdit: () => void;
 }) {
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(() => savingsBreakdown(est).worth);
+  const shownRef = useRef(shown);
   const [name, setName] = useState('');
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
@@ -602,23 +604,62 @@ function PlanCard({
     }),
   );
 
-  // Count up to the price.
+  // Count down to the price: start from the real value of everything included, then take off
+  // each real saving in turn, so the number only ever falls.
+  const { worth, savings } = useMemo(() => savingsBreakdown(est), [est]);
+  const [dropped, setDropped] = useState(0);
+  const firstRun = useRef(true);
   useEffect(() => {
-    const target = est.total;
     let raf = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      raf = requestAnimationFrame(() => setShown(target));
-      return () => cancelAnimationFrame(raf);
-    }
-    const start = performance.now();
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / 900);
-      setShown(Math.round(target * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) raf = requestAnimationFrame(tick);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const set = (n: number) => {
+      shownRef.current = n;
+      setShown(n);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [est.total]);
+    const tween = (from: number, to: number, ms: number) => {
+      cancelAnimationFrame(raf);
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms);
+        set(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    if (reduce || !firstRun.current) {
+      // Later changes (a toggle, a platform) glide straight to the new price.
+      raf = requestAnimationFrame(() => {
+        setDropped(savings.length);
+        if (reduce) set(est.total);
+        else tween(shownRef.current, est.total, 600);
+      });
+    } else {
+      firstRun.current = false;
+      let running = worth;
+      raf = requestAnimationFrame(() => {
+        set(worth);
+        setDropped(0);
+      });
+      savings.forEach((sv, i) => {
+        timers.push(
+          setTimeout(
+            () => {
+              const from = running;
+              running -= sv.amount;
+              setDropped(i + 1);
+              tween(from, running, 520);
+            },
+            700 + i * 650,
+          ),
+        );
+      });
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+    };
+  }, [est.total, worth, savings]);
 
   const shareUrl = () => `${location.origin}/pricing/?plan=${encodeAnswers(a)}`;
   const priced = est.lines.filter((l) => !l.free);
@@ -680,10 +721,27 @@ function PlanCard({
         <p className="plan__meta">
           {a.size} {est.unit} · Ready in {est.delivery}
         </p>
+        <p className="plan__worth">
+          Value of everything included <s>₹{inr(worth)}</s>
+        </p>
+        <ul className="plan__drops" aria-label="Your savings">
+          {savings.map((sv, i) => (
+            <li key={sv.label} className={i < dropped ? 'is-in' : undefined}>
+              <b>− ₹{inr(sv.amount)}</b> {sv.label}
+            </li>
+          ))}
+        </ul>
         <div className="plan__amount-row">
-          <span className="plan__amount">₹{inr(shown)}</span>
+          <span className="plan__pay-k">You pay</span>
+          <span className="plan__amount" aria-live="off">
+            ₹{inr(shown)}
+          </span>
+          <span className="sr-only">Final price ₹{inr(est.total)}</span>
           {est.quote ? <span className="plan__quote">+ quote for 1,000+ products</span> : null}
         </div>
+        {dropped >= savings.length ? (
+          <p className="plan__saved">🎉 You save ₹{inr(worth - est.total)}</p>
+        ) : null}
         <div className="plan__badges">
           <span>✓ Final price</span>
           <span>✓ No GST added</span>

@@ -1,4 +1,5 @@
 import {
+  carePlans,
   categories,
   domainPrices,
   type GoalId,
@@ -143,6 +144,27 @@ export function buildEstimate(a: Answers): Estimate {
     delivery: deliveryFor(family, a.size),
     quote: family === 'store' && a.size > 1000,
   };
+}
+
+/** One real saving that takes the full value down to the price the client pays. */
+export interface Saving {
+  label: string;
+  amount: number;
+}
+
+/**
+ * The honest "worth" of a plan and the savings that bring it to the final price. Only real prices
+ * are counted: the website itself (before any discount), the domain's first year at the
+ * registrar's list price, and 12 months of care at our own published Care price. Free extras that
+ * have no published price are not given a value. worth minus every saving equals the total.
+ */
+export function savingsBreakdown(e: Estimate): { worth: number; savings: Saving[] } {
+  const care = carePlans[0]!.price;
+  const savings: Saving[] = [{ label: '1 year of care, free', amount: care }];
+  if (e.domainYearly > 0)
+    savings.push({ label: `.${e.domainTld} domain for year one, free`, amount: e.domainYearly });
+  for (const l of e.lines) if (l.amount < 0) savings.push({ label: l.label, amount: -l.amount });
+  return { worth: e.base + care + e.domainYearly, savings };
 }
 
 /**

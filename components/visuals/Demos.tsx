@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { BookedScreen, BookingScreen } from './BookingScreens';
+import { HomeBar, StatusBar } from './PhoneChrome';
 
 /**
  * Hands-on demos for the solution pages. Tiny client components, no libraries; every example is
@@ -58,15 +60,39 @@ export function ChatTry() {
       <div className="dev dev--iphone">
         <i className="dev__keys" aria-hidden="true" />
         <div className="dev__screen demo-chat__screen">
+          <StatusBar />
           <div className="demo-chat__top">
+            <span className="demo-chat__back" aria-hidden="true">
+              ‹
+            </span>
             <span className="demo-chat__avatar" aria-hidden="true">
               Y
             </span>
-            <span>
+            <span className="demo-chat__who">
               <strong>Your Business</strong>
-              <small>AI assistant · example</small>
+              <small>{typing ? 'typing…' : 'online · AI assistant'}</small>
+            </span>
+            <span className="demo-chat__acts" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h9A1.5 1.5 0 0 1 15 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 16.5v-9Zm12 3 6-3.5v10l-6-3.5" />
+              </svg>
+              <svg viewBox="0 0 24 24">
+                <path d="M6.6 3.5 9 3l1.6 4.2-2 1.4a11 11 0 0 0 6.8 6.8l1.4-2L21 15l-.5 2.4A2.6 2.6 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2.6 2.6 0 0 1 6.6 3.5Z" />
+              </svg>
             </span>
           </div>
+          <div className="demo-chat__biz" aria-hidden="true">
+            <span className="demo-chat__biz-art" />
+            <b>Your Business</b>
+            <small>Physiotherapy · Your city</small>
+            <span className="demo-chat__biz-tags">
+              <em>Open today</em>
+              <em>Books on WhatsApp</em>
+            </span>
+          </div>
+          <p className="demo-chat__day" aria-hidden="true">
+            Today
+          </p>
           <ol className="demo-chat__msgs" ref={list} aria-live="polite">
             {msgs.map((m, i) => (
               <li key={i} className={`demo-chat__msg demo-chat__msg--${m.from}`}>
@@ -89,6 +115,15 @@ export function ChatTry() {
               </button>
             ))}
           </div>
+          <div className="demo-chat__bar" aria-hidden="true">
+            <span>Message</span>
+            <i>
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm-6 9a6 6 0 0 0 12 0M12 18v3" />
+              </svg>
+            </i>
+          </div>
+          <HomeBar />
         </div>
       </div>
       <figcaption>Example conversation. Your chatbot answers from your own details.</figcaption>
@@ -102,11 +137,23 @@ const DEVICES = [
   { id: 'phone', label: 'Phone' },
 ] as const;
 
-/** One website, three screens: switch and watch the layout adapt. */
+/** Two websites we built, shown as they really render. Names and logos are blurred. */
+const SITES = [
+  { id: 'store', label: 'Online store', url: 'yourstore.in' },
+  { id: 'charter', label: 'Booking site', url: 'yourbrand.in' },
+] as const;
+
+/** One website, three screens: switch and see the real site adapt. */
 export function DeviceSwitch() {
   const [d, setD] = useState<(typeof DEVICES)[number]['id']>('desktop');
+  const [site, setSite] = useState<(typeof SITES)[number]['id']>('store');
+  const cur = SITES.find((x) => x.id === site)!;
+  const shot = d === 'desktop' ? 'laptop' : d;
   return (
-    <figure className="demo-dev" aria-label="Example website shown on desktop, tablet and phone">
+    <figure
+      className="demo-dev"
+      aria-label="Two real websites built by CodeMindset, shown on desktop, tablet and phone"
+    >
       <div className="demo-tabs" role="group" aria-label="Choose a screen">
         {DEVICES.map((x) => (
           <button key={x.id} type="button" aria-pressed={d === x.id} onClick={() => setD(x.id)}>
@@ -120,42 +167,37 @@ export function DeviceSwitch() {
             <span />
             <span />
             <span />
-            <em>yourbusiness.in</em>
+            <em>{cur.url}</em>
           </div>
-          <div className="demo-dev__site">
-            <div className="demo-dev__nav">
-              <b>Your Business</b>
-              <span>Services</span>
-              <span>Work</span>
-              <span className="demo-dev__cta">Book now</span>
-            </div>
-            <div className="demo-dev__hero">
-              <div>
-                <p className="demo-dev__title">Feel better, faster.</p>
-                <p className="demo-dev__text">Book a session online or on WhatsApp, any time.</p>
-                <span className="demo-dev__btn">Book a session</span>
-              </div>
-              <div className="demo-dev__img">
-                <b>Tomorrow</b>
-                <span>5:30 pm</span>
-                <span className="on">7:00 pm</span>
-                <span>8:00 pm</span>
-              </div>
-            </div>
-            <div className="demo-dev__cards">
-              <span />
-              <span />
-              <span />
-            </div>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={`${site}-${shot}`}
+            className="demo-dev__shot"
+            src={`/work/real/${site}-${shot}.webp`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </div>
-      <figcaption>Example site. Every CodeMindset website is built mobile-first.</figcaption>
+      <div className="demo-sites" role="group" aria-label="Choose a website">
+        {SITES.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            aria-pressed={site === x.id}
+            onClick={() => setSite(x.id)}
+          >
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <figcaption>
+        Real websites we built, names hidden for privacy. Every one is built mobile-first.
+      </figcaption>
     </figure>
   );
 }
-
-const SLOTS = ['10:00', '11:30', '16:00', '18:30'];
 
 /** A booking app you can tap through. */
 export function AppTap() {
@@ -165,53 +207,17 @@ export function AppTap() {
     <figure className="demo-app" aria-label="Try an example booking app">
       <div className="ap-mini-phone demo-app__phone dev dev--iphone">
         <i className="dev__keys" aria-hidden="true" />
-        <div className="ap-mini-phone__screen dev__screen" aria-live="polite">
-          {done ? (
-            <>
-              <div className="ap-mini-phone__tick" aria-hidden="true">
-                ✓
-              </div>
-              <p className="ap-mini-phone__title">You’re booked</p>
-              <p className="ap-mini-phone__line">
-                Tomorrow at {slot}. A reminder will arrive on the day.
-              </p>
-              <button
-                type="button"
-                className="ap-mini-phone__btn ap-mini-phone__btn--ghost"
-                onClick={() => {
-                  setDone(false);
-                  setSlot(null);
-                }}
-              >
-                Book another
-              </button>
-            </>
+        <div className="dev__screen app-screen" aria-live="polite">
+          {done && slot ? (
+            <BookedScreen
+              slot={slot}
+              onAgain={() => {
+                setDone(false);
+                setSlot(null);
+              }}
+            />
           ) : (
-            <>
-              <p className="ap-mini-phone__title">Book a slot</p>
-              <p className="ap-mini-phone__line">Tomorrow</p>
-              <div className="ap-mini-phone__slots" role="group" aria-label="Choose a time">
-                {SLOTS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    className={slot === t ? 'on' : ''}
-                    aria-pressed={slot === t}
-                    onClick={() => setSlot(t)}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="ap-mini-phone__btn"
-                disabled={!slot}
-                onClick={() => setDone(true)}
-              >
-                {slot ? `Confirm ${slot}` : 'Pick a time'}
-              </button>
-            </>
+            <BookingScreen slot={slot} onPick={setSlot} onConfirm={() => setDone(true)} />
           )}
         </div>
       </div>

@@ -1984,7 +1984,7 @@
 .page-hero .page-hero__body {
   max-width: 900px;
   margin-top: clamp(24px, 4vw, 56px);
-  animation: ap-in 0.8s var(--ap-ease-out) both;
+  animation: ap-in-h 0.8s var(--ap-ease-out) both;
 }
 .page-hero .pill {
   padding: 0;

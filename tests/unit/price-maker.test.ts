@@ -8,6 +8,7 @@ import {
   DEFAULT_ANSWERS,
   encodeAnswers,
   familyOf,
+  savingsBreakdown,
   type Answers,
 } from '@/lib/price-maker';
 
@@ -85,5 +86,22 @@ describe('estimates', () => {
     expect(wa).toContain('Plan ID: *CM-1234A*');
     expect(wa).toContain("Hi, I'm Asha.");
     expect(summarize(base, e, 'CM-1234A', '', false)).not.toContain('*');
+  });
+});
+
+describe('savingsBreakdown', () => {
+  it('starts from real prices only and always lands exactly on the total', () => {
+    for (const extra of [
+      {},
+      { support: true },
+      { redesign: true, support: true },
+      { reach: 'world' as const },
+    ]) {
+      const e = buildEstimate({ ...DEFAULT_ANSWERS, cat: 'shop', size: 6, ...extra });
+      const { worth, savings } = savingsBreakdown(e);
+      expect(worth - savings.reduce((n, s) => n + s.amount, 0)).toBe(e.total);
+      expect(worth).toBe(e.base + 4999 + e.domainYearly);
+      expect(savings.every((s) => s.amount > 0)).toBe(true);
+    }
   });
 });

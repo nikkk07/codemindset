@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { BookedScreen, BookingScreen } from './BookingScreens';
 
 /**
  * Product shots built in code: crisp at any size, no image downloads beyond one real screenshot,
@@ -30,16 +31,25 @@ export function Laptop({ src, label }: { src: string; label: string }) {
 
 /** A CRM pipeline: every lead from website, WhatsApp and calls in one place. */
 export function CrmBoard() {
-  const cols: { title: string; cards: { name: string; src: string }[] }[] = [
+  const cols: {
+    title: string;
+    cards: { name: string; src: string; who: string; when: string }[];
+  }[] = [
     {
       title: 'New enquiry',
       cards: [
-        { name: 'Website form', src: 'Website' },
-        { name: 'WhatsApp message', src: 'WhatsApp' },
+        { name: 'Website form', src: 'Website', who: 'A', when: 'Just now' },
+        { name: 'WhatsApp message', src: 'WhatsApp', who: 'R', when: 'Today' },
       ],
     },
-    { title: 'Quote sent', cards: [{ name: 'Missed call, called back', src: 'Call' }] },
-    { title: 'Won', cards: [{ name: 'Booked and paid', src: 'WhatsApp' }] },
+    {
+      title: 'Quote sent',
+      cards: [{ name: 'Missed call, called back', src: 'Call', who: 'S', when: 'Today' }],
+    },
+    {
+      title: 'Won',
+      cards: [{ name: 'Booked and paid', src: 'WhatsApp', who: 'M', when: 'Yesterday' }],
+    },
   ];
   return (
     <figure
@@ -51,6 +61,8 @@ export function CrmBoard() {
         <span />
         <span />
         <strong>Leads</strong>
+        <em className="ap-crm__search">Search leads</em>
+        <b className="ap-crm__new">+ New</b>
       </div>
       <div className="ap-crm__cols" aria-hidden="true">
         {cols.map((c) => (
@@ -60,6 +72,10 @@ export function CrmBoard() {
               <div key={k.name} className="ap-crm__card">
                 <strong>{k.name}</strong>
                 <span data-src={k.src}>{k.src}</span>
+                <small className="ap-crm__meta">
+                  <i className="ap-crm__who">{k.who}</i>
+                  {k.when}
+                </small>
               </div>
             ))}
           </div>
@@ -78,29 +94,14 @@ export function AppPair() {
     >
       <div className="ap-mini-phone dev dev--iphone" aria-hidden="true">
         <i className="dev__keys" aria-hidden="true" />
-        <div className="ap-mini-phone__screen dev__screen">
-          <p className="ap-mini-phone__title">Book a slot</p>
-          <div className="ap-mini-phone__chips">
-            <span>Today</span>
-            <span className="on">Tomorrow</span>
-            <span>Sat</span>
-          </div>
-          <div className="ap-mini-phone__slots">
-            <span>10:00</span>
-            <span className="on">11:30</span>
-            <span>16:00</span>
-            <span>18:30</span>
-          </div>
-          <span className="ap-mini-phone__btn">Confirm booking</span>
+        <div className="dev__screen app-screen">
+          <BookingScreen slot="11:30" />
         </div>
       </div>
       <div className="ap-mini-phone ap-mini-phone--back dev dev--galaxy" aria-hidden="true">
         <i className="dev__keys" aria-hidden="true" />
-        <div className="ap-mini-phone__screen dev__screen">
-          <div className="ap-mini-phone__tick">✓</div>
-          <p className="ap-mini-phone__title">You’re booked</p>
-          <p className="ap-mini-phone__line">Reminder on the day</p>
-          <span className="ap-mini-phone__btn ap-mini-phone__btn--ghost">Add to calendar</span>
+        <div className="dev__screen app-screen">
+          <BookedScreen slot="11:30" os="android" />
         </div>
       </div>
     </figure>

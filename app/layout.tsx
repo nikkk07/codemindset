@@ -26,6 +26,7 @@ import './styles/lumi.css';
 import './styles/polish.css';
 import './styles/pricing.css';
 import './styles/devices.css';
+import './styles/devices-real.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

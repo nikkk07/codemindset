@@ -42,9 +42,9 @@ export default function WorkPage() {
           </h2>
           <WorkFilter categories={categories}>
             <div className="case-grid">
-              {projects.map((p) => (
+              {projects.map((p, i) => (
                 <div key={p.slug} data-cat={p.category}>
-                  <ProjectCard p={p} detailed />
+                  <ProjectCard p={p} detailed priority={i === 0} />
                 </div>
               ))}
             </div>

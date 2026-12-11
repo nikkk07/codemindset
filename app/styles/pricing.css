@@ -2529,3 +2529,66 @@
     animation: none;
   }
 }
+
+/* Count-down: the real value, each real saving, then what they pay */
+.plan__worth {
+  margin: 6px 0 0;
+  color: var(--on-dark-2);
+  font-size: 14px;
+}
+.plan__worth s {
+  margin-left: 6px;
+  color: var(--white);
+  font-weight: 700;
+  text-decoration-color: rgb(251 191 36 / 0.9);
+  text-decoration-thickness: 2px;
+}
+.plan__drops {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plan__drops li {
+  color: var(--on-dark-2);
+  font-size: 13.5px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s var(--ease);
+}
+.plan__drops li.is-in {
+  opacity: 1;
+  transform: none;
+}
+.plan__drops b {
+  color: #86efac;
+  font-variant-numeric: tabular-nums;
+}
+.plan__pay-k {
+  align-self: center;
+  color: var(--on-dark-2);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.plan__amount {
+  font-variant-numeric: tabular-nums;
+}
+.plan__saved {
+  margin: 0;
+  color: var(--amber);
+  font-size: 15px;
+  font-weight: 800;
+  animation: ap-in 0.45s var(--ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan__drops li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
