@@ -94,3 +94,55 @@ export function DomainBand({ title = 'Is your business name still free?' }: { ti
     </section>
   );
 }
+
+/** The SEO, AEO & GEO plans call to action: no price shown, just the next small step. */
+export function SearchPlanBand({ where }: { where: string }) {
+  return (
+    <section className="price-band" aria-label="See your SEO, AEO and GEO plan">
+      <div className="container">
+        <div className="price-band__card">
+          <div className="price-band__copy">
+            <p className="price-band__eyebrow">
+              <i aria-hidden="true" /> 30-second plan finder
+            </p>
+            <h2>Get found on Google and recommended by AI.</h2>
+            <p>
+              Four quick taps. See the plan that fits your business, with a free check of where you
+              stand today.
+            </p>
+            <ul className="price-band__chips">
+              <li>⏱ 30 seconds</li>
+              <li>🔎 Free visibility check</li>
+              <li>📊 Real monthly report</li>
+            </ul>
+            <div className="price-band__actions">
+              <TrackLink
+                where={`search-plans-${where}`}
+                href="/pricing/seo-aeo-geo/#search-plans"
+                className="price-band__go"
+              >
+                Find my plan <span aria-hidden="true">→</span>
+              </TrackLink>
+            </div>
+          </div>
+          <div className="price-band__tease" aria-hidden="true">
+            <div className="tease">
+              <span className="tease__k">Where you show up</span>
+              <div className="tease__rows">
+                <span>
+                  Google Search <em>✓</em>
+                </span>
+                <span>
+                  ChatGPT <em>✓</em>
+                </span>
+                <span>
+                  Gemini &amp; Perplexity <em>✓</em>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

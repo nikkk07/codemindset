@@ -5,7 +5,7 @@ import { GuideCard } from '@/components/guides/GuideCard';
 import { FinalCta } from '@/components/contact/FinalCta';
 import { notIncluded } from '@/content/not-included';
 import { FAQSection, SectionHead } from '@/components/ui/Blocks';
-import { DomainBand, PriceBand } from '@/components/pricing/PriceBand';
+import { DomainBand, PriceBand, SearchPlanBand } from '@/components/pricing/PriceBand';
 import { TrackLink } from '@/components/pricing/TrackLink';
 import { priceMakerHref } from '@/lib/price-maker';
 import { HubDemo } from '@/components/services/HubDemo';
@@ -398,6 +398,7 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
           <DomainBand />
         </>
       ) : null}
+      {hub.slug === 'seo-services' ? <SearchPlanBand where="hub" /> : null}
 
       <div id="faq">
         <FAQSection

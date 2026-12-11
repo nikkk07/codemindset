@@ -13,6 +13,7 @@ export type CorePageKey =
   | 'work'
   | 'process'
   | 'pricing'
+  | 'searchPricing'
   | 'careers'
   | 'contact'
   | 'privacy'
@@ -102,6 +103,13 @@ export const corePages: Record<CorePageKey, CorePage> = {
     title: 'Website Price Calculator India — Website Development Cost',
     description:
       'Find your website development cost in India in 60 seconds: landing page, business, service or e-commerce website. Domain, hosting and 1 year of support included.',
+    review: 'approved',
+  },
+  searchPricing: {
+    path: '/pricing/seo-aeo-geo/',
+    title: 'SEO, AEO & GEO Packages in India — Monthly Plans',
+    description:
+      'SEO, AEO and GEO plans for Indian businesses: get found on Google and recommended by ChatGPT, Gemini and Perplexity. Free visibility check, monthly reports.',
     review: 'approved',
   },
   careers: {

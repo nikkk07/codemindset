@@ -2592,3 +2592,230 @@
     transition: none;
   }
 }
+
+/* ---------- SEO, AEO & GEO plan finder (reuses the Price Maker look) ---------- */
+.pm--solo .pm__body {
+  grid-template-columns: 1fr;
+  max-width: 820px;
+  margin-inline: auto;
+}
+.spm__time {
+  color: var(--muted);
+  font-size: 13px;
+}
+.spm .pm__step h3 {
+  margin: 0 0 4px;
+}
+.spm__city,
+.spm__check label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.spm__city {
+  max-width: 360px;
+  margin-top: var(--s-5);
+}
+.spm__city input,
+.spm__check input {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--white);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.spm__city input:focus,
+.spm__check input:focus {
+  outline: 2px solid var(--purple-600);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+.spm__check {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: var(--s-4);
+}
+.spm__wide {
+  grid-column: 1 / -1;
+}
+@media (max-width: 560px) {
+  .spm__check {
+    grid-template-columns: 1fr;
+  }
+}
+.spm__ok {
+  margin-top: var(--s-4);
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-weight: 600;
+}
+.spm__err {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+/* Plan length cards */
+.spm__lengths {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: var(--s-4);
+}
+@media (max-width: 640px) {
+  .spm__lengths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.spm__len {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 18px 14px 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+.spm__len:hover {
+  transform: translateY(-2px);
+}
+.spm__len.is-on {
+  border-color: var(--purple-600);
+  background: var(--purple-50);
+  box-shadow: 0 10px 24px -14px rgb(109 40 217 / 0.6);
+}
+.spm__len b {
+  font-size: 15px;
+}
+.spm__pm {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.spm__pm small {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.spm__save {
+  color: #15803d;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.spm__best {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--amber);
+  color: #1f1300;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Plan card */
+.spm__plan .plan__hero h3 {
+  margin: 4px 0 0;
+  font-size: clamp(22px, 3vw, 28px);
+}
+.spm__body {
+  display: grid;
+  gap: var(--s-4);
+}
+.spm__body h4 {
+  margin: var(--s-3) 0 0;
+}
+.spm__inc,
+.spm__promises {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spm__inc li {
+  display: flex;
+  gap: 10px;
+}
+.spm__inc li span {
+  color: var(--purple-600);
+  font-weight: 800;
+}
+.spm__promises {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--purple-50);
+  font-size: 14.5px;
+}
+.spm__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* What each plan covers */
+.spm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.spm-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--white);
+}
+.spm-card--top {
+  border: 2px solid var(--purple-600);
+  box-shadow: 0 18px 40px -26px rgb(109 40 217 / 0.6);
+}
+.spm-card__icon {
+  font-size: 28px;
+}
+.spm-card h3 {
+  margin: 0;
+}
+.spm-card__goal {
+  margin: 0;
+  color: var(--purple-700);
+  font-weight: 700;
+}
+.spm-card ul {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.spm-card li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 15px;
+}
+.spm-card li svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--purple-600);
+}
