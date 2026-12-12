@@ -14,7 +14,7 @@ const ctx = { waitUntil: () => undefined };
 const post = (fields: Record<string, string>, headers: Record<string, string> = {}) => {
   const form = new FormData();
   for (const [k, v] of Object.entries(fields)) form.set(k, v);
-  return new Request('https://codemindset.in/api/enquiry', {
+  return new Request('https://www.codemindset.in/api/enquiry', {
     method: 'POST',
     body: form,
     headers: { accept: 'application/json', ...headers },
@@ -52,7 +52,7 @@ describe('enquiry Worker', () => {
   it('refuses posts from other sites and non-POST methods', async () => {
     const res = await worker.fetch(post(valid, { origin: 'https://evil.example' }), env, ctx);
     expect(res.status).toBe(403);
-    const get = await worker.fetch(new Request('https://codemindset.in/api/enquiry'), env, ctx);
+    const get = await worker.fetch(new Request('https://www.codemindset.in/api/enquiry'), env, ctx);
     expect(get.status).toBe(405);
   });
 
@@ -67,7 +67,28 @@ describe('enquiry Worker', () => {
   });
 
   it('serves everything else from static assets', async () => {
-    const res = await worker.fetch(new Request('https://codemindset.in/about/'), env, ctx);
+    const res = await worker.fetch(new Request('https://www.codemindset.in/about/'), env, ctx);
     expect(await res.text()).toBe('asset');
+  });
+});
+
+import { canonicalRedirect } from '../../worker/index';
+
+describe('one canonical address', () => {
+  it('sends the bare domain and workers.dev to https://www, keeping the path', () => {
+    for (const u of [
+      'https://codemindset.in/pricing/?x=1',
+      'https://codemindset.codemindset.workers.dev/pricing/?x=1',
+    ]) {
+      const r = canonicalRedirect(new URL(u), 'GET');
+      expect(r?.status).toBe(301);
+      expect(r?.headers.get('location')).toBe('https://www.codemindset.in/pricing/?x=1');
+    }
+  });
+  it('leaves www, localhost, APIs and POSTs alone', () => {
+    expect(canonicalRedirect(new URL('https://www.codemindset.in/'), 'GET')).toBeNull();
+    expect(canonicalRedirect(new URL('http://localhost:8787/'), 'GET')).toBeNull();
+    expect(canonicalRedirect(new URL('https://codemindset.in/api/enquiry'), 'GET')).toBeNull();
+    expect(canonicalRedirect(new URL('https://codemindset.in/contact/'), 'POST')).toBeNull();
   });
 });

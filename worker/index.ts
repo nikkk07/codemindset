@@ -110,6 +110,11 @@ const worker = {
     routeCrmThroughBinding(env);
     const url = new URL(request.url);
 
+    // One address for everyone: the old workers.dev host and the bare domain go to
+    // https://www.codemindset.in with the same path (http → https is forced by Cloudflare).
+    const moved = canonicalRedirect(url, request.method);
+    if (moved) return moved;
+
     // Cookie-free page-view counter: checked here, then counted in the CodeMindset CRM.
     if (url.pathname === '/api/collect') {
       if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
@@ -310,6 +315,15 @@ function crmEnv(env: Env) {
     CRM_TOKEN: env.CRM_TOKEN as string | undefined,
     SYNC_KV: env.ENQUIRY_QUEUE as unknown as SyncKV | undefined,
   };
+}
+
+/** 301 from codemindset.in or *.workers.dev to https://www.codemindset.in, for page requests only. */
+export function canonicalRedirect(url: URL, method: string) {
+  const host = url.hostname;
+  const old = host === 'codemindset.in' || host.endsWith('.workers.dev');
+  if (!old || (method !== 'GET' && method !== 'HEAD') || url.pathname.startsWith('/api/'))
+    return null;
+  return Response.redirect(`https://www.codemindset.in${url.pathname}${url.search}`, 301);
 }
 
 export default worker;
