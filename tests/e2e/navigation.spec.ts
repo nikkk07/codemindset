@@ -122,7 +122,7 @@ test.describe('phone', () => {
   });
 
   test('a sticky action bar offers Call, WhatsApp and Get a quote', async ({ page }) => {
-    await page.goto('/services/ai-chatbots-automation/');
+    await page.goto('/services/custom-software/');
     const bar = page.getByRole('navigation', { name: 'Quick contact' });
     await expect(bar).toBeVisible();
     await expect(bar.getByRole('link', { name: 'Call' })).toHaveAttribute(

@@ -22,7 +22,7 @@ test('Search Growth plan finder: four taps to a real, honest price', async ({ pa
 test('Pricing Hub: one tap to every price, briefs for apps and CRMs', async ({ page }) => {
   await page.goto('/pricing/');
   for (const t of ['Website', 'Mobile app', 'AI chatbot', 'CRM & business software'])
-    await expect(page.locator('.hub__tile', { hasText: t })).toBeVisible();
+    await expect(page.locator('.hub__title').getByText(t, { exact: true })).toBeVisible();
   await page.locator('.hub__tile', { hasText: 'Mobile app' }).click();
   await expect(page).toHaveURL(/\/pricing\/app\/$/);
   const q = page.locator('#quote');
