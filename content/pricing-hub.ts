@@ -148,6 +148,8 @@ export interface QuoteOption {
   label: string;
   icon: string;
   note?: string;
+  /** Official platform logos shown instead of the emoji (files in /brand/platforms/). */
+  logos?: ('android' | 'apple' | 'web')[];
 }
 
 export interface QuoteStep {
@@ -202,10 +204,16 @@ export const QUOTE_FLOWS: Record<QuoteFlow['id'], QuoteFlow> = {
         question: 'Where should it work?',
         sub: 'One codebase covers both phones.',
         options: [
-          { id: 'both', label: 'Android and iPhone', icon: '📱', note: 'Most chosen' },
-          { id: 'android', label: 'Android only', icon: '🤖' },
-          { id: 'iphone', label: 'iPhone only', icon: '🍎' },
-          { id: 'web', label: 'Phones and a web version', icon: '🌐' },
+          {
+            id: 'both',
+            label: 'Android and iPhone',
+            icon: '📱',
+            note: 'Most chosen',
+            logos: ['android', 'apple'],
+          },
+          { id: 'android', label: 'Android only', icon: '📱', logos: ['android'] },
+          { id: 'iphone', label: 'iPhone only', icon: '📱', logos: ['apple'] },
+          { id: 'web', label: 'Phones and a web version', icon: '🌐', logos: ['web'] },
         ],
       },
       {

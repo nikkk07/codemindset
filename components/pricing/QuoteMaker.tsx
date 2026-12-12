@@ -208,8 +208,22 @@ export function QuoteMaker({
                     aria-pressed={chosen.includes(o.id)}
                     onClick={() => pick(o.id)}
                   >
-                    <span className="pm__tile-icon" aria-hidden="true">
-                      {o.icon}
+                    <span
+                      className={`pm__tile-icon${o.logos && o.logos.length > 1 ? ' pm__tile-icon--pair' : ''}`}
+                      aria-hidden="true"
+                    >
+                      {o.logos
+                        ? o.logos.map((l) => (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              key={l}
+                              src={`/brand/platforms/${l}.png`}
+                              alt=""
+                              width={24}
+                              height={24}
+                            />
+                          ))
+                        : o.icon}
                     </span>
                     <span className="pm__tile-label">
                       {o.label}

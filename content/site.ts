@@ -38,7 +38,7 @@ export const site = {
    * <lastmod>). Bump it whenever copy on core, service, industry or glossary pages changes:
    * Google only trusts lastmod that is consistently accurate.
    */
-  contentUpdated: '2026-12-03',
+  contentUpdated: '2026-12-12',
   /** Stated by the owner on 2026-10-20. Update as projects are added. */
   proof: {
     websitesLive: '20+',

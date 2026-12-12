@@ -3261,3 +3261,19 @@
 .price-band__card--solo {
   grid-template-columns: minmax(0, 760px);
 }
+.pm__tile-icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.pm__tile-icon--pair {
+  grid-auto-flow: column;
+  gap: 4px;
+  width: auto;
+  padding: 0 8px;
+}
+.pm__tile-icon--pair img {
+  width: 19px;
+  height: 19px;
+}
