@@ -12,7 +12,7 @@ Legend: ✅ confirmed by owner · 🔎 verified by research · ❓ unverified / 
 | #    | Decision                                                                                                                                                                                                                                                                                                |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ✅1  | Official brand name: **Code Mindset**                                                                                                                                                                                                                                                                   |
-| ✅2  | Website: **https://www.codemindset.in**. Contact email contact@codemindset.in is on the same domain, so the earlier "codmindset" spelling was a typo.                                                                                                                                                   |
+| ✅2  | Website: **https://www.codemindset.in**. Contact email info@codemindset.in is on the same domain, so the earlier "codmindset" spelling was a typo.                                                                                                                                                      |
 | ✅3  | Tagline: **Think in Algorithm**                                                                                                                                                                                                                                                                         |
 | ✅4  | Logo: **redesign from scratch**. The supplied SVGs are **references only**; their colours, typography and geometry are not mandatory. The visual identity is chosen to fit the overall website strategy, as one consistent, professional brand system.                                                  |
 | ✅5  | Code Mindset **owns** Social ScaleX. Both brands stay distinct and the ownership is disclosed transparently.                                                                                                                                                                                            |
@@ -21,7 +21,7 @@ Legend: ✅ confirmed by owner · 🔎 verified by research · ❓ unverified / 
 | ✅7a | **Joint projects:** Social ScaleX owns the marketing strategy and campaign objectives; Code Mindset owns the technical engineering and integrations. Accountability stays clear, with no overlapping offers and no conflicting client communication.                                                    |
 | ✅7b | Ownership is disclosed on **both** websites, with contextual, useful cross-links.                                                                                                                                                                                                                       |
 | ✅8  | Reciprocal links only where they are useful in context. They are not treated as a ranking technique.                                                                                                                                                                                                    |
-| ✅   | Contact person Nikhil Bisht · phone 8077727669 · contact@codemindset.in · LinkedIn /company/codemindset-ai/ · Instagram @codemindset.ai                                                                                                                                                                 |
+| ✅   | Contact person Nikhil Bisht · phone 8077727669 · info@codemindset.in · LinkedIn /company/codemindset-ai/ · Instagram @codemindset.ai                                                                                                                                                                    |
 
 ### 1a. Handoff table (✅ follows the confirmed split)
 
@@ -109,7 +109,7 @@ No service is published because a competitor lists it. A public page requires Re
 ## 4. Architecture (unchanged from v1 unless noted)
 
 - Next.js App Router, TypeScript strict, static generation. Tailwind with CSS-variable design tokens. next/font (self-hosted). Typed content files plus MDX; no CMS at launch.
-- Contact form: shared Zod schema → server route → honeypot + time-trap + Vercel bot/rate protection → email to contact@codemindset.in via a transactional provider (needs DNS verification). No lead database at launch.
+- Contact form: shared Zod schema → server route → honeypot + time-trap + Vercel bot/rate protection → email to info@codemindset.in via a transactional provider (needs DNS verification). No lead database at launch.
 - SEO: Metadata API, one SITE_URL = https://www.codemindset.in, sitemap/robots, JSON-LD (Organization, WebSite, BreadcrumbList, Service where it matches visible text; FAQs as plain HTML; see technical-spec.md §5). OAI-SearchBot allowed; GPTBot ❓.
 - Organization schema: name "Code Mindset". `sameAs` = LinkedIn and Instagram only (never SSX). Social ScaleX is linked in page content and could be modelled as `subOrganization` (💡; it reflects ownership accurately).
 - Analytics: Vercel Web Analytics (cookieless), Search Console, Bing Webmaster Tools.
@@ -132,7 +132,7 @@ Slugs are provisional and get finalised after the search-intent mapping.
 ### 🟠 Blocks launch only (can be answered during the build)
 
 - L1. Legal entity: registered name and type; public address or "Delhi NCR"; GSTIN display; grievance contact for privacy.
-- L2. Domain and email: registrar, who controls DNS, provider hosting contact@codemindset.in, and whether it works today.
+- L2. Domain and email: registrar, who controls DNS, provider hosting info@codemindset.in, and whether it works today.
 - L3. Vercel: new project in the existing team? Is the team on Pro?
 - L4. Assessment free or paid · WhatsApp on 8077727669 shown? · budget ranges in ₹ or none.
 - L5. GPTBot (AI training): allow or block?

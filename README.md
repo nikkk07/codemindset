@@ -78,13 +78,13 @@ Add an entry to `articles` in `content/knowledge.ts` (title, description, catego
 
 ## Environment
 
-| Variable        | Where            | Purpose                                                                              |
-| --------------- | ---------------- | ------------------------------------------------------------------------------------ |
-| `SITE_ENV`      | optional         | `production` / `preview` / `development`. Only `production` is indexable.            |
-| `EMAIL_API_KEY` | server           | Transactional email API key (Resend)                                                 |
-| `EMAIL_API_URL` | server, optional | Overrides the email API endpoint (used by tests)                                     |
-| `ENQUIRY_TO`    | server           | Address that receives enquiries: `contact@codemindset.in`                            |
-| `ENQUIRY_FROM`  | server           | A verified sender on the domain, e.g. `CodeMindset website <website@codemindset.in>` |
+| Variable        | Where            | Purpose                                                                           |
+| --------------- | ---------------- | --------------------------------------------------------------------------------- |
+| `SITE_ENV`      | optional         | `production` / `preview` / `development`. Only `production` is indexable.         |
+| `EMAIL_API_KEY` | server           | Transactional email API key (Resend)                                              |
+| `EMAIL_API_URL` | server, optional | Overrides the email API endpoint (used by tests)                                  |
+| `ENQUIRY_TO`    | server           | Address that receives enquiries: `info@codemindset.in`                            |
+| `ENQUIRY_FROM`  | server           | A verified sender on the domain, e.g. `CodeMindset website <info@codemindset.in>` |
 
 Forms show success **only** when the email provider accepts the message; otherwise they keep the answers and offer Call, WhatsApp and email.
 

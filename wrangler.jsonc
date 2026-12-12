@@ -24,8 +24,8 @@
   },
   "vars": {
     "SITE_ENV": "production",
-    "ENQUIRY_TO": "contact@codemindset.in",
-    "ENQUIRY_FROM": "CodeMindset website <website@codemindset.in>",
+    "ENQUIRY_TO": "info@codemindset.in",
+    "ENQUIRY_FROM": "CodeMindset website <info@codemindset.in>",
     // CRM (Supabase) address and publishable key: public values, safe here.
     "CRM_SUPABASE_URL": "https://kacexezczxuxdwmmoypg.supabase.co",
     "CRM_SUPABASE_KEY": "sb_publishable_0mAJr_vAC70phfBafD_YoQ_86d8yZLO",

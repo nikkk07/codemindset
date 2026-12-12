@@ -26,7 +26,7 @@ export const site = {
   },
   /** Confirmed 2026-10-16: the number is on WhatsApp. */
   whatsapp: { number: '918077727669' },
-  email: 'contact@codemindset.in',
+  email: 'info@codemindset.in',
   /** Used in structured data only; not displayed (owner decision 2026-10-16). */
   enquiryLanguages: ['English', 'Hindi'] as const,
   social: {

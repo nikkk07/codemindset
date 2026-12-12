@@ -5,8 +5,8 @@ import { checkSpam, ELAPSED_FIELD, HONEYPOT_FIELD } from '@/lib/enquiry/spam';
 const cfg = {
   apiKey: 'k',
   apiUrl: 'https://mail.test/emails',
-  to: 'contact@codemindset.in',
-  from: 'site@codemindset.in',
+  to: 'info@codemindset.in',
+  from: 'info@codemindset.in',
 };
 const payload = { subject: 's', text: 't', html: 'h', replyTo: 'a@b.co' };
 

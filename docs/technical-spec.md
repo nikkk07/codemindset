@@ -69,7 +69,7 @@ interface Service {
 - **Fields:** name* · email* · phone (required only if "call me back" is ticked) · company · website · service* (taken from Ready/Partner services + "Not sure") · problem/objective* (guidance text, 20–2,000 characters) · budget range (optional; ₹ ranges only if the owner confirms) · timeframe (optional) · privacy acknowledgement* (unticked by default, links to /privacy/). There is no marketing-consent box unless marketing emails are actually sent.
 - **Validation:** shared Zod schema; inline errors linked to fields with `aria-describedby`; an error summary that receives focus on submit; server re-validation.
 - **Anti-spam:** honeypot field + minimum time-to-submit + Vercel firewall rate limit and bot protection on the route. No CAPTCHA unless spam appears.
-- **Delivery:** server sends to `ENQUIRY_TO` (contact@codemindset.in) with reply-to set to the sender. Success shows **only** when the provider confirms acceptance. On failure: a truthful error plus the direct email and phone.
+- **Delivery:** server sends to `ENQUIRY_TO` (info@codemindset.in) with reply-to set to the sender. Success shows **only** when the provider confirms acceptance. On failure: a truthful error plus the direct email and phone.
 - **States:** idle / submitting (button disabled, `aria-busy`) / success (focus moves to the confirmation, explaining what happens next) / error.
 - **Data:** no database; enquiry content is not logged in plain text; the minimum fields are collected.
 - **Environment variables:** `SITE_URL`, `ENQUIRY_TO`, `ENQUIRY_FROM`, `EMAIL_PROVIDER_API_KEY` (server only). Documented in `.env.example`; no secrets in client code.
