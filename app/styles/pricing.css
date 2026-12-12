@@ -3277,3 +3277,41 @@
   width: 19px;
   height: 19px;
 }
+.hub__icon img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.hub__icon--pair {
+  grid-auto-flow: column;
+  gap: 3px;
+}
+.hub__icon--pair img {
+  width: 21px;
+  height: 21px;
+}
+.ptabs__icon {
+  display: inline-flex;
+  gap: 2px;
+}
+.ptabs__icon img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.ptabs a.is-on .ptabs__icon img[src$='apple.png'],
+.ptabs a.is-on .ptabs__icon img[src$='web.png'] {
+  filter: invert(1);
+}
+@media (max-width: 520px) {
+  .hub__icon img {
+    width: 24px;
+    height: 24px;
+  }
+  .hub__icon--pair img {
+    width: 17px;
+    height: 17px;
+  }
+}

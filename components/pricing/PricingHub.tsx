@@ -32,8 +32,16 @@ export function PricingHub() {
           const inner = (
             <>
               {i.badge ? <span className="hub__badge">⭐ {i.badge}</span> : null}
-              <span className="hub__icon" aria-hidden="true">
-                {i.icon}
+              <span
+                className={`hub__icon${i.logos && i.logos.length > 1 ? ' hub__icon--pair' : ''}`}
+                aria-hidden="true"
+              >
+                {i.logos
+                  ? i.logos.map((src) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={src} src={src} alt="" width={28} height={28} />
+                    ))
+                  : i.icon}
               </span>
               <span className="hub__title">{i.title}</span>
               <span className="hub__line">{i.line}</span>

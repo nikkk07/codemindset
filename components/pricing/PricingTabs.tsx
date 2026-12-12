@@ -18,7 +18,15 @@ export function PricingTabs({ current }: { current: IntentId }) {
                 aria-current={i.id === current ? 'page' : undefined}
                 className={i.id === current ? 'is-on' : undefined}
               >
-                <span aria-hidden="true">{i.icon}</span> {i.tab}
+                <span className="ptabs__icon" aria-hidden="true">
+                  {i.logos
+                    ? i.logos.map((src) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={src} src={src} alt="" width={18} height={18} />
+                      ))
+                    : i.icon}
+                </span>{' '}
+                {i.tab}
               </Link>
             </li>
           ))}

@@ -13,6 +13,8 @@ export interface Intent {
   line: string;
   tab: string;
   cta: string;
+  /** Real logo images shown instead of the emoji. */
+  logos?: string[];
   /** Missing for "Not sure", which opens Lumi. */
   href?: string;
   badge?: string;
@@ -21,6 +23,7 @@ export interface Intent {
 export const INTENTS: Intent[] = [
   {
     id: 'website',
+    logos: ['/brand/platforms/web.png'],
     icon: '🌐',
     title: 'Website',
     line: 'Business site, online store or landing page',
@@ -40,6 +43,7 @@ export const INTENTS: Intent[] = [
   },
   {
     id: 'chatbot',
+    logos: ['/brand/platforms/chatbot.png'],
     icon: '🤖',
     title: 'AI chatbot',
     line: 'An AI assistant for your website or app',
@@ -49,6 +53,7 @@ export const INTENTS: Intent[] = [
   },
   {
     id: 'app',
+    logos: ['/brand/platforms/android.png', '/brand/platforms/apple.png'],
     icon: '📱',
     title: 'Mobile app',
     line: 'Android and iOS apps',
@@ -58,6 +63,7 @@ export const INTENTS: Intent[] = [
   },
   {
     id: 'crm',
+    logos: ['/brand/platforms/crm.png'],
     icon: '📊',
     title: 'CRM & business software',
     line: 'Leads, customers, orders and teams',
@@ -67,6 +73,7 @@ export const INTENTS: Intent[] = [
   },
   {
     id: 'unsure',
+    logos: ['/brand/codemindset-mark.webp'],
     icon: '✨',
     title: 'Not sure yet?',
     line: 'Lumi asks two questions and points you to the right one',
