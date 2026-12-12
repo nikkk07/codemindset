@@ -9,18 +9,10 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    // Only these paths run the Worker; every page and file is served as a free static asset.
-    // The dynamic sections also run it, so their Next.js prefetch files ("$" in the name) load
-    // without a redirect loop (see worker). Pages there are still served straight from assets.
-    "run_worker_first": [
-      "/api/*",
-      "/indexnow-key.txt",
-      "/services/*",
-      "/knowledge/*",
-      "/india/*",
-      "/industries/*",
-      "/for/*",
-    ],
+    // Pages run the Worker first (one cheap call per page view) so the old workers.dev address
+    // can 301 to https://www.codemindset.in; scripts, styles and images skip it and stay free.
+    // The Worker then serves pages straight from assets (see worker).
+    "run_worker_first": ["/*", "!/_next/*", "!/brand/*", "!/og/*", "!/work/*", "!/_lumi/*"],
   },
   "vars": {
     "SITE_ENV": "production",

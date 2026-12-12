@@ -115,6 +115,12 @@ const worker = {
     const moved = canonicalRedirect(url, request.method);
     if (moved) return moved;
 
+    // Google Search Console ownership file: must stay at this exact address, with no redirect.
+    if (url.pathname === '/googlea0e06ef1f839a452.html')
+      return new Response('google-site-verification: googlea0e06ef1f839a452.html', {
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      });
+
     // Cookie-free page-view counter: checked here, then counted in the CodeMindset CRM.
     if (url.pathname === '/api/collect') {
       if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
