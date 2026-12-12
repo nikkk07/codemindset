@@ -14,6 +14,9 @@ export type CorePageKey =
   | 'process'
   | 'pricing'
   | 'searchPricing'
+  | 'chatbotPricing'
+  | 'appPricing'
+  | 'crmPricing'
   | 'careers'
   | 'contact'
   | 'privacy'
@@ -107,9 +110,30 @@ export const corePages: Record<CorePageKey, CorePage> = {
   },
   searchPricing: {
     path: '/pricing/seo-aeo-geo/',
-    title: 'SEO, AEO & GEO Packages in India — Monthly Plans',
+    title: 'SEO Packages in India — SEO, AEO & GEO Monthly Plans',
     description:
-      'SEO, AEO and GEO plans for Indian businesses: get found on Google and recommended by ChatGPT, Gemini and Perplexity. Free visibility check, monthly reports.',
+      'SEO packages with AEO and GEO in every plan: get found on Google and recommended by ChatGPT, Gemini and Perplexity. Free check or a ₹1,499 Expert Audit.',
+    review: 'approved',
+  },
+  chatbotPricing: {
+    path: '/pricing/ai-chatbot/',
+    title: 'AI Chatbot for Website Price in India — ₹10,000',
+    description:
+      'An agentic AI chatbot for your website or app for ₹10,000. Answers 24×7 in English, Hindi and Hinglish, collects enquiries and books calls. Free with our websites.',
+    review: 'approved',
+  },
+  appPricing: {
+    path: '/pricing/app/',
+    title: 'App Development Cost Calculator India — Get a Fixed Quote',
+    description:
+      'Plan your Android and iPhone app in four taps: type, platforms, features and timeline. Send your brief on WhatsApp and get a fixed written quote. Code in your name.',
+    review: 'approved',
+  },
+  crmPricing: {
+    path: '/pricing/crm/',
+    title: 'Custom CRM Development Cost in India — Get a Fixed Quote',
+    description:
+      'Plan a custom CRM or business software in four taps: what it manages, team size, connections and timeline. Get a fixed written quote on WhatsApp.',
     review: 'approved',
   },
   careers: {

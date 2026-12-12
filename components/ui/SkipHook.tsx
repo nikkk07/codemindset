@@ -11,6 +11,7 @@ export function SkipHook({
   title,
   text,
   cta,
+  href,
   service,
   whatsapp,
   where,
@@ -18,6 +19,8 @@ export function SkipHook({
   title: string;
   text: string;
   cta: string;
+  /** Where the main button goes (default: the quote form). */
+  href?: string;
   service?: string;
   whatsapp?: string;
   where: string;
@@ -30,7 +33,7 @@ export function SkipHook({
         <p className="hook__text">{text}</p>
       </div>
       <div className="hook__actions">
-        <Link href={quoteHref(service)} className="btn btn--white btn--lg">
+        <Link href={href ?? quoteHref(service)} className="btn btn--white btn--lg">
           {cta} <ArrowIcon />
         </Link>
         <ContactLink

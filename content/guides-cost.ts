@@ -12,7 +12,8 @@ export const costGuide: LongGuide = {
   seoTitle: 'Website Development Cost in India 2026: Real Prices & Breakdown',
   description:
     'What a website costs in India in 2026: market price ranges by type, the yearly running costs, hidden extras, a three-year total and how to get a fixed quote.',
-  updated: '2026-12-10',
+  updated: '2026-12-12',
+  published: '2026-12-12',
   readMinutes: 10,
   service: 'website-development',
   whatsapp: 'Hi CodeMindset, I read your website cost guide and want a quote.',
@@ -140,8 +141,9 @@ export const costGuide: LongGuide = {
         {
           type: 'hook',
           title: 'See the year-two price before you pay',
-          text: 'Every CodeMindset package shows the yearly price from year two, and it stays the same at every renewal.',
-          cta: 'Ask for a full-cost quote',
+          text: 'CodeMindset’s Website Cost Calculator shows your exact price and what you pay from year two before you start: for custom-built sites, only the domain renewal at the registrar’s price.',
+          cta: 'See my price in 60 seconds',
+          href: '/pricing/#price-maker',
         },
       ],
     },
@@ -151,21 +153,26 @@ export const costGuide: LongGuide = {
       blocks: [
         {
           type: 'p',
-          text: 'Add the build price to two years of renewals and any paid support. This example uses CodeMindset’s published prices, so you can repeat the sum with any other quote.',
+          text: 'Add the build price to two years of renewals and any paid support. Here is how it adds up for a custom-built CodeMindset website, so you can repeat the sum with any other quote.',
         },
         {
           type: 'table',
-          caption: 'Three-year cost of a 10-page business website at CodeMindset (excluding GST)',
+          caption:
+            'Three-year cost of a 10-page custom-built business website at CodeMindset (final prices, no GST added)',
           columns: ['Year', 'What you pay', 'Amount'],
           rows: [
             [
               'Year 1',
-              'Business Website, with domain, hosting, SSL, support and changes included',
-              '₹19,999',
+              'The build, with first-year domain, hosting, SSL and 1 year of support and changes',
+              'Your price (60-second calculator)',
             ],
-            ['Year 2', 'Business Care: domain, hosting, SSL, backups, security, fixes', '₹5,999'],
-            ['Year 3', 'Business Care, same price', '₹5,999'],
-            ['Total', 'Three years', '₹31,997'],
+            [
+              'Year 2',
+              '.in domain renewal at the registrar’s price (₹625 at Domain India); hosting and maintenance ₹0',
+              '₹625',
+            ],
+            ['Year 3', 'The same domain renewal', '₹625'],
+            ['Total', 'Three years', 'Your price + ₹1,250'],
           ],
         },
         {
@@ -202,8 +209,9 @@ export const costGuide: LongGuide = {
         {
           type: 'hook',
           title: 'Want your own number?',
-          text: 'Use our cost calculator for an instant estimate, then get it confirmed as a fixed written quote.',
-          cta: 'Get a written quote',
+          text: 'Our Website Cost Calculator shows your exact price in 60 seconds, with the free extras you unlock. No phone number needed.',
+          cta: 'See my price',
+          href: '/pricing/#price-maker',
         },
       ],
     },
@@ -222,7 +230,7 @@ export const costGuide: LongGuide = {
     {
       question: 'How much does website maintenance cost per year?',
       answer:
-        'It varies by provider and what is covered. At CodeMindset, yearly plans including the domain renewal, hosting and SSL are ₹2,999, ₹5,999 or ₹11,999 plus GST, and the price stays the same every year.',
+        'It varies by provider and what is covered. At CodeMindset, a custom-built website has no hosting or maintenance fee from year two: you pay only the domain renewal at the registrar’s price. Optional care plans cost ₹4,999 or ₹9,999 a year, with no GST added.',
     },
   ],
   sources: [
@@ -248,7 +256,7 @@ export const costGuide: LongGuide = {
     },
   ],
   related: ['website-development', 'seo-services'],
-  review: 'draft',
+  review: 'approved',
 };
 
 export const hiddenChargesGuide: LongGuide = {

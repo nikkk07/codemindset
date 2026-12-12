@@ -82,6 +82,7 @@ function Block({ b, g, i }: { b: GuideBlock; g: LongGuide; i: number }) {
           title={b.title}
           text={b.text}
           cta={b.cta}
+          href={b.href}
           service={g.service}
           whatsapp={g.whatsapp}
           where={`guide-${g.slug}-${i}`}

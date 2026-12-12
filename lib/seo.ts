@@ -225,3 +225,37 @@ export function serializeJsonLd(data: object): string {
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
 }
+
+/** A priced service: a Service with an OfferCatalog of the prices shown on the page (INR, no GST). */
+export function pricedServiceJsonLd(input: {
+  name: string;
+  description: string;
+  path: string;
+  serviceType: string;
+  offers: { name: string; price: number; from?: boolean }[];
+}) {
+  const url = absoluteUrl(input.path);
+  return {
+    ...serviceJsonLd(input),
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: input.name,
+      itemListElement: input.offers.map((o) => ({
+        '@type': 'Offer',
+        name: o.name,
+        url,
+        priceCurrency: 'INR',
+        ...(o.from
+          ? {
+              priceSpecification: {
+                '@type': 'PriceSpecification',
+                minPrice: o.price,
+                priceCurrency: 'INR',
+              },
+            }
+          : { price: o.price }),
+        seller: { '@id': ORG_ID },
+      })),
+    },
+  };
+}

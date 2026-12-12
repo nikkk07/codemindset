@@ -1,72 +1,161 @@
 /**
- * SEO, AEO & GEO plans: the owner's prices, per month unless a plan sets a total. Every saving
+ * Search Growth plans (owner-approved 2026-12-12): SEO, AEO and GEO together in every plan, four
+ * sizes. Prices are per month; longer plans cost 10%, 20% or 30% less each month. Every saving
  * shown is real: the same plan's 1-month price times the months, minus what they pay.
  */
 
-export type SearchPlanId = 'seo' | 'ai' | 'complete';
+export type SearchPlanId = 'starter' | 'growth' | 'pro' | 'authority';
 export type Months = 1 | 3 | 6 | 12;
 
 export interface SearchPlan {
   id: SearchPlanId;
   name: string;
-  goal: string;
+  /** Who it is for, in one line. */
+  fit: string;
   icon: string;
-  short: string;
-  /** What they pay in total for each length. */
-  totals: Record<Months, number>;
+  /** Monthly price for each length. */
+  monthly: Record<Months, number>;
+  /** What they get every month, with generous, concrete numbers. */
   includes: string[];
+  popular?: boolean;
 }
 
 export const MONTHS: Months[] = [1, 3, 6, 12];
+export const PLAN_ORDER: SearchPlanId[] = ['starter', 'growth', 'pro', 'authority'];
 
 export const searchPlans: Record<SearchPlanId, SearchPlan> = {
-  seo: {
-    id: 'seo',
-    name: 'SEO',
-    goal: 'Get found on Google',
-    icon: '🔎',
-    short: 'Google Search and Google Maps',
-    totals: { 1: 14_999, 3: 13_999 * 3, 6: 12_999 * 6, 12: 10_499 * 12 },
+  starter: {
+    id: 'starter',
+    name: 'Starter',
+    fit: 'One city, a few key services',
+    icon: '🌱',
+    monthly: { 1: 4_999, 3: 4_499, 6: 3_999, 12: 3_499 },
     includes: [
+      '15 search phrases tracked on Google',
+      '5 pages improved to rank',
+      '2 new articles written for you',
       'Technical health check and fixes',
-      'Keyword and competitor plan for your market',
-      'Your key pages written to rank',
-      'Google Business Profile and local listings',
+      'FAQ answers and structured data for Google and AI',
+      'Your business listed on 10 trusted directories',
+      '20 AI questions checked on ChatGPT, Gemini and Perplexity',
       'Monthly report shows real results',
     ],
   },
-  ai: {
-    id: 'ai',
-    name: 'AEO + GEO',
-    goal: 'Get recommended by AI',
-    icon: '✨',
-    short: 'ChatGPT, Gemini, Perplexity and Google AI',
-    totals: { 1: 19_999, 3: 18_499 * 3, 6: 16_999 * 6, 12: 14_999 * 12 },
-    includes: [
-      'Clear answers to the questions your customers ask',
-      'FAQ and structured data that AI tools read',
-      'Your business facts made clear and consistent',
-      'Mentions on reviews, directories, YouTube and Reddit',
-      'AI visibility tracking on ChatGPT, Gemini, Perplexity and Google AI',
-      'Monthly report shows real results',
-    ],
-  },
-  complete: {
-    id: 'complete',
-    name: 'Complete: SEO + AEO + GEO',
-    goal: 'Both, Google and AI',
+  growth: {
+    id: 'growth',
+    name: 'Growth',
+    fit: 'Several cities or a busy market',
     icon: '🚀',
-    short: 'Everywhere your customers search',
-    totals: { 1: 29_999, 3: 85_499, 6: 1_61_999, 12: 2_99_999 },
+    popular: true,
+    monthly: { 1: 9_999, 3: 8_999, 6: 7_999, 12: 6_999 },
     includes: [
-      'Everything in SEO',
-      'Everything in AEO + GEO',
-      'Hindi and Hinglish answer pages',
+      '40 search phrases tracked on Google',
+      '15 pages improved to rank',
+      '4 new articles written for you',
+      'Technical fixes, speed and Core Web Vitals',
+      'Answer pages built for AI assistants',
+      'Your business on 25 directories and review sites',
+      '50 AI questions checked every month',
+      '3 competitors watched',
+      'Hindi or Hinglish answer page each month',
+      'Monthly report and a call',
+    ],
+  },
+  pro: {
+    id: 'pro',
+    name: 'Pro',
+    fit: 'All-India reach, many services or products',
+    icon: '⚡',
+    monthly: { 1: 19_999, 3: 17_999, 6: 15_999, 12: 13_999 },
+    includes: [
+      '100 search phrases tracked on Google',
+      '40 pages improved to rank',
+      '8 new articles written for you',
+      'Full technical SEO and speed work',
+      'Topic hubs that make you the go-to answer',
+      'Mentions on 50 directories, review and industry sites',
+      '100 AI questions checked every month',
+      '5 competitors watched',
       'Lead report: which enquiries came from Google and AI',
-      'One team and one monthly report for everything',
+      'A dedicated manager and a call every two weeks',
+    ],
+  },
+  authority: {
+    id: 'authority',
+    name: 'Authority',
+    fit: 'Lead your industry, in India and abroad',
+    icon: '👑',
+    monthly: { 1: 39_999, 3: 35_999, 6: 31_999, 12: 27_999 },
+    includes: [
+      '250 search phrases tracked on Google',
+      'Every page improved to rank',
+      '16 new articles written for you',
+      'Full technical SEO, speed and international SEO',
+      'Expert articles and digital PR that earn real links',
+      'Mentions on 100 sites in your industry',
+      '250 AI questions checked every month',
+      '10 competitors watched',
+      'Lead report and conversion improvements',
+      'A dedicated manager and a weekly update',
     ],
   },
 };
+
+/** The Expert Audit: a person reviews the site; the fee is adjusted against the first month. */
+export const EXPERT_AUDIT = {
+  price: 1_499,
+  includes: [
+    'A senior specialist reviews your website by hand',
+    'Where you stand on Google, ChatGPT, Gemini and Perplexity',
+    'A screen-recorded video walkthrough of what to fix',
+    'Your 30-day action plan, in order of impact',
+  ],
+};
+
+/** One-time services: fixed starting prices, quoted exactly before work starts. */
+export const ONE_TIME = [
+  { name: 'Keyword and competitor plan', price: 2_999, from: false, icon: '🧭' },
+  { name: 'One page written to rank', price: 799, from: false, icon: '📄' },
+  { name: 'SEO article, researched and written', price: 1_499, from: true, icon: '✍️' },
+  { name: 'Technical SEO fix pack', price: 4_999, from: true, icon: '🛠️' },
+  { name: 'Speed boost (Core Web Vitals)', price: 2_999, from: true, icon: '⚡' },
+  { name: 'AEO setup: FAQs and structured data', price: 4_999, from: true, icon: '💬' },
+  { name: 'GEO foundation: be understood by AI', price: 6_999, from: true, icon: '✨' },
+  { name: 'Website move without losing rankings', price: 9_999, from: true, icon: '🔁' },
+  { name: 'Google penalty recovery', price: 7_999, from: true, icon: '🩹' },
+  { name: 'Get my website back from my old developer', price: 1_999, from: false, icon: '🔑' },
+] as const;
+
+export const REACH = [
+  { id: 'city', label: 'My city', note: 'Customers near me', icon: '📍', plan: 'starter' },
+  {
+    id: 'cities',
+    label: 'A few cities',
+    note: 'Or a busy local market',
+    icon: '🏙️',
+    plan: 'growth',
+  },
+  {
+    id: 'india',
+    label: 'All of India',
+    note: 'Customers anywhere in India',
+    icon: '🇮🇳',
+    plan: 'pro',
+  },
+  {
+    id: 'world',
+    label: 'India and abroad',
+    note: 'Lead my industry',
+    icon: '🌍',
+    plan: 'authority',
+  },
+] as const satisfies readonly {
+  id: string;
+  label: string;
+  note: string;
+  icon: string;
+  plan: SearchPlanId;
+}[];
 
 export const BUSINESS_TYPES = [
   { id: 'clinic', label: 'Clinic or health', icon: '🩺' },
@@ -83,13 +172,15 @@ export const monthsLabel = (m: Months) =>
 /** Price, monthly equivalent and the real saving against paying the 1-month price each month. */
 export function quote(plan: SearchPlanId, months: Months) {
   const p = searchPlans[plan];
-  const total = p.totals[months];
-  const full = p.totals[1] * months;
+  const perMonth = p.monthly[months];
+  const total = perMonth * months;
+  const full = p.monthly[1] * months;
   return {
     total,
-    perMonth: Math.round(total / months),
+    perMonth,
     full,
     saving: full - total,
+    percent: Math.round(((full - total) / full) * 100),
   };
 }
 
@@ -98,8 +189,8 @@ export function quote(plan: SearchPlanId, months: Months) {
  * matches them (a 3-month plan stopped after 1 month is billed as the 1-month plan).
  */
 export function refundOnExit(plan: SearchPlanId, months: Months, used: number) {
-  if (used <= 0) return searchPlans[plan].totals[months];
+  const total = quote(plan, months).total;
+  if (used <= 0) return total;
   const usedLen = [...MONTHS].reverse().find((m) => m <= used) ?? 1;
-  const rate = searchPlans[plan].totals[usedLen] / usedLen;
-  return Math.max(0, Math.round(searchPlans[plan].totals[months] - rate * used));
+  return Math.max(0, total - searchPlans[plan].monthly[usedLen] * used);
 }

@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { DomainSearch } from '@/components/pricing/DomainSearch';
 import { Info, PriceMaker } from '@/components/pricing/PriceMaker';
+import { PricingHub } from '@/components/pricing/PricingHub';
+import { PricingTabs } from '@/components/pricing/PricingTabs';
+import { JsonLd } from '@/components/ui/JsonLd';
 import { SpeedProof } from '@/components/pricing/SpeedProof';
 import { CTABand, FAQSection, SectionHead } from '@/components/ui/Blocks';
 import { ContactLink } from '@/components/ui/ContactLink';
@@ -11,7 +14,7 @@ import { carePlans, included, inr, pricingFaqs } from '@/content/pricing';
 import { projects } from '@/content/work';
 import { whatsappHref } from '@/lib/contact';
 import { isProduction } from '@/lib/env';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, graph, serviceJsonLd } from '@/lib/seo';
 
 const page = corePages.pricing;
 export const metadata = buildMetadata(page);
@@ -43,24 +46,49 @@ export default function PricingPage() {
   const caseStudies = projects.filter((p) => p.review === 'approved').length;
   return (
     <>
+      <JsonLd
+        data={graph(
+          serviceJsonLd({
+            name: 'Website development',
+            serviceType: 'Website development',
+            description: page.description,
+            path: page.path,
+          }),
+        )}
+      />
       <PageHero
-        crumbs={[{ name: 'Website Price Calculator', path: page.path }]}
-        eyebrow="Website Price Calculator"
-        title="Your website,"
-        accent="built to lead your market."
-        lead="We study your brand, your customers and your market, then design a website made to lead it. Answer six quick questions to see your exact price. No phone number needed."
+        crumbs={[{ name: 'Pricing', path: page.path }]}
+        eyebrow="Pricing · Website Cost Calculator"
+        title="Your price,"
+        accent="in 60 seconds."
+        lead="What are you looking for? Pick one. No phone number, no waiting."
       >
-        <ul className="chips" aria-label="Included in every website">
-          {included.map((c) => (
-            <li key={c.label}>
-              <CheckIcon /> {c.label} <Info text={c.info} />
-            </li>
-          ))}
-        </ul>
+        <PricingHub />
       </PageHero>
 
-      <section className="section section--tight pm-section" aria-label="Price Maker">
+      <PricingTabs current="website" />
+
+      <section
+        className="section section--tight pm-section"
+        id="website-cost-calculator"
+        aria-labelledby="pm-h"
+      >
         <div className="container">
+          <div className="pm-head">
+            <span className="pill">Website Cost Calculator</span>
+            <h2 id="pm-h">Your website, built to lead your market.</h2>
+            <p className="lead">
+              We study your brand, your customers and your market, then design a website made to
+              lead it. Answer a few quick questions to see your exact price.
+            </p>
+            <ul className="chips" aria-label="Included in every website">
+              {included.map((c) => (
+                <li key={c.label}>
+                  <CheckIcon /> {c.label} <Info text={c.info} />
+                </li>
+              ))}
+            </ul>
+          </div>
           <PriceMaker track={isProduction()} />
         </div>
       </section>

@@ -144,11 +144,23 @@ export function buildKnowledge(env?: NodeJS.ProcessEnv): Knowledge {
     corePages.contact.path,
     'To start: use the quote form (two short steps, only name and phone required), call us, WhatsApp us or email us. You can also pick a preferred time for a call and we confirm it on WhatsApp.',
   );
-  for (const key of ['about', 'work', 'services', 'privacy', 'terms', 'knowledge'] as const)
+  for (const key of [
+    'about',
+    'work',
+    'services',
+    'privacy',
+    'terms',
+    'knowledge',
+    'pricing',
+    'searchPricing',
+    'chatbotPricing',
+    'appPricing',
+    'crmPricing',
+  ] as const)
     pages.set(corePages[key].path, corePages[key].title);
 
   const core = clean(
-    `${site.name} (${site.tagline}) is an ${site.descriptor} that builds websites, mobile apps, AI chatbots, CRM and WhatsApp automation, SEO/AEO/GEO and custom software for businesses across India. ${site.proof.websitesLive} websites live. Every project gets a fixed written quote before work starts, full ownership of code, domain and accounts, working previews during the build, testing on real phones, and support after launch. Prices are never shown on the site: every quote is written for the project after a short conversation. Contact: Call us, WhatsApp us or Email us buttons, the quote form, or "Schedule a call".`,
+    `${site.name} (${site.tagline}) is an ${site.descriptor} that builds websites, mobile apps, AI chatbots, CRM and WhatsApp automation, SEO/AEO/GEO and custom software for businesses across India. ${site.proof.websitesLive} websites live. Every project gets a fixed written quote before work starts, full ownership of code, domain and accounts, working previews during the build, testing on real phones, and support after launch. Prices are never quoted in chat: websites, SEO plans and AI chatbots show their price on the pricing pages, and apps, CRMs and other software get a fixed written quote after a short brief. Contact: Call us, WhatsApp us or Email us buttons, the quote form, or "Schedule a call".`,
   );
 
   return {

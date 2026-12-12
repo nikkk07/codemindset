@@ -127,4 +127,23 @@ export const claims: Claim[] = [
       'Owner statements in chat 2026-12-10/11; owner instructed “make it Live” on 2026-12-11.',
     status: 'approved',
   },
+  {
+    id: 'search-growth-prices',
+    claim:
+      'Search Growth (SEO + AEO + GEO) plans: Starter ₹4,999, Growth ₹9,999, Pro ₹19,999, Authority ₹39,999 a month, 10/20/30% less a month on 3/6/12 months; Expert Audit ₹1,499 adjusted against the first month; one-time fixes at the listed starting prices; early-exit refund rule.',
+    where: 'Pricing (SEO packages), plan finder, FAQ, structured data, llms.txt',
+    type: 'practice',
+    evidence:
+      'Owner approved the 4-tier plan and ₹1,499 audit in chat 2026-12-12, and the one-time services; said “Yes” to build and publish on 2026-12-12.',
+    status: 'approved',
+  },
+  {
+    id: 'chatbot-price',
+    claim:
+      'Agentic AI chatbot for a website or app: ₹10,000, free with any CodeMindset website. Apps, CRMs and other software are quoted in writing (no published prices).',
+    where: 'Pricing Hub, AI chatbot pricing page, structured data, llms.txt',
+    type: 'practice',
+    evidence: 'Owner statement in chat 2026-12-12 (₹10,000; no prices for apps or CRMs).',
+    status: 'approved',
+  },
 ];

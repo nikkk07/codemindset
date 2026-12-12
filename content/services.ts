@@ -800,7 +800,7 @@ const ai: ServiceHub = {
   cta: 'Automate my work',
   whatsapp: 'Hi CodeMindset, I want to automate replies or work in my business.',
   seo: {
-    title: 'WhatsApp Chatbot & AI Chatbot Development in India',
+    title: 'AI Automation Agency in India — AI Chatbots & WhatsApp Bots',
     description:
       'AI chatbots for WhatsApp and websites that answer customers 24×7, capture leads and hand over to your team, on the official WhatsApp API.',
   },

@@ -1,24 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { MONTHS, quote, refundOnExit, searchPlans } from '@/content/search-plans';
+import {
+  EXPERT_AUDIT,
+  MONTHS,
+  PLAN_ORDER,
+  quote,
+  REACH,
+  refundOnExit,
+  searchPlans,
+} from '@/content/search-plans';
 
-describe('SEO, AEO & GEO plans', () => {
-  it('carries the agreed prices', () => {
-    expect(quote('seo', 1).total).toBe(14_999);
-    expect(quote('seo', 3).perMonth).toBe(13_999);
-    expect(quote('seo', 6).perMonth).toBe(12_999);
-    expect(quote('seo', 12).perMonth).toBe(10_499);
-    expect(quote('ai', 1).total).toBe(19_999);
-    expect(quote('ai', 3).perMonth).toBe(18_499);
-    expect(quote('ai', 6).perMonth).toBe(16_999);
-    expect(quote('ai', 12).perMonth).toBe(14_999);
-    expect(quote('complete', 1).total).toBe(29_999);
-    expect(quote('complete', 3).total).toBe(85_499);
-    expect(quote('complete', 6).total).toBe(1_61_999);
-    expect(quote('complete', 12).total).toBe(2_99_999);
+describe('Search Growth plans', () => {
+  it('carries the agreed monthly prices', () => {
+    expect(quote('starter', 1).total).toBe(4_999);
+    expect(quote('starter', 12).perMonth).toBe(3_499);
+    expect(quote('growth', 1).total).toBe(9_999);
+    expect(quote('growth', 3).perMonth).toBe(8_999);
+    expect(quote('pro', 6).perMonth).toBe(15_999);
+    expect(quote('authority', 12).total).toBe(27_999 * 12);
+    expect(EXPERT_AUDIT.price).toBe(1_499);
   });
 
-  it('only ever shows a real, positive saving that grows with length', () => {
-    for (const id of Object.keys(searchPlans) as (keyof typeof searchPlans)[]) {
+  it('saves a real 10%, 20% and 30% that grows with length', () => {
+    for (const id of PLAN_ORDER) {
       expect(quote(id, 1).saving).toBe(0);
       let last = 0;
       for (const m of MONTHS.slice(1)) {
@@ -27,14 +30,23 @@ describe('SEO, AEO & GEO plans', () => {
         expect(q.saving).toBeGreaterThan(last);
         last = q.saving;
       }
+      expect([3, 6, 12].map((m) => quote(id, m as 3 | 6 | 12).percent)).toEqual([10, 20, 30]);
+      for (const m of MONTHS) expect(String(searchPlans[id].monthly[m])).toMatch(/99$/);
     }
   });
 
+  it('maps every reach to a plan, smallest first', () => {
+    expect(REACH.map((r) => r.plan)).toEqual(PLAN_ORDER);
+  });
+
+  it('never promises Google Business Profile, YouTube or ads work', () => {
+    const all = PLAN_ORDER.flatMap((id) => searchPlans[id].includes).join(' ');
+    expect(all).not.toMatch(/Business Profile|YouTube|Google Ads|Play Store|Amazon/i);
+  });
+
   it('bills months used at the matching plan when someone leaves early', () => {
-    // 3-month SEO stopped after 1 month: billed as the 1-month plan, the rest refunded.
-    expect(refundOnExit('seo', 3, 1)).toBe(13_999 * 3 - 14_999);
-    // 1-year plan stopped after 7 months: billed at the 6-month rate.
-    expect(refundOnExit('ai', 12, 7)).toBe(14_999 * 12 - 16_999 * 7);
-    expect(refundOnExit('complete', 6, 0)).toBe(1_61_999);
+    expect(refundOnExit('starter', 3, 1)).toBe(4_499 * 3 - 4_999);
+    expect(refundOnExit('growth', 12, 7)).toBe(6_999 * 12 - 7_999 * 7);
+    expect(refundOnExit('pro', 6, 0)).toBe(15_999 * 6);
   });
 });

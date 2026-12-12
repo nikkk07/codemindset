@@ -5,7 +5,13 @@ import { GuideCard } from '@/components/guides/GuideCard';
 import { FinalCta } from '@/components/contact/FinalCta';
 import { notIncluded } from '@/content/not-included';
 import { FAQSection, SectionHead } from '@/components/ui/Blocks';
-import { DomainBand, PriceBand, SearchPlanBand } from '@/components/pricing/PriceBand';
+import {
+  DomainBand,
+  HubPriceBand,
+  hubPriceHref,
+  PriceBand,
+  SearchPlanBand,
+} from '@/components/pricing/PriceBand';
 import { TrackLink } from '@/components/pricing/TrackLink';
 import { priceMakerHref } from '@/lib/price-maker';
 import { HubDemo } from '@/components/services/HubDemo';
@@ -88,6 +94,7 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
   const hub = getHub((await params).hub);
   if (!hub) notFound();
   const web = hub.slug === 'website-development';
+  const priceHref = hubPriceHref(hub.slug);
 
   const subs = getVisibleSubs(hub);
   const types = subs.filter((s) => s.kind === 'type');
@@ -142,6 +149,16 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
                     className="ap-pill ap-pill--fill ap-pill--lg"
                   >
                     See your price in 60 seconds →
+                  </TrackLink>
+                ) : priceHref ? (
+                  <TrackLink
+                    where="hub-hero"
+                    href={priceHref}
+                    className="ap-pill ap-pill--fill ap-pill--lg"
+                  >
+                    {hub.slug === 'ai-chatbots-automation'
+                      ? 'See the chatbot price →'
+                      : 'Plan it in four taps →'}
                   </TrackLink>
                 ) : (
                   <Link href={quoteHref(hub.slug)} className="ap-pill ap-pill--fill ap-pill--lg">
@@ -399,6 +416,7 @@ export default async function HubPage({ params }: { params: Promise<{ hub: strin
         </>
       ) : null}
       {hub.slug === 'seo-services' ? <SearchPlanBand where="hub" /> : null}
+      <HubPriceBand hub={hub.slug} />
 
       <div id="faq">
         <FAQSection

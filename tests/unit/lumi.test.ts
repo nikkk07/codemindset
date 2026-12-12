@@ -74,7 +74,7 @@ describe('Lumi guards', () => {
   });
 
   it('blocks invented prices and numbers, allows numbers the site states', () => {
-    expect(checkReply('A website costs around ₹25,000.', corpus, [])).toBe('price');
+    expect(checkReply('A website costs around ₹27,000.', corpus, [])).toBe('price');
     expect(checkReply('Usually 2 lakh for an app.', corpus, [])).toBe('price');
     expect(checkReply('We have delivered 5000 projects.', corpus, [])).toBe('number');
     expect(checkReply('We have 20+ websites live.', corpus, [])).toBe('ok');

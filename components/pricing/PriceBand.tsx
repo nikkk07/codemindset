@@ -146,3 +146,67 @@ export function SearchPlanBand({ where }: { where: string }) {
     </section>
   );
 }
+
+const HUB_PRICE: Record<
+  string,
+  { href: string; eyebrow: string; title: string; text: string; cta: string; chips: string[] }
+> = {
+  'ai-chatbots-automation': {
+    href: '/pricing/ai-chatbot/',
+    eyebrow: 'AI chatbot · one fixed price',
+    title: 'An AI assistant for your website or app.',
+    text: 'Answers 24×7, guides visitors and sends enquiries to your WhatsApp. See the price and start in three taps.',
+    cta: 'See the price',
+    chips: ['💬 English, Hindi, Hinglish', '📝 Collects enquiries', '🎁 Free with our websites'],
+  },
+  'mobile-app-development': {
+    href: '/pricing/app/',
+    eyebrow: 'App Cost Calculator',
+    title: 'What will your app cost?',
+    text: 'Plan it in four taps. Get a fixed written quote on WhatsApp, made for exactly your app.',
+    cta: 'Plan my app',
+    chips: ['⏱ 20 seconds', '📄 Fixed written quote', '👑 Code in your name'],
+  },
+  'crm-whatsapp-integration': {
+    href: '/pricing/crm/',
+    eyebrow: 'CRM Cost Calculator',
+    title: 'What will your CRM cost?',
+    text: 'Plan it in four taps. Get a fixed written quote on WhatsApp, built around how you work.',
+    cta: 'Plan my CRM',
+    chips: ['⏱ 20 seconds', '📄 Fixed written quote', '👑 Data in your name'],
+  },
+};
+HUB_PRICE['custom-software'] = HUB_PRICE['crm-whatsapp-integration'] as (typeof HUB_PRICE)[string];
+
+export const hubPriceHref = (hub: string) => HUB_PRICE[hub]?.href;
+
+/** The price or quote call to action for the chatbot, app and CRM hubs. */
+export function HubPriceBand({ hub }: { hub: string }) {
+  const b = HUB_PRICE[hub];
+  if (!b) return null;
+  return (
+    <section className="price-band" aria-label={b.title}>
+      <div className="container">
+        <div className="price-band__card price-band__card--solo">
+          <div className="price-band__copy">
+            <p className="price-band__eyebrow">
+              <i aria-hidden="true" /> {b.eyebrow}
+            </p>
+            <h2>{b.title}</h2>
+            <p>{b.text}</p>
+            <ul className="price-band__chips">
+              {b.chips.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+            <div className="price-band__actions">
+              <TrackLink where={`hubprice-${hub}`} href={b.href} className="price-band__go">
+                {b.cta} <span aria-hidden="true">→</span>
+              </TrackLink>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

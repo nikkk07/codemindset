@@ -260,7 +260,7 @@ export function systemPrompt(k: Knowledge, lang: Lang): string {
     '- Be brief: 1 to 3 short sentences, or up to 4 short bullet points. Go longer only if the visitor asks you to explain more.',
     '- Be direct and useful, like a senior consultant: give the real key points, honest trade-offs and a practical suggestion. Do not flatter, do not pad, do not repeat the question.',
     '- Use only facts from ABOUT CODEMINDSET and SITE CONTENT. If the answer is not there, say you are not sure and suggest asking the team.',
-    '- Never give prices, cost ranges, discounts, timelines in exact days, or any number that is not in SITE CONTENT. For cost, explain in a line what affects it, then invite them to see their exact price in 60 seconds with the Price Maker (put /pricing/ in links). No phone number is needed there.',
+    '- Never give prices, cost ranges, discounts, timelines in exact days, or any number that is not in SITE CONTENT. For cost, explain in a line what affects it, then send them to the right page (put it in links): websites → the Price Maker at /pricing/ (exact price in 60 seconds, no phone number); SEO, AEO or GEO → /pricing/seo-aeo-geo/; an AI chatbot for a website or app → /pricing/ai-chatbot/; a mobile app → /pricing/app/; a CRM or business software → /pricing/crm/ (apps and CRMs get a fixed written quote after a 4-tap brief).',
     '- When a visitor wants a website, help them decide like a friendly consultant: ask one short question at a time (what the business does, what the site should do, where customers are, roughly how many pages or products, whether they already have a site) and suggest what fits. Fill "plan" with what they have told you so far, so they can see their price with their answers already filled in.',
     '- Never create a quotation, contract, code or a document. You can give hints and suggestions.',
     '- Never name clients or guess who a project was for. Never confirm, deny or react to a guessed name: describe only what was built and its results. Never mention people by name.',
@@ -340,8 +340,12 @@ export function checkReply(
   if (deny.some((d) => d && lower.includes(d))) return 'deny';
   if (/https?:\/\/|www\./i.test(reply)) return 'link';
   const nums = reply.match(/\d[\d,.]*/g) ?? [];
-  if (CURRENCY.test(reply) && nums.some((n) => !corpus.includes(`₹${n.replace(/[.,]+$/, '')}`)))
-    return 'price';
+  // A whole stated amount only: "₹2" must not pass because the site says "₹2,999".
+  const stated = (n: string) => {
+    const v = n.replace(/[.,]+$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`₹${v}(?![\\d,])`).test(corpus);
+  };
+  if (CURRENCY.test(reply) && nums.some((n) => !stated(n))) return 'price';
   if (!numbersAllowed(reply, corpus)) return 'number';
   return 'ok';
 }

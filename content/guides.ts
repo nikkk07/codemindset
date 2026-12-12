@@ -1,5 +1,6 @@
 import type { FAQ, ReviewStatus } from './types';
 import { costGuide, hiddenChargesGuide, ownershipGuide } from './guides-cost';
+import { keywordGuides } from './guides-keywords';
 
 /**
  * In-depth guides (Knowledge → Guides). Written to teach, not to sell: every fact is checked against
@@ -17,7 +18,7 @@ export type GuideBlock =
   | { type: 'table'; caption: string; columns: string[]; rows: string[][] }
   | { type: 'callout'; tone: 'tip' | 'warning' | 'fact'; title: string; text: string }
   | { type: 'checklist'; title: string; items: string[] }
-  | { type: 'hook'; title: string; text: string; cta: string };
+  | { type: 'hook'; title: string; text: string; cta: string; href?: string };
 
 export interface GuideSection {
   id: string;
@@ -1422,4 +1423,5 @@ export const longGuides: LongGuide[] = [
   searchGuide,
   appGuide,
   crmGuide,
+  ...keywordGuides,
 ];

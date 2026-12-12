@@ -66,6 +66,18 @@ export function GET() {
     '- Included: design for the brand, first-year domain, hosting and SSL, Google Search Console and GA4, UPI QR and order button, 1 year of free support and changes, and every login in the client’s name.',
     '- From year two, custom-built websites cost only the domain renewal at the registrar’s price; no hosting or maintenance fee. WordPress hosting and Shopify subscriptions are paid directly to those providers.',
     '- Payment: 30% to start, 70% on completion. Entrepreneurs, students and NGOs get 10% off; upgrades of existing websites cost 20% less.',
+    '',
+    `## SEO packages: Search Growth (${absoluteUrl(corePages.searchPricing.path)})`,
+    '- Every plan covers SEO (Google Search), AEO (answer pages and structured data) and GEO (being understood and recommended by ChatGPT, Gemini and Perplexity).',
+    '- Starter ₹4,999, Growth ₹9,999, Pro ₹19,999 and Authority ₹39,999 a month; 3, 6 and 12-month plans cost 10%, 20% and 30% less each month.',
+    '- Free visibility check, or an Expert Audit for ₹1,499 (video walkthrough and a 30-day plan), adjusted against the first month.',
+    '- One-time fixes from ₹799 per page. Plans can be changed or stopped anytime; unused months are refunded.',
+    '',
+    `## AI chatbot (${absoluteUrl(corePages.chatbotPricing.path)})`,
+    '- An agentic AI chatbot for a website or app for ₹10,000: answers 24×7 in English, Hindi and Hinglish, guides visitors, collects enquiries, books calls and hands over to a person. Free with any CodeMindset website.',
+    '',
+    `## Apps, CRMs and custom software (${absoluteUrl(corePages.appPricing.path)}, ${absoluteUrl(corePages.crmPricing.path)})`,
+    '- Quoted in writing after a short brief (type, platforms or users, features, timeline). Code and every login are in the client’s name.',
   );
   const long = getVisibleLongGuides();
   if (long.length > 0) {
@@ -92,6 +104,8 @@ export function GET() {
     '## Company',
     `- [About](${absoluteUrl(corePages.about.path)})`,
     `- [Pricing](${absoluteUrl(corePages.pricing.path)})`,
+    `- [SEO packages](${absoluteUrl(corePages.searchPricing.path)})`,
+    `- [AI chatbot price](${absoluteUrl(corePages.chatbotPricing.path)})`,
     `- [How we work](${absoluteUrl(corePages.process.path)})`,
     `- [Our work](${absoluteUrl(corePages.work.path)})`,
     `- [Across India](${absoluteUrl(corePages.india.path)})`,
